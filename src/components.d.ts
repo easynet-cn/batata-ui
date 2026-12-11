@@ -35,6 +35,7 @@ declare module 'vue' {
     PipelineStatusDisplay: typeof import('./components/ai/PipelineStatusDisplay.vue')['default']
     PromptDebugPanel: typeof import('./components/ai/PromptDebugPanel.vue')['default']
     PromptOptimizeDialog: typeof import('./components/ai/PromptOptimizeDialog.vue')['default']
+    ProviderMark: typeof import('./components/common/ProviderMark.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchInput: typeof import('./components/common/SearchInput.vue')['default']

@@ -533,58 +533,6 @@ function normalizeProvider(value: string | null): ProviderType {
  */
 let activeRouteProvider: ProviderType = normalizeProvider(storage.get('batata_provider'))
 
-const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/login',
-      name: 'login',
-      component: () => import('../views/LoginView.vue'),
-      meta: { requiresAuth: false },
-    },
-    {
-      path: '/admin-init',
-      name: 'admin-init',
-      component: () => import('../views/AdminInitView.vue'),
-      meta: { requiresAuth: false },
-    },
-    {
-      path: '/oidc/callback',
-      name: 'oidc-callback',
-      component: () => import('../views/OIDCCallbackView.vue'),
-      meta: { requiresAuth: false },
-    },
-    {
-      path: '/',
-      name: LAYOUT_ROUTE_NAME,
-      component: BatataLayout,
-      meta: { requiresAuth: true },
-      children: getInitialChildren(),
-    },
-    {
-      path: '/:pathMatch(.*)*',
-      name: 'not-found',
-      component: () => import('../views/NotFoundView.vue'),
-      meta: { requiresAuth: false },
-    },
-  ],
-})
-
-/**
- * Determine initial children based on the stored provider preference.
- */
-function getInitialChildren(): RouteRecordRaw[] {
-  switch (activeRouteProvider) {
-    case 'consul':
-      return consulChildren
-    case 'apollo':
-      return apolloChildren
-    default:
-      return nacosChildren
-  }
-}
-
-// Apollo route children
 const apolloChildren: RouteRecordRaw[] = [
   {
     path: 'apollo',
@@ -700,6 +648,58 @@ const apolloChildren: RouteRecordRaw[] = [
   },
 ]
 
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('../views/LoginView.vue'),
+      meta: { requiresAuth: false },
+    },
+    {
+      path: '/admin-init',
+      name: 'admin-init',
+      component: () => import('../views/AdminInitView.vue'),
+      meta: { requiresAuth: false },
+    },
+    {
+      path: '/oidc/callback',
+      name: 'oidc-callback',
+      component: () => import('../views/OIDCCallbackView.vue'),
+      meta: { requiresAuth: false },
+    },
+    {
+      path: '/',
+      name: LAYOUT_ROUTE_NAME,
+      component: BatataLayout,
+      meta: { requiresAuth: true },
+      children: getInitialChildren(),
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../views/NotFoundView.vue'),
+      meta: { requiresAuth: false },
+    },
+  ],
+})
+
+/**
+ * Determine initial children based on the stored provider preference.
+ */
+function getInitialChildren(): RouteRecordRaw[] {
+  switch (activeRouteProvider) {
+    case 'consul':
+      return consulChildren
+    case 'apollo':
+      return apolloChildren
+    default:
+      return nacosChildren
+  }
+}
+
+// Apollo route children
 /**
  * Switch route tree when provider changes.
  * Removes the layout route and re-adds it with new children.

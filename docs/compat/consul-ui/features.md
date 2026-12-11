@@ -53,7 +53,7 @@ Consul e2e already had 16 specs. This round read the actual list/detail views an
 - **service-instance**: `service-instance.spec.ts` is actually a **Nacos** spec; it already covers health-status toggle + deregister. The Consul `ServiceInstanceDetailView` is the catalog instance detail loaded by `consul-catalog-detail.spec.ts`.
 - **catalog-detail (node/service)**: both detail views are **read-only** — no deregister action exists in the UI. Pages load (covered). The "deregister" long-tail item was based on a wrong assumption and is N/A.
 
-> Remaining outstanding blind spots: **none**. Consul parity is complete (features complete, no B-class gap; e2e 16 specs + the 2 new depth tests).
+> Remaining outstanding feature/e2e blind spots: **none**. Consul parity is complete (features complete, no B-class gap; e2e 16 specs + the 2 new depth tests). Live verification status is recorded in §5.
 
 ## 4. Todo List
 
@@ -68,4 +68,5 @@ Consul e2e already had 16 specs. This round read the actual list/detail views an
 
 - Consul parity is lower priority than apollo: apollo had 12 **zero-coverage** Portal admin views; consul's long-tail was editor-level depth only, now closed (§3/§4).
 - No consul **source** changes this round (no B-class gap); only e2e depth specs + helpers were added.
-- All new specs are type-checked (`tsc --ignoreConfig`); not run live (require a local Consul server via batata :8081).
+- All specs are type-checked (`vue-tsc --build`). The full Playwright suite ran live against a local 3-node embedded batata cluster on 2026-11-20: **181/181 passed**, including the new `consul-binding-rules.spec.ts` and the expanded `consul-peering.spec.ts` that assert the upstream-compatible request paths (`POST /v1/peering/token`, singular `/v1/acl/binding-rule`).
+- The provider-logo assertions (`login-provider-switch.spec.ts`, `provider-switch.spec.ts`) passed a targeted live run on 2026-12-12: 12/12 against the frontend dev server with the local batata backend. A full regression in that environment finished 150/181; the 31 failures were sandbox file-read blocks in API-helper specs, not product failures.

@@ -9,11 +9,7 @@
       ]"
     >
       <div class="h-14 flex items-center px-4 border-b border-gray-200 dark:border-gray-800">
-        <img
-          :src="sidebarLogo"
-          :alt="`${provider} logo`"
-          class="w-8 h-8 mr-2.5 shrink-0 drop-shadow-sm"
-        />
+        <ProviderMark :provider="provider" :size="32" class="mr-2.5 drop-shadow-sm" />
         <span
           v-if="isSidebarOpen"
           class="font-extrabold text-gray-900 dark:text-white text-base tracking-tight truncate uppercase"
@@ -614,10 +610,10 @@ import { globalNotifications } from '@/composables/useNotifications'
 import { config } from '@/config'
 import { useTheme } from '@/composables/useTheme'
 import { useProvider } from '@/composables/useProvider'
-import { providerLogoFor } from '@/composables/useProviderLogo'
 import { useProviderSession } from '@/composables/useProviderSession'
 import { storage } from '@/composables/useStorage'
 import FormModal from '@/components/common/FormModal.vue'
+import ProviderMark from '@/components/common/ProviderMark.vue'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
 
@@ -653,7 +649,6 @@ const {
 } = useProvider()
 
 const isSidebarOpen = ref(true)
-const sidebarLogo = computed(() => providerLogoFor(provider.value))
 const showUserMenu = ref(false)
 const showNamespaceMenu = ref(false)
 const showLangMenu = ref(false)

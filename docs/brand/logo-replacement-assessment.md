@@ -204,24 +204,34 @@ Still pending after this pass:
 - Playwright suite was not re-run (only static assets and docs changed);
   `pnpm type-check` and `vitest run` were re-run and passed (187/187).
 
-## 9. Login-page provider marks (2026-12-11)
+## 9. Provider marks in the UI (2026-12-12)
 
-The login card previously showed provider-specific letter tiles (`B` / `C` /
-`A`). It now renders the same tuber-mesh mark for all three providers, with the
-accent color matching the existing login theme:
+Two distinct roles are kept separate by design:
 
-| Provider | Asset                    | Gradient              | Container |
-| -------- | ------------------------ | --------------------- | --------- |
-| Batata   | `public/logo-batata.svg` | `#3B82F6` → `#2563EB` | `#EFF6FF` |
-| Consul   | `public/logo-consul.svg` | `#E879F9` → `#C026D3` | `#FDF4FF` |
-| Apollo   | `public/logo.svg`        | `#EA580C` → `#F59E0B` | `#FFF7ED` |
+| Role                             | Asset                                   | Owner                |
+| -------------------------------- | --------------------------------------- | -------------------- |
+| Product brand / favicon / PWA    | `public/logo.svg` (orange `tuber-mesh`) | Brand kit, section 8 |
+| Provider identity in the console | `ProviderMark.vue` inline SVG           | UI theme tokens      |
 
-All three files share identical path geometry — only fills and strokes differ.
-`providerLogoFor()` in `src/composables/useProviderLogo.ts` is the single
-mapping used by both the login card and the post-login sidebar brand block, so
-switching the provider updates the mark without a reload. The
-`login-provider-switch` and `provider-switch` Playwright specs assert the `src`
-and accessible name on both screens.
+The login card and the post-login sidebar brand block previously showed
+provider-specific letter tiles (`B` / `C` / `A`). Both now render the same
+tuber-mesh geometry through one inline component, `src/components/common/ProviderMark.vue`.
+The component takes the provider as a prop and applies the same token as the
+provider tabs, sidebar highlight and active navigation state:
 
-The user-avatar tile in the top-right header is intentionally unchanged; only
-the login card and the sidebar brand block use the mark.
+| Provider | Token              | Dark token              |
+| -------- | ------------------ | ----------------------- |
+| Batata   | `text-blue-600`    | `dark:text-blue-400`    |
+| Consul   | `text-fuchsia-600` | `dark:text-fuchsia-400` |
+| Apollo   | `text-emerald-600` | `dark:text-emerald-400` |
+
+Geometry exists only once; fills, stroke and gradient stops use `currentColor`
+with opacity, so the light container no longer needs a separate asset per
+theme and dark surfaces adapt automatically. This replaced the three static
+provider SVGs and the `providerLogoFor()` mapping, which had duplicated both
+the path data and the color values.
+
+`login-provider-switch` and `provider-switch` Playwright specs assert the
+provider token and accessible name on both screens; `ProviderMark.test.ts`
+covers the token mapping and unique gradient ids. The user-avatar tile in the
+top-right header is intentionally unchanged.

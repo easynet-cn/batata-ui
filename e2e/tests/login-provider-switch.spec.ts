@@ -86,28 +86,19 @@ test.describe('login page provider switch', () => {
       ;(window as unknown as { __spaMarker?: string }).__spaMarker = 'kept'
     })
 
-    await expect(page.getByRole('img', { name: 'batata logo' })).toHaveAttribute(
-      'src',
-      '/logo-batata.svg',
-    )
+    await expect(page.getByRole('img', { name: 'batata logo' })).toHaveClass(/text-blue-600/)
 
     await page.getByRole('button', { name: 'CONSUL' }).click()
     await expect(page.getByRole('heading', { name: 'Consul Access' })).toBeVisible()
-    await expect(page.getByRole('img', { name: 'consul logo' })).toHaveAttribute(
-      'src',
-      '/logo-consul.svg',
-    )
+    await expect(page.getByRole('img', { name: 'consul logo' })).toHaveClass(/text-fuchsia-600/)
 
     await page.getByRole('button', { name: 'APOLLO' }).click()
     await expect(page.getByRole('heading', { name: 'Apollo Access' })).toBeVisible()
-    await expect(page.getByRole('img', { name: 'apollo logo' })).toHaveAttribute('src', '/logo.svg')
+    await expect(page.getByRole('img', { name: 'apollo logo' })).toHaveClass(/text-emerald-600/)
 
     await page.getByRole('button', { name: 'BATATA' }).click()
     await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible()
-    await expect(page.getByRole('img', { name: 'batata logo' })).toHaveAttribute(
-      'src',
-      '/logo-batata.svg',
-    )
+    await expect(page.getByRole('img', { name: 'batata logo' })).toHaveClass(/text-blue-600/)
 
     expect(
       await page.evaluate(() => (window as unknown as { __spaMarker?: string }).__spaMarker),

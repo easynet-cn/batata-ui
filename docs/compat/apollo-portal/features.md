@@ -95,5 +95,6 @@ Existing apollo e2e had only 6 specs, all for the OpenAPI consumer face. The **P
 ## 6. Notes
 
 - All specs are **UI-driven** (click + fill form + assert list), consistent with `apollo-apps.spec.ts`; the admin face uses `storageState` admin login, no extra token needed.
-- Actual e2e not run (requires local batata :8081 + apollo plugin); `tsc` type-check passed.
-- Not committed: per default habit (self-commit), no commit/push was executed yet.
+- The full Playwright suite ran live against a local batata cluster on 2026-11-20: **181/181 passed**, including all Apollo Portal specs listed above.
+- The Apollo login-logo assertion was refactored on 2026-12-12 to check the `ProviderMark.vue` emerald theme token; it passed in a targeted live run (12/12 for the two provider-switch specs) against the frontend dev server with the local batata backend.
+- Committed locally on 2026-12-12 (`d5fb63d`); not pushed to the remote.
