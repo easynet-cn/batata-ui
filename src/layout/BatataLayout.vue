@@ -9,15 +9,11 @@
       ]"
     >
       <div class="h-14 flex items-center px-4 border-b border-gray-200 dark:border-gray-800">
-        <div
-          :class="[
-            'w-8 h-8 rounded-lg flex items-center justify-center mr-2.5 shrink-0 shadow',
-            providerBgClass,
-            providerShadowClass,
-          ]"
-        >
-          <span class="text-white font-extrabold text-sm">{{ providerLetter }}</span>
-        </div>
+        <img
+          :src="sidebarLogo"
+          :alt="`${provider} logo`"
+          class="w-8 h-8 mr-2.5 shrink-0 drop-shadow-sm"
+        />
         <span
           v-if="isSidebarOpen"
           class="font-extrabold text-gray-900 dark:text-white text-base tracking-tight truncate uppercase"
@@ -618,6 +614,7 @@ import { globalNotifications } from '@/composables/useNotifications'
 import { config } from '@/config'
 import { useTheme } from '@/composables/useTheme'
 import { useProvider } from '@/composables/useProvider'
+import { providerLogoFor } from '@/composables/useProviderLogo'
 import { useProviderSession } from '@/composables/useProviderSession'
 import { storage } from '@/composables/useStorage'
 import FormModal from '@/components/common/FormModal.vue'
@@ -649,7 +646,6 @@ const {
   providerBgClass,
   providerShadowClass,
   providerTextClass,
-  providerLetter,
   setConsulEnabled,
   setApolloEnabled,
   consoleUiEnabled,
@@ -657,6 +653,7 @@ const {
 } = useProvider()
 
 const isSidebarOpen = ref(true)
+const sidebarLogo = computed(() => providerLogoFor(provider.value))
 const showUserMenu = ref(false)
 const showNamespaceMenu = ref(false)
 const showLangMenu = ref(false)

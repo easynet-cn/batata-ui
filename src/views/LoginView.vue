@@ -27,18 +27,11 @@
     >
       <div class="p-10 text-center">
         <div class="flex justify-center mb-6">
-          <div
-            :class="[
-              'w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-white text-4xl italic shadow-xl transform -rotate-6',
-              isConsulAcl
-                ? 'bg-fuchsia-600 shadow-fuchsia-500/30'
-                : isApollo
-                  ? 'bg-orange-500 shadow-orange-500/30'
-                  : 'bg-blue-600 shadow-blue-500/30',
-            ]"
-          >
-            {{ isConsulAcl ? 'C' : isApollo ? 'A' : 'B' }}
-          </div>
+          <img
+            :src="loginMarkSrc"
+            :alt="`${provider} logo`"
+            class="w-16 h-16 -rotate-6 drop-shadow-xl"
+          />
         </div>
         <h1 class="text-3xl font-extrabold text-gray-800 dark:text-gray-100 mb-2 tracking-tight">
           {{
@@ -355,6 +348,7 @@ import batataApi from '@/api/batata'
 import consulApi from '@/api/consul'
 import { storage } from '@/composables/useStorage'
 import { useProvider } from '@/composables/useProvider'
+import { providerLogoFor } from '@/composables/useProviderLogo'
 import { useProviderSession } from '@/composables/useProviderSession'
 import { switchProviderRoutes } from '@/router'
 import type { ProviderType } from '@/types'
@@ -405,6 +399,10 @@ const isConsulSignedOut = computed(
   () => provider.value === 'consul' && authStore.isProviderSignedOut('consul'),
 )
 const isApollo = computed(() => provider.value === 'apollo')
+
+// Same tuber-mesh mark for every provider, with the accent color matching the
+// current login theme. Apollo reuses the canonical orange public/logo.svg.
+const loginMarkSrc = computed(() => providerLogoFor(provider.value))
 
 const providerTabClass = (p: ProviderType): string => {
   if (provider.value !== p) {

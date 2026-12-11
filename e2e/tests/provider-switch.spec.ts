@@ -5,6 +5,10 @@ test.describe('provider switching', () => {
     // Start on batata dashboard
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+    await expect(page.locator('aside').getByRole('img', { name: 'batata logo' })).toHaveAttribute(
+      'src',
+      '/logo-batata.svg',
+    )
 
     // Switch to consul via header toggle
     const consulBtn = page.locator('header').getByRole('button', { name: 'CONSUL' })
@@ -14,6 +18,10 @@ test.describe('provider switching', () => {
     // Should navigate to consul dashboard
     await expect(page).toHaveURL(/\/consul/, { timeout: 10_000 })
     await expect(page.getByRole('heading', { name: 'Consul Dashboard' })).toBeVisible()
+    await expect(page.locator('aside').getByRole('img', { name: 'consul logo' })).toHaveAttribute(
+      'src',
+      '/logo-consul.svg',
+    )
 
     // Switch back to batata
     const batataBtn = page.locator('header').getByRole('button', { name: 'BATATA' })

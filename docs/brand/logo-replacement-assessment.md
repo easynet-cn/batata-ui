@@ -203,3 +203,25 @@ Still pending after this pass:
   still shows the text `BATATA` only.
 - Playwright suite was not re-run (only static assets and docs changed);
   `pnpm type-check` and `vitest run` were re-run and passed (187/187).
+
+## 9. Login-page provider marks (2026-12-11)
+
+The login card previously showed provider-specific letter tiles (`B` / `C` /
+`A`). It now renders the same tuber-mesh mark for all three providers, with the
+accent color matching the existing login theme:
+
+| Provider | Asset                    | Gradient              | Container |
+| -------- | ------------------------ | --------------------- | --------- |
+| Batata   | `public/logo-batata.svg` | `#3B82F6` → `#2563EB` | `#EFF6FF` |
+| Consul   | `public/logo-consul.svg` | `#E879F9` → `#C026D3` | `#FDF4FF` |
+| Apollo   | `public/logo.svg`        | `#EA580C` → `#F59E0B` | `#FFF7ED` |
+
+All three files share identical path geometry — only fills and strokes differ.
+`providerLogoFor()` in `src/composables/useProviderLogo.ts` is the single
+mapping used by both the login card and the post-login sidebar brand block, so
+switching the provider updates the mark without a reload. The
+`login-provider-switch` and `provider-switch` Playwright specs assert the `src`
+and accessible name on both screens.
+
+The user-avatar tile in the top-right header is intentionally unchanged; only
+the login card and the sidebar brand block use the mark.
