@@ -2,7 +2,7 @@
 
 **Software Name:** Batata Microservice Management Platform
 
-**Version:** V1.0
+**Version:** V1.0.2
 
 **Developer:** EasyNet
 
@@ -22,13 +22,14 @@
 10. [Access Control](#10-access-control)
 11. [AI Registry](#11-ai-registry)
 12. [Consul Compatibility](#12-consul-compatibility)
-13. [Multi-Datacenter Management](#13-multi-datacenter-management)
-14. [Audit Logs](#14-audit-logs)
-15. [Distributed Tracing](#15-distributed-tracing)
-16. [Plugin Management](#16-plugin-management)
-17. [System Settings](#17-system-settings)
-18. [Technical Architecture](#18-technical-architecture)
-19. [FAQ](#19-faq)
+13. [Apollo Compatibility](#13-apollo-compatibility)
+14. [Multi-Datacenter Management](#14-multi-datacenter-management)
+15. [Audit Logs](#15-audit-logs)
+16. [Distributed Tracing](#16-distributed-tracing)
+17. [Plugin Management](#17-plugin-management)
+18. [System Settings](#18-system-settings)
+19. [Technical Architecture](#19-technical-architecture)
+20. [FAQ](#20-faq)
 
 ---
 
@@ -56,6 +57,7 @@ Compared to the traditional Java-based Nacos implementation, Batata offers signi
 | Access Control           | User management, role management, fine-grained RBAC permissions                          |
 | AI Management            | MCP server registry, A2A agent management                                                |
 | Consul Compatibility     | KV store, service catalog, ACL, Service Mesh                                             |
+| Apollo Compatibility     | Apps, namespaces, releases, gray release, access keys, audit and system administration   |
 | Observability            | Prometheus metrics, OpenTelemetry tracing, audit logs                                    |
 | Plugin System            | Extensible plugin architecture                                                           |
 
@@ -109,8 +111,9 @@ Standalone mode uses embedded RocksDB storage with no external database required
 # Standalone mode (embedded storage) - recommended
 ./scripts/startup.sh -m standalone -p embedded
 
-# Or use the legacy script
-./scripts/start-embedded.sh
+# Enable the optional Consul and Apollo plugins (disabled by default)
+BATATA_PLUGIN_CONSUL_ENABLED=true BATATA_PLUGIN_APOLLO_ENABLED=true \
+  ./scripts/startup.sh -m standalone -p embedded
 ```
 
 Access the console at: `http://localhost:8081`
@@ -131,11 +134,8 @@ Cluster mode requires an external database (MySQL or PostgreSQL) and supports hi
 # Cluster mode startup - recommended
 ./scripts/startup.sh
 
-# With MySQL database
-./scripts/startup.sh --db.url=mysql://user:pass@localhost:3306/batata
-
-# Or use the legacy script
-./scripts/start-server.sh
+# With MySQL database (-U passes the database URL)
+./scripts/startup.sh -U mysql://user:pass@localhost:3306/batata
 ```
 
 ### 3.3 Separated Deployment
@@ -149,10 +149,6 @@ Cluster mode requires an external database (MySQL or PostgreSQL) and supports hi
 
 # Server + MCP Registry
 ./scripts/startup.sh -d serverWithMcp
-
-# Or use the legacy scripts
-./scripts/start-server.sh
-./scripts/start-console.sh
 ```
 
 ### 3.4 Docker Deployment
@@ -186,10 +182,10 @@ docker compose down
 After the first deployment, initialize the administrator password:
 
 ```bash
-./init-admin.sh
+./scripts/init-admin.sh <username> <password> <server_url>
 ```
 
-Or complete the setup through the browser's admin initialization page.
+The arguments default to `nacos` / `nacos` / `http://127.0.0.1:8848` when omitted. Or complete the setup through the browser's admin initialization page.
 
 ---
 
@@ -779,7 +775,7 @@ Configure the built-in AI Copilot that assists with skill and prompt optimizatio
 
 ## 12. Consul Compatibility
 
-Batata provides 99% Consul API compatibility. Switch to the Consul management interface via the Provider toggle.
+Batata provides 99% Consul API compatibility. The Consul plugin is disabled by default; enable it with `BATATA_PLUGIN_CONSUL_ENABLED=true` as shown in Section 3.1. Once enabled, switch to the Consul management interface via the Provider toggle.
 
 ### 12.1 Switch to Consul Mode
 
@@ -889,11 +885,58 @@ View cluster operator information including Raft peer status and autopilot confi
 
 ---
 
-## 13. Multi-Datacenter Management
+## 13. Apollo Compatibility
+
+Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo` plugin. The plugin is disabled by default; enable it with `BATATA_PLUGIN_APOLLO_ENABLED=true` as shown in Section 3.1. Once enabled, click "APOLLO" in the header's Provider switcher and sign in with the Apollo Portal username and password.
+
+### 13.1 Applications and Namespaces
+
+- **Application List**: Browse applications and open their detail pages
+- **App Namespaces**: Create and manage namespaces owned by an application
+- **Config Items**: Add, edit and delete configuration items in a namespace
+
+### 13.2 Releases and Gray Release
+
+- **Release History**: View published releases and their configuration snapshots
+- **Publish**: Publish a namespace release with an optional comment
+- **Gray Release**: Roll out configuration to selected instances or IP ranges
+
+### 13.3 Clusters and Access Keys
+
+- **Clusters**: Create and delete clusters per environment
+- **Access Keys**: Create, enable/disable and delete keys for OpenAPI consumers
+- **Cluster Permissions**: Assign namespace roles to users from the cluster dialog
+
+### 13.4 Import/Export and Search
+
+- **Import / Export**: Back up and restore namespace configuration in text or properties format
+- **Global Search**: Search applications, items and releases across environments
+
+### 13.5 Consumers and Favorites
+
+- **Consumers**: Manage applications authorized to consume a namespace
+- **Favorites**: Bookmark frequently used applications for quick access
+
+### 13.6 Audit and Instances
+
+- **Audit Log**: Review Apollo operator actions with timestamp and operator details
+- **Instances**: Check the configuration version currently loaded by each client instance
+
+### 13.7 System Administration
+
+- **Users**: Create users, reset passwords, enable/disable accounts and delete users
+- **User Tokens**: Create, rotate and revoke personal access tokens
+- **Server Config**: Maintain PortalDB and ConfigDB settings per environment
+- **System Info**: View server version, commit and environment status
+- **System Permissions**: Grant or revoke system-wide roles such as create-app permission
+
+---
+
+## 14. Multi-Datacenter Management
 
 **Path:** Sidebar > Multi-Datacenter
 
-### 13.1 Datacenter List
+### 14.1 Datacenter List
 
 Manage multiple datacenter configurations:
 
@@ -901,17 +944,17 @@ Manage multiple datacenter configurations:
 - Set primary datacenter
 - View datacenter status
 
-### 13.2 Sync Topology
+### 14.2 Sync Topology
 
 Visualize the synchronization relationships and topology between datacenters.
 
-### 13.3 Sync Progress
+### 14.3 Sync Progress
 
 Monitor cross-datacenter data synchronization progress and status.
 
 ---
 
-## 14. Audit Logs
+## 15. Audit Logs
 
 **Path:** Sidebar > Audit Logs
 
@@ -921,7 +964,7 @@ Tracks all configuration change operations as an audit trail, based on configura
 
 _Audit log with operator, resource, action and result columns._
 
-### 14.1 Log Query
+### 15.1 Log Query
 
 **Filter Criteria:**
 
@@ -930,7 +973,7 @@ _Audit log with operator, resource, action and result columns._
 - **Time Range**: Custom start and end time
 - **Pagination**: Customizable items per page
 
-### 14.2 Log Details
+### 15.2 Log Details
 
 View detailed information for individual audit records:
 
@@ -939,19 +982,19 @@ View detailed information for individual audit records:
 - Operation timestamp
 - Change type
 
-### 14.3 Audit Statistics
+### 15.3 Audit Statistics
 
 Displays an operation statistics overview: total operations, today's operations, and configuration change count.
 
 ---
 
-## 15. Distributed Tracing
+## 16. Distributed Tracing
 
 **Path:** Sidebar > Tracing
 
 Provides distributed tracing integration capabilities. Batata exports trace data to external tracing systems via the OpenTelemetry (OTLP) protocol.
 
-### 15.1 Configure Tracing
+### 16.1 Configure Tracing
 
 Enable OpenTelemetry in `application.yml`:
 
@@ -966,23 +1009,23 @@ batata:
       name: batata-server
 ```
 
-### 15.2 Trace Query
+### 16.2 Trace Query
 
 When OTLP is configured, the page displays tracing backend information and connection status. For full trace data, query the tracing backend such as Jaeger or Tempo.
 
-### 15.3 Service Dependencies
+### 16.3 Service Dependencies
 
 Visualize inter-service call dependency relationships (requires tracing backend support).
 
 ---
 
-## 16. Plugin Management
+## 17. Plugin Management
 
 > **Note:** Following the Nacos 3.x architecture direction, plugin management is implemented through the built-in SPI mechanism and does not provide a runtime hot-loading interface. Plugins are registered at compile time.
 
 **Path:** Sidebar > Plugin Management
 
-### 16.1 Plugin List
+### 17.1 Plugin List
 
 Manage system plugins:
 
@@ -993,7 +1036,7 @@ Manage system plugins:
 
 ---
 
-## 17. System Settings
+## 18. System Settings
 
 **Path:** Sidebar > Settings
 
@@ -1001,37 +1044,37 @@ Manage system plugins:
 
 _Appearance and editor settings with the language and theme selectors._
 
-### 17.1 Appearance
+### 18.1 Appearance
 
 - **Theme Toggle**: Light mode / Dark mode / System
 - **Language Selection**: English / Simplified Chinese
 - **Namespace Display Mode**: Show name only / Show ID only / Show both name and ID
 - **Sidebar Collapsed**: Control the default sidebar collapse state
 
-### 17.2 Editor Settings
+### 18.2 Editor Settings
 
 - **Font Size**: Code editor font size
 - **Tab Size**: Indentation width
 - **Word Wrap**: Enable/disable automatic word wrapping
 - **Line Numbers**: Show/hide line numbers
 
-### 17.3 Notification Preferences
+### 18.3 Notification Preferences
 
 Configure system notification display preferences.
 
-### 17.4 Auto Refresh
+### 18.4 Auto Refresh
 
 Set automatic refresh intervals for list pages.
 
-### 17.5 About
+### 18.5 About
 
 View system version information and related links.
 
 ---
 
-## 18. Technical Architecture
+## 19. Technical Architecture
 
-### 18.1 System Architecture
+### 19.1 System Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -1081,35 +1124,35 @@ View system version information and related links.
 └─────────────────────────────────────────────────────────┘
 ```
 
-### 18.2 Frontend Technology Stack
+### 19.2 Frontend Technology Stack
 
 | Technology   | Version | Purpose            |
 | ------------ | ------- | ------------------ |
 | Vue 3        | 3.5+    | Frontend framework |
-| TypeScript   | 5.x     | Type safety        |
+| TypeScript   | 6.x     | Type safety        |
 | Tailwind CSS | 4.x     | Styling framework  |
-| Pinia        | 3.x     | State management   |
+| Pinia        | 4.x     | State management   |
 | Vue Router   | 5.x     | Routing            |
 | Axios        | 1.x     | HTTP client        |
-| ECharts      | 5.x     | Data visualization |
+| ECharts      | 6.x     | Data visualization |
 | CodeMirror   | 6.x     | Code editor        |
-| Lucide Icons | -       | Icon library       |
+| Lucide Icons | 1.x     | Icon library       |
 
-### 18.3 Backend Technology Stack
+### 19.3 Backend Technology Stack
 
 | Technology     | Version | Purpose               |
 | -------------- | ------- | --------------------- |
 | Rust           | 1.85+   | Programming language  |
 | Actix-web      | 4.x     | HTTP framework        |
 | Tonic          | 0.14    | gRPC framework        |
-| Tokio          | 1.50    | Async runtime         |
-| SeaORM         | 1.1     | Database ORM          |
-| OpenRaft       | 0.9     | Raft consensus        |
-| RocksDB        | 0.24    | Embedded storage      |
-| JSON Web Token | 9.x     | Authentication tokens |
-| OpenTelemetry  | 0.28    | Observability         |
+| Tokio          | 1.54    | Async runtime         |
+| SeaORM         | 2.0     | Database ORM          |
+| OpenRaft       | 0.10    | Raft consensus        |
+| RocksDB        | 0.25    | Embedded storage      |
+| JSON Web Token | 12.x    | Authentication tokens |
+| OpenTelemetry  | 0.33    | Observability         |
 
-### 18.4 Protocol Support
+### 19.4 Protocol Support
 
 | Protocol  | Port  | Description                      |
 | --------- | ----- | -------------------------------- |
@@ -1120,7 +1163,7 @@ View system version information and related links.
 | xDS       | 15010 | Service mesh (Envoy/Istio)       |
 | DNS       | 53    | DNS-based service discovery      |
 
-### 18.5 Storage Backends
+### 19.5 Storage Backends
 
 | Mode                 | Storage            | Use Case                               |
 | -------------------- | ------------------ | -------------------------------------- |
@@ -1130,15 +1173,11 @@ View system version information and related links.
 
 ---
 
-## 19. FAQ
+## 20. FAQ
 
 ### Q1: What should I do if I forget the admin password?
 
-Reset the admin password using the command-line tool:
-
-```bash
-./init-admin.sh
-```
+Sign in as an administrator and use **Access Control > User Management > Reset Password**. The `./scripts/init-admin.sh` command is only for the first-time bootstrap on a fresh instance; it cannot reset an existing admin password.
 
 ### Q2: How do I migrate from Nacos to Batata?
 
