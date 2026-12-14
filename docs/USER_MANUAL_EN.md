@@ -37,13 +37,13 @@
 
 ### 1.1 Introduction
 
-Batata Microservice Management Platform is an enterprise-grade microservice infrastructure management system built on a high-performance Rust backend and a modern Vue 3 frontend. The platform is fully compatible with the Apache Nacos 3.x protocol and provides 99% HashiCorp Consul API compatibility, serving as a high-performance drop-in replacement for either Nacos or Consul.
+Batata Microservice Management Platform is an enterprise-grade microservice infrastructure management system built on a high-performance Rust backend and a modern Vue 3 frontend. The platform is fully compatible with the Apache Nacos 3.x protocol, provides 99% HashiCorp Consul API compatibility, and includes an optional Apollo compatibility layer for Config Service, Admin Service, and OpenAPI. One console covers the Batata/Nacos, Consul, and Apollo provider modes, making Batata a high-performance alternative for Nacos or Consul deployments and a compatible API and management surface for Apollo users.
 
 Compared to the traditional Java-based Nacos implementation, Batata offers significant advantages:
 
 - **Ultra-low memory footprint**: 50-100MB runtime memory, 1/10 to 1/20 of the Java version
 - **Instant startup**: 1-2 seconds startup time, 1/30 of the Java version
-- **Dual-protocol compatibility**: Supports both Nacos and Consul service discovery protocols
+- **Multi-protocol compatibility**: Supports Nacos and Consul service discovery protocols, plus Apollo configuration APIs (Config Service, Admin Service, OpenAPI) through the optional `batata-plugin-apollo`, which is disabled by default
 - **AI-native integration**: Built-in MCP (Model Context Protocol) server registry and A2A (Agent-to-Agent) agent management
 
 ### 1.2 Core Features
@@ -68,6 +68,7 @@ Compared to the traditional Java-based Nacos implementation, Batata offers signi
 - Multi-environment (dev, test, staging, production) configuration isolation
 - Enterprise-grade access control and auditing
 - Cloud-native application service governance
+- Connecting or migrating Apollo configuration through compatible Config Service, Admin Service, and OpenAPI endpoints
 - AI/LLM application tool and agent management
 
 ---
