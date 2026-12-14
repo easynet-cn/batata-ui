@@ -4,6 +4,14 @@ Batata 提供基于角色的访问控制（RBAC）体系。
 
 ### 10.1 用户管理
 
+![用户管理](../../../assets/demo-batata-users-zh.png)
+
+_用户管理._
+
+![新建用户对话框](../../../assets/demo-batata-user-create-zh.png)
+
+_新建用户对话框._
+
 **路径：** 侧边栏 > 权限控制 > 用户列表
 
 - **创建用户**：设置用户名和密码
@@ -13,6 +21,10 @@ Batata 提供基于角色的访问控制（RBAC）体系。
 
 ### 10.2 角色管理
 
+![角色管理](../../../assets/demo-batata-roles-zh.png)
+
+_角色管理._
+
 **路径：** 侧边栏 > 权限控制 > 角色管理
 
 - **绑定角色**：将角色分配给用户
@@ -20,6 +32,14 @@ Batata 提供基于角色的访问控制（RBAC）体系。
 - **搜索**：按角色名或用户名搜索
 
 ### 10.3 权限管理
+
+![权限管理](../../../assets/demo-batata-permissions-zh.png)
+
+_权限管理._
+
+![新增权限对话框](../../../assets/demo-batata-permission-create-zh.png)
+
+_新增权限对话框._
 
 **路径：** 侧边栏 > 权限控制 > 权限管理
 
@@ -41,7 +61,7 @@ Batata 支持多种认证方式：
 
 - **本地认证**：用户名密码（JWT Token）
 - **LDAP**：企业级目录服务集成
-- **OAuth2/OIDC**：支持 Google、GitHub、Microsoft 等第三方登录
+- **OAuth2/OIDC**：通过 `batata.core.auth.oauth.*` 配置的通用 OIDC 提供商；Consul ACL 模式还支持通过 OIDC 认证方法 SSO
 
 ---
 

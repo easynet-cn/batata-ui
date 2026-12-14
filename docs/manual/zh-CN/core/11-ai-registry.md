@@ -4,6 +4,18 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 
 ### 11.1 技能管理
 
+![技能列表](../../../assets/demo-batata-skills-zh.png)
+
+_技能列表._
+
+![手动创建技能](../../../assets/demo-batata-skill-new-zh.png)
+
+_手动创建技能._
+
+![AI 生成技能](../../../assets/demo-batata-skill-new-ai-zh.png)
+
+_AI 生成技能._
+
 **路径：** 侧边栏 > AI 注册中心 > 技能
 
 技能是可复用的 AI 能力包，支持版本管理、发布和平台内共享。
@@ -43,6 +55,14 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 
 ### 11.2 提示词管理
 
+![提示词列表](../../../assets/demo-batata-prompts-zh.png)
+
+_提示词列表._
+
+![新建提示词](../../../assets/demo-batata-prompt-new-zh.png)
+
+_新建提示词._
+
 **路径：** 侧边栏 > AI 注册中心 > Prompt 模板
 
 提示词是支持版本管理和治理的 AI 提示词模板。
@@ -73,6 +93,14 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 5. **更新元数据** — 独立更新描述、标签和业务标签
 
 ### 11.3 智能体管理
+
+![智能体列表](../../../assets/demo-batata-agents-zh.png)
+
+_智能体列表._
+
+![新建智能体（A2A 字段）](../../../assets/demo-batata-agent-new-zh.png)
+
+_新建智能体（A2A 字段）._
 
 **路径：** 侧边栏 > AI 注册中心 > 智能代理
 
@@ -110,6 +138,10 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 
 ### 11.4 智能体规格管理
 
+![智能体规格列表](../../../assets/demo-batata-agentspecs-zh.png)
+
+_智能体规格列表._
+
 **路径：** 侧边栏 > AI 注册中心 > Agent 规格
 
 智能体规格（AgentSpecs）是可复用的智能体配置模板，支持版本管理、发布和共享——类似于技能，但用于智能体定义。
@@ -140,6 +172,14 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 4. **上线/下线** — 控制可用性
 
 ### 11.5 MCP 服务器管理
+
+![MCP 服务器列表](../../../assets/demo-batata-mcp-zh.png)
+
+_MCP 服务器列表._
+
+![新建 MCP 服务器](../../../assets/demo-batata-mcp-new-zh.png)
+
+_新建 MCP 服务器._
 
 **路径：** 侧边栏 > AI 注册中心 > MCP 服务器
 
@@ -178,6 +218,10 @@ MCP（Model Context Protocol）是 AI/LLM 应用的工具注册协议。
 - 批量导入
 
 ### 11.6 Copilot 设置
+
+![Copilot 设置](../../../assets/demo-batata-copilot-settings-zh.png)
+
+_Copilot 设置._
 
 **路径：** 侧边栏底部 > Copilot AI（独立入口，不属于 AI 注册中心分组）
 

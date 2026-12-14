@@ -16,19 +16,18 @@ The product logo assets (`public/logo*`) are unrelated to this directory.
 
 ## Coverage
 
-| Page                                     | Assets                                                                                                     |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Login                                    | `console-login-en.png`, `console-login-zh.png`                                                             |
-| Dashboard                                | `demo-batata-dashboard*.png`                                                                               |
-| Configuration list                       | `demo-batata-configs*.png`                                                                                 |
-| Service list                             | `demo-batata-services*.png`                                                                                |
-| Namespace management                     | `demo-batata-namespaces*.png`                                                                              |
-| Consul dashboard / KV / catalog / health | `demo-consul-dashboard*.png`, `demo-consul-kv*.png`, `demo-consul-catalog*.png`, `demo-consul-health*.png` |
-| Audit log                                | `demo-batata-audit*.png`                                                                                   |
-| Settings                                 | `demo-batata-settings*.png`                                                                                |
+| Provider       | Coverage                                                                                                                                                                                                                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login          | provider switcher, Batata / Consul / Apollo login                                                                                                                                                                                                                                                                                           |
+| Batata / Nacos | dashboard; config list + advanced search + import/clone + create/edit/detail/history/view/compare + listeners + sync; service list/detail/subscribers; namespace create; cluster; user/role/permission + create dialogs; skills/prompts/agents/agent specs/MCP + editors; datacenters; audit; tracing; plugins; settings; Copilot           |
+| Consul         | dashboard; KV list/new/edit/detail; service + node catalog and detail tabs; health; ACL tokens/policies/roles/auth methods + create dialogs; intentions; config entries; peerings + token dialog; sessions; events; exported services; partitions; namespaces; operator; settings                                                           |
+| Apollo         | apps + create; app detail tabs (overview/items/releases/gray/instances/commits/compare); item add + text mode; publish; clusters + create; access keys + create; app namespaces; import/export; global search; consumers; favorites; audit; system info; users + create; user tokens; server config (PortalDB/ConfigDB); system permissions |
 
-All screenshots are 1280x720 PNG. Videos are intentionally not included in the
-user manual; the server repository keeps the demo GIF/MP4 assets for its README.
+Every screenshot is captured in both language variants; 196 catalog entries
+(produced by `scripts/capture-all.mjs`) are recorded in `capture-manifest.json`.
+The manuals reference 99 of them per language (the remainder are alternate
+states kept for future chapters). All screenshots are 1440x900 PNG. Videos are
+intentionally not included; the server repository keeps demo GIF/MP4 assets.
 
 ## Origin and refresh
 
@@ -48,23 +47,22 @@ To refresh after a UI change:
    `console-ui/` build, and the Consul/Apollo plugins enabled. The capture
    script drives all three providers, so both plugin gates must be open.
 2. Initialize the admin user with `scripts/init-admin.sh` from the batata repo.
-3. From the batata-ui repo root, run `node scripts/capture-manual.mjs`. The
+3. From the batata-ui repo root, run `node scripts/capture-all.mjs`. The
    script logs in to each provider (Batata admin token, Consul anonymous,
-   Apollo `apollo/apollo` Portal login), seeds a demo config, two namespaces
-   and an Apollo app for real list/detail rows, injects the provider and
-   `batata_lang=en|zh` state into `localStorage`, then screenshots every page
-   in the catalogue at 1280x720. Narrow a run with `--provider <name>`,
+   Apollo `apollo/apollo` Portal login), seeds a demo config, namespace, service,
+   users and an Apollo app/item for real list/detail rows, injects the provider
+   and `batata_lang=en|zh` state into `localStorage`, then screenshots every
+   entry in the catalogue at 1440x900. Narrow a run with `--provider <name>`,
    `--lang <en|zh>` or `--name <substring>`. Override `BATATA_BASE_URL`,
    `BATATA_ADMIN_USER`, `BATATA_ADMIN_PASS`, `APOLLO_USER`, `APOLLO_PASS`,
    `CAPTURE_OUT_DIR` or `E2E_CHROME_PATH` through environment variables when
    needed.
-4. Check both language variants for visible `404` / error text before
-   replacing the files, and update both manuals if a filename changes. Pages
-   that cannot render are reported as `SKIP` and leave any existing image
-   untouched.
-5. After adding screenshots, insert them into the relevant chapter under
-   `docs/manual/`, then regenerate the single-file manuals and PDFs as
-   described in `docs/manual/README.md`.
+4. Check `docs/assets/capture-manifest.json` for failures and both language
+   variants for visible `404` / error text before updating the manuals.
+5. Insert the new images into the chapters with
+   `python3 scripts/insert-manual-images.py` - already-referenced files are
+   skipped - then regenerate the single-file manuals and PDFs as described in
+   `docs/manual/README.md`.
 
-The capture script is committed as `scripts/capture-manual.mjs`; scratch
+Capture scripts are committed as `scripts/capture-manual.mjs` (basic) and `scripts/capture-all.mjs` (full); image insertion is `scripts/insert-manual-images.py`; scratch
 server data, logs and browser profiles are not.

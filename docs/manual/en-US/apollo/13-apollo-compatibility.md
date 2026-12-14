@@ -4,11 +4,59 @@ Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo
 
 ### 13.1 Applications and Namespaces
 
+![Application list](../../../assets/demo-apollo-apps.png)
+
+_Application list._
+
+![Create application](../../../assets/demo-apollo-app-create.png)
+
+_Create application._
+
+![Application detail](../../../assets/demo-apollo-app-detail.png)
+
+_Application detail._
+
+![Configuration items and tabs](../../../assets/demo-apollo-app-items.png)
+
+_Configuration items and tabs._
+
+![Add configuration item](../../../assets/demo-apollo-app-item-add.png)
+
+_Add configuration item._
+
+![Text mode editing](../../../assets/demo-apollo-app-text-mode.png)
+
+_Text mode editing._
+
+![App namespaces](../../../assets/demo-apollo-app-namespaces.png)
+
+_App namespaces._
+
 - **Application List**: Browse applications and open their detail pages
 - **App Namespaces**: Create and manage namespaces owned by an application
 - **Config Items**: Add, edit and delete configuration items in a namespace
 
 ### 13.2 Releases and Gray Release
+
+![Release history](../../../assets/demo-apollo-app-releases.png)
+
+_Release history._
+
+![Publish release dialog](../../../assets/demo-apollo-app-release-publish.png)
+
+_Publish release dialog._
+
+![Gray release](../../../assets/demo-apollo-app-gray.png)
+
+_Gray release._
+
+![Commit history](../../../assets/demo-apollo-app-commits.png)
+
+_Commit history._
+
+![Configuration comparison](../../../assets/demo-apollo-app-compare.png)
+
+_Configuration comparison._
 
 - **Release History**: View published releases and their configuration snapshots
 - **Publish**: Publish a namespace release with an optional comment
@@ -16,28 +64,96 @@ Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo
 
 ### 13.3 Clusters and Access Keys
 
+![Clusters](../../../assets/demo-apollo-clusters.png)
+
+_Clusters._
+
+![Create cluster](../../../assets/demo-apollo-cluster-create.png)
+
+_Create cluster._
+
+![Access keys](../../../assets/demo-apollo-access-keys.png)
+
+_Access keys._
+
+![Create access key](../../../assets/demo-apollo-access-key-create.png)
+
+_Create access key._
+
+![Client instances](../../../assets/demo-apollo-app-instances.png)
+
+_Client instances._
+
 - **Clusters**: Create and delete clusters per environment
 - **Access Keys**: Create, enable/disable and delete keys for OpenAPI consumers
 - **Cluster Permissions**: Assign namespace roles to users from the cluster dialog
 
 ### 13.4 Import/Export and Search
 
+![Import and export](../../../assets/demo-apollo-import-export.png)
+
+_Import and export._
+
+![Global search](../../../assets/demo-apollo-global-search.png)
+
+_Global search._
+
 - **Import / Export**: Back up and restore namespace configuration in text or properties format
 - **Global Search**: Search applications, items and releases across environments
 
 ### 13.5 Open Platform and Favorites
 
-- **Open Platform (Consumers)**: Manage applications authorized to consume a namespace
+![Consumers](../../../assets/demo-apollo-consumers.png)
+
+_Consumers._
+
+![Favorites](../../../assets/demo-apollo-favorites.png)
+
+_Favorites._
+
+- **Open Platform (Consumers)**: Inspect authorized consumer applications, their owner/department, create-app and user-management rights, rate limit, and tokens (read-only)
 - **Favorites**: Bookmark frequently used applications for quick access
 
 ### 13.6 Audit and Instances
+
+![Audit log](../../../assets/demo-apollo-audit.png)
+
+_Audit log._
 
 - **Audit Log**: Review Apollo operator actions with timestamp and operator details
 - **Instances**: Check the configuration version currently loaded by each client instance
 
 ### 13.7 System Administration
 
-- **Users**: Create users, reset passwords, enable/disable accounts and delete users
+![System info](../../../assets/demo-apollo-system-info.png)
+
+_System info._
+
+![User management](../../../assets/demo-apollo-users.png)
+
+_User management._
+
+![Create user](../../../assets/demo-apollo-user-create.png)
+
+_Create user._
+
+![User tokens](../../../assets/demo-apollo-user-tokens.png)
+
+_User tokens._
+
+![PortalDB settings](../../../assets/demo-apollo-server-config.png)
+
+_PortalDB settings._
+
+![ConfigDB settings](../../../assets/demo-apollo-server-config-configdb.png)
+
+_ConfigDB settings._
+
+![System permissions](../../../assets/demo-apollo-system-permission.png)
+
+_System permissions._
+
+- **Users**: Create users, enable/disable accounts and delete users
 - **User Tokens**: Create, rotate and revoke personal access tokens
 - **Server Config**: Maintain PortalDB and ConfigDB settings per environment
 - **System Info**: View server version, commit and environment status

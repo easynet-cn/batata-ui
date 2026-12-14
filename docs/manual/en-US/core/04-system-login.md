@@ -27,7 +27,7 @@ Self-service registration is not available; accounts are created by an administr
 
 ### 4.4 OIDC Single Sign-On
 
-When OAuth2/OIDC authentication is configured, users can log in via third-party identity providers (e.g., Google, GitHub, Microsoft). After authenticating with the external provider, the system automatically handles the callback and completes the login process.
+When OAuth2/OIDC authentication is configured (`batata.core.auth.system.type=oauth`), users can log in through the configured identity provider. The provider is defined by `batata.core.auth.oauth.*` (issuer URI, client ID/secret, scopes) rather than a fixed list of vendors; Consul ACL mode additionally supports SSO via configured OIDC auth methods. After the external provider authenticates the user, `/oidc/callback` completes the login.
 
 ---
 

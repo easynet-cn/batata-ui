@@ -84,6 +84,7 @@
 | --------- | ----- | -------------------------------- |
 | HTTP REST | 8848  | Nacos V2/V3 compatible API       |
 | HTTP REST | 8081  | Console management API           |
+| HTTP REST | 8080  | Apollo-compatible API (plugin)   |
 | gRPC      | 9848  | SDK client communication         |
 | gRPC      | 9849  | Inter-node cluster communication |
 | xDS       | 15010 | Service mesh (Envoy/Istio)       |

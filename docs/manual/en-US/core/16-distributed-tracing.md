@@ -18,6 +18,10 @@ batata.otel.export_timeout_secs: 10
 
 ### 16.2 Trace Query
 
+![Trace list](../../../assets/demo-batata-tracing.png)
+
+_Trace list._
+
 Filter by service name, operation name, trace ID, and time range (15 minutes / 1 hour / 6 hours / 24 hours), with advanced conditions for minimum/maximum duration (ms), errors only, and root spans only. Results show the trace ID, root service, root operation, span count, duration, start time, and status.
 
 ### 16.3 Trace Details

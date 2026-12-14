@@ -48,9 +48,16 @@ the generated single-file manual in `docs/`. Every screenshot has an English
 Run from the repository root:
 
 ```bash
+node scripts/capture-all.mjs                        # (re)capture screenshots
+python3 scripts/insert-manual-images.py             # insert them into chapters
 node scripts/merge-manual.mjs                       # chapters -> single-file md
 python3 scripts/build_manual_pdf.py                 # single-file md -> PDFs
 ```
+
+`capture-all.mjs` records every entry's result in
+`docs/assets/capture-manifest.json` and supports `--provider`, `--lang` and
+`--name` filters. `insert-manual-images.py` is idempotent: images already
+referenced by a chapter are skipped, so it is safe to re-run after a refresh.
 
 The PDF step needs the Python dependencies in `scripts/requirements-docs.txt`
 (install them yourself first). The merge script rewrites cross-chapter links in

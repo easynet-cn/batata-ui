@@ -4,6 +4,18 @@ Configuration management is the core module of Batata, providing full lifecycle 
 
 ### 6.1 Configuration List
 
+![Configuration list with advanced filters expanded](../../../assets/demo-batata-configs-advanced.png)
+
+_Configuration list with advanced filters expanded._
+
+![Import configuration dialog](../../../assets/demo-batata-config-import.png)
+
+_Import configuration dialog._
+
+![Clone configuration dialog](../../../assets/demo-batata-config-clone.png)
+
+_Clone configuration dialog._
+
 **Path:** Sidebar > Configuration Management > Configuration List
 
 Displays all configurations under the current namespace.
@@ -23,6 +35,10 @@ Four statistics cards at the top: Total Configurations, Encrypted Configs, Beta 
 - **Batch Operations**: Batch delete, batch export selected configurations
 
 ### 6.2 Create Configuration
+
+![Create configuration form](../../../assets/demo-batata-config-new.png)
+
+_Create configuration form._
 
 **Path:** Configuration List > Create Configuration
 
@@ -48,22 +64,42 @@ The code editor is built on CodeMirror 6 and supports:
 
 ### 6.3 Edit Configuration
 
+![Edit configuration form](../../../assets/demo-batata-config-edit.png)
+
+_Edit configuration form._
+
 **Path:** Configuration List > Click "Edit" in the action column
 
 Opens the configuration editor to modify content, format, description, and other fields. A history version is automatically recorded upon saving.
 
 ### 6.4 Configuration Details
 
+![Configuration details](../../../assets/demo-batata-config-detail.png)
+
+_Configuration details._
+
 **Path:** Configuration List > Click the Data ID link
 
 View complete configuration information:
 
-- Basic info (Data ID, Group, format, application name)
-- Configuration content (read-only view)
-- Metadata information
-- Action buttons (Edit, Delete)
+- Basic info (Data ID, Group, namespace, format, application name, create/modify time)
+- Configuration content (read-only view with a Copy button)
+- Description
+- Action buttons: Version Compare, Config Compare, Clone, History, and Edit (no Delete here; delete from the list row)
 
 ### 6.5 Version History
+
+![Version history list](../../../assets/demo-batata-config-history.png)
+
+_Version history list._
+
+![Historical version details](../../../assets/demo-batata-config-history-view.png)
+
+_Historical version details._
+
+![Version comparison](../../../assets/demo-batata-config-history-compare.png)
+
+_Version comparison._
 
 **Path:** Configuration Details > History
 
@@ -85,9 +121,9 @@ Gray release allows pushing configuration changes to a subset of clients for val
 
 **Workflow:**
 
-- **Publish Beta Configuration**: Select gray release in the editor, set gray name and rule
-- **View Beta Status**: Check current beta configuration and rules in config details
-- **Confirm/Cancel Beta**: Confirm full release after validation, or cancel the beta
+- **Publish Beta Configuration**: Enable "Beta Release" in the editor, then set the gray rule type (IP or tag) and value
+- **Promote to Stable**: Use the row action in the configuration list to promote a beta configuration to the stable version
+- **Version History**: Gray-release records cannot be rolled back from the history page; the rollback control is disabled for them
 
 ### 6.7 Configuration Encryption
 
@@ -99,6 +135,14 @@ Batata supports automatic encryption and decryption of configuration content:
 - **Transparent Decryption**: Clients automatically decrypt when fetching configurations via SDK
 
 ### 6.8 Listener Query
+
+![Listener query by configuration](../../../assets/demo-batata-config-listeners.png)
+
+_Listener query by configuration._
+
+![Listener query by client IP](../../../assets/demo-batata-config-listeners-ip.png)
+
+_Listener query by client IP._
 
 **Path:** Sidebar > Configuration Management > Listener Query
 
@@ -127,6 +171,10 @@ Query clients currently listening for configuration changes:
 Clone selected configurations to another namespace, ideal for cross-environment configuration migration.
 
 ### 6.11 Configuration Sync
+
+![Configuration sync](../../../assets/demo-batata-config-sync.png)
+
+_Configuration sync._
 
 **Path:** Sidebar > Configuration Management > Configuration Sync
 

@@ -10,6 +10,10 @@ _Namespace list with the default public namespace and custom environments._
 
 ### 8.1 Namespace List
 
+![Create namespace dialog](../../../assets/demo-batata-namespace-create.png)
+
+_Create namespace dialog._
+
 Displays all namespace information:
 
 | Column               | Description                                                                    |

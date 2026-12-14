@@ -18,6 +18,10 @@ batata.otel.export_timeout_secs: 10
 
 ### 16.2 追踪查询
 
+![链路追踪列表](../../../assets/demo-batata-tracing-zh.png)
+
+_链路追踪列表._
+
 页面顶部提供筛选条件：服务名、操作名、Trace ID、时间范围（15 分钟 / 1 小时 / 6 小时 / 24 小时），以及最小/最大耗时（ms）、仅错误、仅根 Span 三个高级条件。结果列表展示 Trace ID、根服务、根操作、Span 数、耗时、开始时间与状态。
 
 ### 16.3 追踪详情

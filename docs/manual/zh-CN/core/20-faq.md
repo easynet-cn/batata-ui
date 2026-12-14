@@ -30,13 +30,13 @@ Batata 提供 99% 的 Consul API 兼容性。现有 Consul 客户端只需修改
 
 ```yaml
 batata.core.auth.enabled: true
-batata.core.auth.system.type: nacos
+batata.core.auth.system.type: default
 batata.core.auth.plugin.nacos.token.secret.key: 'your-base64-encoded-secret-key'
 ```
 
 ### Q8: Batata 是否支持 Kubernetes？
 
-支持。Batata 提供 Kubernetes 服务同步（双向）、Pod 服务账户集成，可通过 Helm Chart 或 Docker Compose 进行部署。
+支持。部署清单位于 `deploy/k8s/`（ConfigMap、Deployment、Service），Docker Compose 文件位于 `deploy/compose/`。同时支持 Kubernetes 服务同步与 Pod 服务账户集成。
 
 ### Q9: 有哪些可观测性集成？
 

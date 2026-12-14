@@ -252,7 +252,7 @@ _登录页面，包含 Provider 切换器和用户名/密码表单。_
 
 ### 4.4 OIDC 单点登录
 
-当配置了 OAuth2/OIDC 认证时，用户可通过第三方身份提供商（如 Google、GitHub、Microsoft）登录。在外部提供商完成认证后，系统自动处理回调并完成登录流程。
+当配置了 OAuth2/OIDC 认证时（`batata.core.auth.system.type=oauth`），用户可通过已配置的身份提供商登录。提供商由 `batata.core.auth.oauth.*`（issuer URI、client ID/secret、scopes）定义，并非固定厂商列表；Consul ACL 模式还支持通过已配置的 OIDC 认证方法进行 SSO。外部认证完成后由 `/oidc/callback` 完成登录。
 
 ---
 
@@ -308,6 +308,18 @@ _仪表板页面，展示统计卡片、图表、快速操作与集群节点状�
 
 ### 6.1 配置列表
 
+![展开高级筛选的配置列表](assets/demo-batata-configs-advanced-zh.png)
+
+_展开高级筛选的配置列表._
+
+![导入配置对话框](assets/demo-batata-config-import-zh.png)
+
+_导入配置对话框._
+
+![克隆配置对话框](assets/demo-batata-config-clone-zh.png)
+
+_克隆配置对话框._
+
 **路径：** 侧边栏 > 配置管理 > 配置列表
 
 配置列表页面展示当前命名空间下的所有配置项。
@@ -327,6 +339,10 @@ _配置列表页面，包含搜索筛选和配置表格。_
 - **批量操作**：批量删除、批量导出选中的配置
 
 ### 6.2 创建配置
+
+![新建配置表单](assets/demo-batata-config-new-zh.png)
+
+_新建配置表单._
 
 **路径：** 配置列表 > 创建配置
 
@@ -352,22 +368,42 @@ _配置列表页面，包含搜索筛选和配置表格。_
 
 ### 6.3 编辑配置
 
+![编辑配置表单](assets/demo-batata-config-edit-zh.png)
+
+_编辑配置表单._
+
 **路径：** 配置列表 > 点击操作列的"编辑"
 
 进入配置编辑页面，可修改配置内容、格式、描述等信息。保存后自动记录历史版本。
 
 ### 6.4 配置详情
 
+![配置详情](assets/demo-batata-config-detail-zh.png)
+
+_配置详情._
+
 **路径：** 配置列表 > 点击 Data ID 链接
 
 查看配置的完整信息，包括：
 
-- 基本信息（Data ID、Group、格式、应用名称）
-- 配置内容（只读模式展示）
-- 元数据信息
-- 操作按钮（编辑、删除）
+- 基本信息（Data ID、Group、命名空间、格式、应用名称、创建/修改时间）
+- 配置内容（只读展示，带复制按钮）
+- 配置描述
+- 操作按钮：版本比较、配置比较、克隆、历史版本、编辑（详情页无删除，请到列表行操作删除）
 
 ### 6.5 版本历史
+
+![版本历史列表](assets/demo-batata-config-history-zh.png)
+
+_版本历史列表._
+
+![历史版本详情](assets/demo-batata-config-history-view-zh.png)
+
+_历史版本详情._
+
+![版本对比](assets/demo-batata-config-history-compare-zh.png)
+
+_版本对比._
 
 **路径：** 配置详情 > 历史版本
 
@@ -389,9 +425,9 @@ _配置列表页面，包含搜索筛选和配置表格。_
 
 **操作流程：**
 
-- **发布 Beta 配置**：在编辑页面选择灰度发布，设置灰度名称和规则
-- **查看 Beta 状态**：在配置详情中查看当前灰度配置及规则
-- **确认/取消灰度**：验证通过后确认全量发布，或取消灰度配置
+- **发布 Beta 配置**：在编辑页面开启「Beta 发布」，选择灰度规则类型（IP 或标签）并填写规则值
+- **提升为稳定版**：在配置列表的行操作中使用「提升为稳定版」，将 Beta 配置发布为稳定版本
+- **版本历史**：灰度发布记录不支持回滚，历史页中对应回滚按钮为禁用状态
 
 ### 6.7 配置加密
 
@@ -403,6 +439,14 @@ Batata 支持配置内容的自动加密与解密：
 - **透明解密**：客户端通过 SDK 获取配置时自动解密
 
 ### 6.8 监听查询
+
+![按配置查询监听](assets/demo-batata-config-listeners-zh.png)
+
+_按配置查询监听._
+
+![按客户端 IP 查询监听](assets/demo-batata-config-listeners-ip-zh.png)
+
+_按客户端 IP 查询监听._
 
 **路径：** 侧边栏 > 配置管理 > 监听查询
 
@@ -431,6 +475,10 @@ Batata 支持配置内容的自动加密与解密：
 将选中的配置克隆到其他命名空间，适用于跨环境配置迁移。
 
 ### 6.11 配置同步
+
+![配置同步](assets/demo-batata-config-sync-zh.png)
+
+_配置同步._
 
 **路径：** 侧边栏 > 配置管理 > 配置同步
 
@@ -494,6 +542,10 @@ _服务列表页面，展示集群数、实例数和健康实例数。_
 
 ### 7.2 服务详情
 
+![服务详情与实例列表](assets/demo-batata-service-detail-zh.png)
+
+_服务详情与实例列表._
+
 **路径：** 服务列表 > 点击服务名称
 
 展示服务的详细信息：
@@ -524,6 +576,10 @@ _服务列表页面，展示集群数、实例数和健康实例数。_
 - 编辑集群健康检查配置（TCP / HTTP / NONE，含检查端口与是否使用实例端口）
 
 ### 7.3 订阅者列表
+
+![订阅者列表](assets/demo-batata-subscribers-zh.png)
+
+_订阅者列表._
 
 **路径：** 侧边栏 > 服务管理 > 订阅者列表
 
@@ -557,6 +613,10 @@ _命名空间列表，包含默认 public 命名空间和自定义环境。_
 
 ### 8.1 命名空间列表
 
+![新建命名空间对话框](assets/demo-batata-namespace-create-zh.png)
+
+_新建命名空间对话框._
+
 展示所有命名空间信息：
 
 | 列名         | 说明                                             |
@@ -588,6 +648,10 @@ _命名空间列表，包含默认 public 命名空间和自定义环境。_
 **路径：** 侧边栏 > 集群管理
 
 ### 9.1 节点列表
+
+![集群节点列表](assets/demo-batata-cluster-zh.png)
+
+_集群节点列表._
 
 页面顶部展示五个摘要卡片：集群总数、UP / DOWN / SUSPICIOUS 节点数及 Leader，下方列表展示集群中所有节点的状态信息：
 
@@ -627,6 +691,14 @@ Batata 提供基于角色的访问控制（RBAC）体系。
 
 ### 10.1 用户管理
 
+![用户管理](assets/demo-batata-users-zh.png)
+
+_用户管理._
+
+![新建用户对话框](assets/demo-batata-user-create-zh.png)
+
+_新建用户对话框._
+
 **路径：** 侧边栏 > 权限控制 > 用户列表
 
 - **创建用户**：设置用户名和密码
@@ -636,6 +708,10 @@ Batata 提供基于角色的访问控制（RBAC）体系。
 
 ### 10.2 角色管理
 
+![角色管理](assets/demo-batata-roles-zh.png)
+
+_角色管理._
+
 **路径：** 侧边栏 > 权限控制 > 角色管理
 
 - **绑定角色**：将角色分配给用户
@@ -643,6 +719,14 @@ Batata 提供基于角色的访问控制（RBAC）体系。
 - **搜索**：按角色名或用户名搜索
 
 ### 10.3 权限管理
+
+![权限管理](assets/demo-batata-permissions-zh.png)
+
+_权限管理._
+
+![新增权限对话框](assets/demo-batata-permission-create-zh.png)
+
+_新增权限对话框._
 
 **路径：** 侧边栏 > 权限控制 > 权限管理
 
@@ -664,7 +748,7 @@ Batata 支持多种认证方式：
 
 - **本地认证**：用户名密码（JWT Token）
 - **LDAP**：企业级目录服务集成
-- **OAuth2/OIDC**：支持 Google、GitHub、Microsoft 等第三方登录
+- **OAuth2/OIDC**：通过 `batata.core.auth.oauth.*` 配置的通用 OIDC 提供商；Consul ACL 模式还支持通过 OIDC 认证方法 SSO
 
 ---
 
@@ -681,6 +765,18 @@ Batata 支持多种认证方式：
 Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI 能力。AI 注册中心支持技能（Skills）、提示词（Prompts）、智能体（Agents）、智能体规格（AgentSpecs）和 MCP 服务器的管理，同时提供内置的 Copilot 配置。
 
 ### 11.1 技能管理
+
+![技能列表](assets/demo-batata-skills-zh.png)
+
+_技能列表._
+
+![手动创建技能](assets/demo-batata-skill-new-zh.png)
+
+_手动创建技能._
+
+![AI 生成技能](assets/demo-batata-skill-new-ai-zh.png)
+
+_AI 生成技能._
 
 **路径：** 侧边栏 > AI 注册中心 > 技能
 
@@ -721,6 +817,14 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 
 ### 11.2 提示词管理
 
+![提示词列表](assets/demo-batata-prompts-zh.png)
+
+_提示词列表._
+
+![新建提示词](assets/demo-batata-prompt-new-zh.png)
+
+_新建提示词._
+
 **路径：** 侧边栏 > AI 注册中心 > Prompt 模板
 
 提示词是支持版本管理和治理的 AI 提示词模板。
@@ -751,6 +855,14 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 5. **更新元数据** — 独立更新描述、标签和业务标签
 
 ### 11.3 智能体管理
+
+![智能体列表](assets/demo-batata-agents-zh.png)
+
+_智能体列表._
+
+![新建智能体（A2A 字段）](assets/demo-batata-agent-new-zh.png)
+
+_新建智能体（A2A 字段）._
 
 **路径：** 侧边栏 > AI 注册中心 > 智能代理
 
@@ -788,6 +900,10 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 
 ### 11.4 智能体规格管理
 
+![智能体规格列表](assets/demo-batata-agentspecs-zh.png)
+
+_智能体规格列表._
+
 **路径：** 侧边栏 > AI 注册中心 > Agent 规格
 
 智能体规格（AgentSpecs）是可复用的智能体配置模板，支持版本管理、发布和共享——类似于技能，但用于智能体定义。
@@ -818,6 +934,14 @@ Batata 内置全面的 AI 原生注册中心，用于管理平台上的各类 AI
 4. **上线/下线** — 控制可用性
 
 ### 11.5 MCP 服务器管理
+
+![MCP 服务器列表](assets/demo-batata-mcp-zh.png)
+
+_MCP 服务器列表._
+
+![新建 MCP 服务器](assets/demo-batata-mcp-new-zh.png)
+
+_新建 MCP 服务器._
 
 **路径：** 侧边栏 > AI 注册中心 > MCP 服务器
 
@@ -856,6 +980,10 @@ MCP（Model Context Protocol）是 AI/LLM 应用的工具注册协议。
 - 批量导入
 
 ### 11.6 Copilot 设置
+
+![Copilot 设置](assets/demo-batata-copilot-settings-zh.png)
+
+_Copilot 设置._
 
 **路径：** 侧边栏底部 > Copilot AI（独立入口，不属于 AI 注册中心分组）
 
@@ -919,12 +1047,24 @@ Batata 提供 99% 的 Consul API 兼容性。Consul 插件默认关闭，需按�
 展示 Consul 集群的概览信息：
 
 - **统计卡片**：服务总数（含 Passing/Warning/Critical）、节点总数、健康检查状态、数据中心数量
-- **快速操作**：查看 KV 存储、查看服务、查看节点、查看健康状态
+- **快速操作**：「查看健康状态」（当前版本该按钮实际调用 refreshData，不会跳转；请通过侧边栏「健康检查」进入）
 - **集群成员**：列出集群成员名称、地址与状态
 
 ![Consul 仪表板](assets/demo-consul-dashboard-zh.png)
 
 ### 12.3 KV 存储
+
+![新建 KV](assets/demo-consul-kv-new-zh.png)
+
+_新建 KV._
+
+![编辑 KV](assets/demo-consul-kv-edit-zh.png)
+
+_编辑 KV._
+
+![KV 详情](assets/demo-consul-kv-detail-zh.png)
+
+_KV 详情._
 
 **路径：** Consul 侧边栏 > KV 存储
 
@@ -936,6 +1076,22 @@ Batata 提供 99% 的 Consul API 兼容性。Consul 插件默认关闭，需按�
 - **删除 KV**：删除键值对
 
 ### 12.4 服务目录
+
+![服务目录](assets/demo-consul-catalog-services-zh.png)
+
+_服务目录._
+
+![服务详情与 Tab](assets/demo-consul-catalog-service-detail-zh.png)
+
+_服务详情与 Tab._
+
+![节点目录](assets/demo-consul-catalog-nodes-zh.png)
+
+_节点目录._
+
+![节点详情与 Tab](assets/demo-consul-catalog-node-detail-zh.png)
+
+_节点详情与 Tab._
 
 **路径：** Consul 侧边栏 > 目录 > 服务 / 节点
 
@@ -956,6 +1112,34 @@ Batata 提供 99% 的 Consul API 兼容性。Consul 插件默认关闭，需按�
 
 ### 12.6 ACL 访问控制
 
+![ACL 令牌](assets/demo-consul-acl-tokens-zh.png)
+
+_ACL 令牌._
+
+![新建 ACL 令牌](assets/demo-consul-acl-token-new-zh.png)
+
+_新建 ACL 令牌._
+
+![ACL 策略](assets/demo-consul-acl-policies-zh.png)
+
+_ACL 策略._
+
+![新建 ACL 策略](assets/demo-consul-acl-policy-new-zh.png)
+
+_新建 ACL 策略._
+
+![ACL 角色](assets/demo-consul-acl-roles-zh.png)
+
+_ACL 角色._
+
+![新建 ACL 角色](assets/demo-consul-acl-role-new-zh.png)
+
+_新建 ACL 角色._
+
+![认证方法](assets/demo-consul-acl-auth-methods-zh.png)
+
+_认证方法._
+
 **路径：** Consul 侧边栏 > 访问控制
 
 > ACL 分组仅在服务端启用 ACL、且当前 Token 具备 ACL 读权限时显示。可在右上角用户菜单中查看当前 Token 的 Accessor ID，或通过“切换 Token”重新登录。
@@ -967,12 +1151,32 @@ Batata 提供 99% 的 Consul API 兼容性。Consul 插件默认关闭，需按�
 
 ### 12.7 Service Mesh
 
+![服务意图](assets/demo-consul-intentions-zh.png)
+
+_服务意图._
+
+![配置项](assets/demo-consul-config-entries-zh.png)
+
+_配置项._
+
+![导出服务](assets/demo-consul-exported-services-zh.png)
+
+_导出服务._
+
 **路径：** Consul 侧边栏 > 服务网格
 
 - **Intentions**：管理服务间的通信意图（允许/拒绝）
 - **配置条目**：管理 Service Mesh 的配置条目
 
 ### 12.8 集群对等
+
+![集群对等](assets/demo-consul-peerings-zh.png)
+
+_集群对等._
+
+![生成对等令牌](assets/demo-consul-peering-generate-zh.png)
+
+_生成对等令牌._
 
 **路径：** Consul 侧边栏 > 对等连接
 
@@ -987,17 +1191,29 @@ Batata 提供 99% 的 Consul API 兼容性。Consul 插件默认关闭，需按�
 
 ### 12.10 管理分区
 
+![管理分区](assets/demo-consul-partitions-zh.png)
+
+_管理分区._
+
 **路径：** Consul 侧边栏 > 集群 > 分区
 
 管理 Consul 集群中的管理分区（Admin Partitions），用于实现多租户隔离。
 
 ### 12.11 Consul 命名空间
 
+![Consul 命名空间](assets/demo-consul-namespaces-zh.png)
+
+_Consul 命名空间._
+
 **路径：** Consul 侧边栏 > 集群 > 命名空间
 
 管理 Consul 命名空间，用于在分区内实现服务和 KV 数据的逻辑隔离。
 
 ### 12.12 会话管理
+
+![会话](assets/demo-consul-sessions-zh.png)
+
+_会话._
 
 **路径：** Consul 侧边栏 > 集群 > 会话
 
@@ -1008,6 +1224,10 @@ Batata 提供 99% 的 Consul API 兼容性。Consul 插件默认关闭，需按�
 
 ### 12.13 事件日志
 
+![事件日志](assets/demo-consul-events-zh.png)
+
+_事件日志._
+
 **路径：** Consul 侧边栏 > 集群 > 事件
 
 查看和管理 Consul 用户事件：
@@ -1017,6 +1237,10 @@ Batata 提供 99% 的 Consul API 兼容性。Consul 插件默认关闭，需按�
 - 触发新事件
 
 ### 12.14 Operator
+
+![运维](assets/demo-consul-operator-zh.png)
+
+_运维._
 
 **路径：** Consul 侧边栏 > 集群 > 操作者（Operator）
 
@@ -1065,11 +1289,59 @@ Batata 通过 `batata-plugin-apollo` 插件提供兼容 Apollo 的管理控制�
 
 ### 13.1 应用与命名空间
 
+![应用列表](assets/demo-apollo-apps-zh.png)
+
+_应用列表._
+
+![新建应用](assets/demo-apollo-app-create-zh.png)
+
+_新建应用._
+
+![应用详情](assets/demo-apollo-app-detail-zh.png)
+
+_应用详情._
+
+![配置项与 Tab](assets/demo-apollo-app-items-zh.png)
+
+_配置项与 Tab._
+
+![新增配置项](assets/demo-apollo-app-item-add-zh.png)
+
+_新增配置项._
+
+![文本模式编辑](assets/demo-apollo-app-text-mode-zh.png)
+
+_文本模式编辑._
+
+![应用命名空间](assets/demo-apollo-app-namespaces-zh.png)
+
+_应用命名空间._
+
 - **应用列表**：浏览应用并进入应用详情
 - **应用命名空间**：创建和管理应用所属的命名空间
 - **配置项**：在命名空间中新增、编辑和删除配置项
 
 ### 13.2 发布与灰度发布
+
+![发布历史](assets/demo-apollo-app-releases-zh.png)
+
+_发布历史._
+
+![发布对话框](assets/demo-apollo-app-release-publish-zh.png)
+
+_发布对话框._
+
+![灰度发布](assets/demo-apollo-app-gray-zh.png)
+
+_灰度发布._
+
+![提交历史](assets/demo-apollo-app-commits-zh.png)
+
+_提交历史._
+
+![配置对比](assets/demo-apollo-app-compare-zh.png)
+
+_配置对比._
 
 - **发布历史**：查看已发布的版本及其配置快照
 - **发布**：发布命名空间版本，可填写发布说明
@@ -1077,28 +1349,96 @@ Batata 通过 `batata-plugin-apollo` 插件提供兼容 Apollo 的管理控制�
 
 ### 13.3 集群与访问密钥
 
+![集群](assets/demo-apollo-clusters-zh.png)
+
+_集群._
+
+![新建集群](assets/demo-apollo-cluster-create-zh.png)
+
+_新建集群._
+
+![访问密钥](assets/demo-apollo-access-keys-zh.png)
+
+_访问密钥._
+
+![新建访问密钥](assets/demo-apollo-access-key-create-zh.png)
+
+_新建访问密钥._
+
+![客户端实例](assets/demo-apollo-app-instances-zh.png)
+
+_客户端实例._
+
 - **集群**：按环境创建和删除集群
 - **访问控制（Access Keys）**：为 OpenAPI 调用方创建、启用/禁用和删除密钥（侧边栏显示为“访问控制”）
 - **集群权限**：在集群对话框中为用户分配命名空间角色
 
 ### 13.4 导入导出与搜索
 
+![导入导出](assets/demo-apollo-import-export-zh.png)
+
+_导入导出._
+
+![全局搜索](assets/demo-apollo-global-search-zh.png)
+
+_全局搜索._
+
 - **导入/导出**：以文本或 properties 格式备份和恢复命名空间配置
 - **全局搜索**：跨环境搜索应用、配置项和发布版本
 
 ### 13.5 消费者与收藏
 
-- **开放平台（Consumers）**：管理被授权消费命名空间的应用（侧边栏显示为“开放平台”）
+![消费者](assets/demo-apollo-consumers-zh.png)
+
+_消费者._
+
+![收藏](assets/demo-apollo-favorites-zh.png)
+
+_收藏._
+
+- **开放平台（Consumers）**：查看被授权应用的 Owner/部门、创建应用与用户管理权限、限流与 Token（只读，侧边栏显示为“开放平台”）
 - **收藏**：收藏常用应用以便快速访问
 
 ### 13.6 审计与实例
+
+![审计日志](assets/demo-apollo-audit-zh.png)
+
+_审计日志._
 
 - **审计日志**：查看 Apollo 操作记录，包含操作人和时间等信息
 - **实例**：查看各客户端实例当前加载的配置版本
 
 ### 13.7 系统管理
 
-- **用户管理**：创建用户、重置密码、启用/禁用账号及删除用户
+![系统信息](assets/demo-apollo-system-info-zh.png)
+
+_系统信息._
+
+![用户管理](assets/demo-apollo-users-zh.png)
+
+_用户管理._
+
+![新建用户](assets/demo-apollo-user-create-zh.png)
+
+_新建用户._
+
+![用户令牌](assets/demo-apollo-user-tokens-zh.png)
+
+_用户令牌._
+
+![PortalDB 设置](assets/demo-apollo-server-config-zh.png)
+
+_PortalDB 设置._
+
+![ConfigDB 设置](assets/demo-apollo-server-config-configdb-zh.png)
+
+_ConfigDB 设置._
+
+![系统权限](assets/demo-apollo-system-permission-zh.png)
+
+_系统权限._
+
+- **用户管理**：创建用户、启用/禁用账号及删除用户
 - **用户令牌**：创建、轮换和撤销个人访问令牌
 - **服务配置**：维护各环境的 PortalDB 和 ConfigDB 配置
 - **系统信息**：查看服务版本、提交号和环境状态
@@ -1137,6 +1477,10 @@ Batata 通过 `batata-plugin-apollo` 插件提供兼容 Apollo 的管理控制�
 **路径：** 侧边栏 > 多数据中心
 
 ### 14.1 数据中心列表
+
+![数据中心列表](assets/demo-batata-datacenters-zh.png)
+
+_数据中心列表._
 
 管理多个数据中心的配置：
 
@@ -1215,6 +1559,10 @@ batata.otel.export_timeout_secs: 10
 
 ### 16.2 追踪查询
 
+![链路追踪列表](assets/demo-batata-tracing-zh.png)
+
+_链路追踪列表._
+
 页面顶部提供筛选条件：服务名、操作名、Trace ID、时间范围（15 分钟 / 1 小时 / 6 小时 / 24 小时），以及最小/最大耗时（ms）、仅错误、仅根 Span 三个高级条件。结果列表展示 Trace ID、根服务、根操作、Span 数、耗时、开始时间与状态。
 
 ### 16.3 追踪详情
@@ -1238,6 +1586,10 @@ batata.otel.export_timeout_secs: 10
 **路径：** 侧边栏 > 插件管理
 
 ### 17.1 插件列表
+
+![插件列表](assets/demo-batata-plugins-zh.png)
+
+_插件列表._
 
 页面顶部展示插件总数、已启用、已禁用、异常四个统计卡片，列表支持按名称搜索、按类型与状态筛选。
 
@@ -1376,6 +1728,7 @@ _外观设置和编辑器设置，包含语言与主题选择器。_
 | --------- | ----- | --------------------------- |
 | HTTP REST | 8848  | 兼容 Nacos V2/V3 的 API     |
 | HTTP REST | 8081  | 控制台管理 API              |
+| HTTP REST | 8080  | Apollo 兼容 API（插件）     |
 | gRPC      | 9848  | SDK 客户端通信              |
 | gRPC      | 9849  | 集群节点间通信              |
 | xDS       | 15010 | Service Mesh（Envoy/Istio） |
@@ -1423,13 +1776,13 @@ Batata 提供 99% 的 Consul API 兼容性。现有 Consul 客户端只需修改
 
 ```yaml
 batata.core.auth.enabled: true
-batata.core.auth.system.type: nacos
+batata.core.auth.system.type: default
 batata.core.auth.plugin.nacos.token.secret.key: 'your-base64-encoded-secret-key'
 ```
 
 ### Q8: Batata 是否支持 Kubernetes？
 
-支持。Batata 提供 Kubernetes 服务同步（双向）、Pod 服务账户集成，可通过 Helm Chart 或 Docker Compose 进行部署。
+支持。部署清单位于 `deploy/k8s/`（ConfigMap、Deployment、Service），Docker Compose 文件位于 `deploy/compose/`。同时支持 Kubernetes 服务同步与 Pod 服务账户集成。
 
 ### Q9: 有哪些可观测性集成？
 

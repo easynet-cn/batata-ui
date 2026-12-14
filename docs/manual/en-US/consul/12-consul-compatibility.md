@@ -11,12 +11,24 @@ Click the "CONSUL" button in the header's Provider switcher to access the Consul
 Displays the Consul cluster overview:
 
 - **Statistics cards**: total services (with Passing/Warning/Critical), total nodes, health check status, and datacenter count
-- **Quick actions**: view the KV store, services, nodes, and health checks
+- **Quick action**: "View Health" (in the current build this button calls refreshData and does not navigate; use the sidebar Health page instead)
 - **Cluster members**: member names, addresses, and states
 
 ![Consul dashboard](../../../assets/demo-consul-dashboard.png)
 
 ### 12.3 KV Store
+
+![Create KV pair](../../../assets/demo-consul-kv-new.png)
+
+_Create KV pair._
+
+![Edit KV pair](../../../assets/demo-consul-kv-edit.png)
+
+_Edit KV pair._
+
+![KV details](../../../assets/demo-consul-kv-detail.png)
+
+_KV details._
 
 **Path:** Consul Sidebar > KV Store
 
@@ -28,6 +40,22 @@ Displays the Consul cluster overview:
 - **Delete KV**: Remove key-value pairs
 
 ### 12.4 Service Catalog
+
+![Catalog services](../../../assets/demo-consul-catalog-services.png)
+
+_Catalog services._
+
+![Service details and tabs](../../../assets/demo-consul-catalog-service-detail.png)
+
+_Service details and tabs._
+
+![Catalog nodes](../../../assets/demo-consul-catalog-nodes.png)
+
+_Catalog nodes._
+
+![Node details and tabs](../../../assets/demo-consul-catalog-node-detail.png)
+
+_Node details and tabs._
 
 **Path:** Consul Sidebar > Catalog > Services / Nodes
 
@@ -48,6 +76,34 @@ View and manage service health check status.
 
 ### 12.6 ACL (Access Control List)
 
+![ACL tokens](../../../assets/demo-consul-acl-tokens.png)
+
+_ACL tokens._
+
+![Create ACL token](../../../assets/demo-consul-acl-token-new.png)
+
+_Create ACL token._
+
+![ACL policies](../../../assets/demo-consul-acl-policies.png)
+
+_ACL policies._
+
+![Create ACL policy](../../../assets/demo-consul-acl-policy-new.png)
+
+_Create ACL policy._
+
+![ACL roles](../../../assets/demo-consul-acl-roles.png)
+
+_ACL roles._
+
+![Create ACL role](../../../assets/demo-consul-acl-role-new.png)
+
+_Create ACL role._
+
+![Auth methods](../../../assets/demo-consul-acl-auth-methods.png)
+
+_Auth methods._
+
 **Path:** Consul Sidebar > ACL
 
 > The ACL group appears only when ACL is enabled on the server and the current token has ACL read permission. The user menu at the top-right shows the current token's accessor ID and offers "Switch Token" to sign in again.
@@ -59,12 +115,32 @@ View and manage service health check status.
 
 ### 12.7 Service Mesh
 
+![Service intentions](../../../assets/demo-consul-intentions.png)
+
+_Service intentions._
+
+![Config entries](../../../assets/demo-consul-config-entries.png)
+
+_Config entries._
+
+![Exported services](../../../assets/demo-consul-exported-services.png)
+
+_Exported services._
+
 **Path:** Consul Sidebar > Service Mesh
 
 - **Intentions**: Manage inter-service communication intents (allow/deny)
 - **Config Entries**: Manage Service Mesh configuration entries
 
 ### 12.8 Cluster Peering
+
+![Cluster peerings](../../../assets/demo-consul-peerings.png)
+
+_Cluster peerings._
+
+![Generate peering token](../../../assets/demo-consul-peering-generate.png)
+
+_Generate peering token._
 
 **Path:** Consul Sidebar > Peerings
 
@@ -79,17 +155,29 @@ Manage services that are exported across cluster partitions or peers for cross-c
 
 ### 12.10 Admin Partitions
 
+![Admin partitions](../../../assets/demo-consul-partitions.png)
+
+_Admin partitions._
+
 **Path:** Consul Sidebar > Cluster > Partitions
 
 Manage administrative partitions for multi-tenancy isolation within a Consul cluster.
 
 ### 12.11 Consul Namespaces
 
+![Consul namespaces](../../../assets/demo-consul-namespaces.png)
+
+_Consul namespaces._
+
 **Path:** Consul Sidebar > Cluster > Namespaces
 
 Manage Consul namespaces for logical isolation of services and KV data within a partition.
 
 ### 12.12 Session Management
+
+![Sessions](../../../assets/demo-consul-sessions.png)
+
+_Sessions._
 
 **Path:** Consul Sidebar > Cluster > Sessions
 
@@ -100,6 +188,10 @@ Manage distributed lock sessions:
 
 ### 12.13 Event Log
 
+![Event log](../../../assets/demo-consul-events.png)
+
+_Event log._
+
 **Path:** Consul Sidebar > Cluster > Events
 
 View and manage Consul user events:
@@ -109,6 +201,10 @@ View and manage Consul user events:
 - Fire new events
 
 ### 12.14 Operator
+
+![Operator](../../../assets/demo-consul-operator.png)
+
+_Operator._
 
 **Path:** Consul Sidebar > Cluster > Operator
 

@@ -27,7 +27,7 @@ _登录页面，包含 Provider 切换器和用户名/密码表单。_
 
 ### 4.4 OIDC 单点登录
 
-当配置了 OAuth2/OIDC 认证时，用户可通过第三方身份提供商（如 Google、GitHub、Microsoft）登录。在外部提供商完成认证后，系统自动处理回调并完成登录流程。
+当配置了 OAuth2/OIDC 认证时（`batata.core.auth.system.type=oauth`），用户可通过已配置的身份提供商登录。提供商由 `batata.core.auth.oauth.*`（issuer URI、client ID/secret、scopes）定义，并非固定厂商列表；Consul ACL 模式还支持通过已配置的 OIDC 认证方法进行 SSO。外部认证完成后由 `/oidc/callback` 完成登录。
 
 ---
 

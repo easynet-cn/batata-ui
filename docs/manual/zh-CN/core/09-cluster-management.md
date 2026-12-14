@@ -4,6 +4,10 @@
 
 ### 9.1 节点列表
 
+![集群节点列表](../../../assets/demo-batata-cluster-zh.png)
+
+_集群节点列表._
+
 页面顶部展示五个摘要卡片：集群总数、UP / DOWN / SUSPICIOUS 节点数及 Leader，下方列表展示集群中所有节点的状态信息：
 
 | 列名     | 说明                                                       |

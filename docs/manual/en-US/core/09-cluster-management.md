@@ -4,6 +4,10 @@
 
 ### 9.1 Node List
 
+![Cluster node list](../../../assets/demo-batata-cluster.png)
+
+_Cluster node list._
+
 Five summary cards at the top show the cluster total, the UP / DOWN / SUSPICIOUS node counts and the current leader, followed by the node list:
 
 | Column        | Description                                                     |

@@ -30,13 +30,13 @@ Set the following in the configuration file `conf/application.yml`:
 
 ```yaml
 batata.core.auth.enabled: true
-batata.core.auth.system.type: nacos
+batata.core.auth.system.type: default
 batata.core.auth.plugin.nacos.token.secret.key: 'your-base64-encoded-secret-key'
 ```
 
 ### Q8: Does Batata support Kubernetes?
 
-Yes. Batata includes Kubernetes service sync (bidirectional), pod service account integration, and can be deployed using Helm charts or Docker Compose.
+Yes. Deployment manifests are provided under `deploy/k8s/` (ConfigMap, Deployment, Service) and Docker Compose files under `deploy/compose/`. Kubernetes service sync and pod service account integration are supported.
 
 ### Q9: What observability integrations are available?
 

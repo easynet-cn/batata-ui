@@ -4,6 +4,18 @@ Batata includes a comprehensive AI-native registry for managing AI capabilities 
 
 ### 11.1 Skill Management
 
+![Skill list](../../../assets/demo-batata-skills.png)
+
+_Skill list._
+
+![Manual skill creation](../../../assets/demo-batata-skill-new.png)
+
+_Manual skill creation._
+
+![AI skill generation](../../../assets/demo-batata-skill-new-ai.png)
+
+_AI skill generation._
+
 **Path:** Sidebar > AI Registry > Skills
 
 Skills are reusable AI capability packages that can be versioned, published, and shared across the platform.
@@ -43,6 +55,14 @@ Click "Upload Skill" to upload a skill package file directly.
 
 ### 11.2 Prompt Management
 
+![Prompt list](../../../assets/demo-batata-prompts.png)
+
+_Prompt list._
+
+![Create prompt](../../../assets/demo-batata-prompt-new.png)
+
+_Create prompt._
+
 **Path:** Sidebar > AI Registry > Prompts
 
 Prompts are versioned prompt templates with governance support for AI applications.
@@ -73,6 +93,14 @@ Click "Create Prompt" to open the prompt editor. Provide the prompt key, version
 5. **Update Metadata** — Update description, labels, and business tags independently
 
 ### 11.3 Agent Management
+
+![Agent list](../../../assets/demo-batata-agents.png)
+
+_Agent list._
+
+![Create agent (A2A fields)](../../../assets/demo-batata-agent-new.png)
+
+_Create agent (A2A fields)._
 
 **Path:** Sidebar > AI Registry > Agents
 
@@ -110,6 +138,10 @@ Agents are A2A (Agent-to-Agent) agent definitions with a service endpoint, proto
 
 ### 11.4 Agent Specification Management
 
+![AgentSpec list](../../../assets/demo-batata-agentspecs.png)
+
+_AgentSpec list._
+
 **Path:** Sidebar > AI Registry > Agent Specs
 
 Agent Specifications (AgentSpecs) are reusable agent configuration templates that can be versioned, published, and shared — similar to Skills but for agent definitions.
@@ -140,6 +172,14 @@ Click "Create Agent Spec" to open the editor, or "Upload Agent Spec" to upload a
 4. **Online/Offline** — Control availability
 
 ### 11.5 MCP Server Management
+
+![MCP server list](../../../assets/demo-batata-mcp.png)
+
+_MCP server list._
+
+![Create MCP server](../../../assets/demo-batata-mcp-new.png)
+
+_Create MCP server._
 
 **Path:** Sidebar > AI Registry > MCP Servers
 
@@ -178,6 +218,10 @@ MCP (Model Context Protocol) is a tool registration protocol for AI/LLM applicat
 - Batch import
 
 ### 11.6 Copilot Settings
+
+![Copilot settings](../../../assets/demo-batata-copilot-settings.png)
+
+_Copilot settings._
 
 **Path:** Bottom of the sidebar > Copilot AI (a standalone entry, not part of the AI Registry group)
 

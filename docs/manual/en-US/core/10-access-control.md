@@ -4,6 +4,14 @@ Batata provides Role-Based Access Control (RBAC).
 
 ### 10.1 User Management
 
+![User management](../../../assets/demo-batata-users.png)
+
+_User management._
+
+![Create user dialog](../../../assets/demo-batata-user-create.png)
+
+_Create user dialog._
+
 **Path:** Sidebar > Access Control > Users
 
 - **Create User**: Set username and password
@@ -13,6 +21,10 @@ Batata provides Role-Based Access Control (RBAC).
 
 ### 10.2 Role Management
 
+![Role management](../../../assets/demo-batata-roles.png)
+
+_Role management._
+
 **Path:** Sidebar > Access Control > Roles
 
 - **Bind Role**: Assign a role to a user
@@ -20,6 +32,14 @@ Batata provides Role-Based Access Control (RBAC).
 - **Search**: Search by role name or username
 
 ### 10.3 Permission Management
+
+![Permission management](../../../assets/demo-batata-permissions.png)
+
+_Permission management._
+
+![Add permission dialog](../../../assets/demo-batata-permission-create.png)
+
+_Add permission dialog._
 
 **Path:** Sidebar > Access Control > Permissions
 
@@ -41,7 +61,7 @@ Batata supports multiple authentication methods:
 
 - **Local Authentication**: Username/password with JWT tokens
 - **LDAP**: Enterprise directory service integration
-- **OAuth2/OIDC**: Third-party login via Google, GitHub, Microsoft
+- **OAuth2/OIDC**: Generic OIDC provider configured via `batata.core.auth.oauth.*`; Consul ACL mode also supports SSO through OIDC auth methods
 
 ---
 

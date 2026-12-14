@@ -31,6 +31,10 @@ _Service list with cluster, instance and health columns._
 
 ### 7.2 Service Details
 
+![Service details and instances](../../../assets/demo-batata-service-detail.png)
+
+_Service details and instances._
+
 **Path:** Service List > Click service name
 
 Displays detailed service information:
@@ -61,6 +65,10 @@ Displays detailed service information:
 - Edit cluster health check configuration (TCP / HTTP / NONE, including check port and whether to use the instance port)
 
 ### 7.3 Subscriber List
+
+![Subscriber list](../../../assets/demo-batata-subscribers.png)
+
+_Subscriber list._
 
 **Path:** Sidebar > Service Management > Subscribers
 

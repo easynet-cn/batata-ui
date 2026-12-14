@@ -4,6 +4,10 @@
 
 ### 14.1 Datacenter List
 
+![Datacenter list](../../../assets/demo-batata-datacenters.png)
+
+_Datacenter list._
+
 Manage multiple datacenter configurations:
 
 - Add/Edit/Delete datacenters

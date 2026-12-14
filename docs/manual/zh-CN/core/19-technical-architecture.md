@@ -78,6 +78,7 @@
 | --------- | ----- | --------------------------- |
 | HTTP REST | 8848  | 兼容 Nacos V2/V3 的 API     |
 | HTTP REST | 8081  | 控制台管理 API              |
+| HTTP REST | 8080  | Apollo 兼容 API（插件）     |
 | gRPC      | 9848  | SDK 客户端通信              |
 | gRPC      | 9849  | 集群节点间通信              |
 | xDS       | 15010 | Service Mesh（Envoy/Istio） |

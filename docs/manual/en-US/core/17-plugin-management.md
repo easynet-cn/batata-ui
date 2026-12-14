@@ -6,6 +6,10 @@
 
 ### 17.1 Plugin List
 
+![Plugin list](../../../assets/demo-batata-plugins.png)
+
+_Plugin list._
+
 Four statistics cards at the top show total, enabled, disabled, and error plugin counts; the list supports name search and type/status filters.
 
 - **Plugin Types**: config, auth, naming, datasource, other

@@ -252,7 +252,7 @@ Self-service registration is not available; accounts are created by an administr
 
 ### 4.4 OIDC Single Sign-On
 
-When OAuth2/OIDC authentication is configured, users can log in via third-party identity providers (e.g., Google, GitHub, Microsoft). After authenticating with the external provider, the system automatically handles the callback and completes the login process.
+When OAuth2/OIDC authentication is configured (`batata.core.auth.system.type=oauth`), users can log in through the configured identity provider. The provider is defined by `batata.core.auth.oauth.*` (issuer URI, client ID/secret, scopes) rather than a fixed list of vendors; Consul ACL mode additionally supports SSO via configured OIDC auth methods. After the external provider authenticates the user, `/oidc/callback` completes the login.
 
 ---
 
@@ -308,6 +308,18 @@ Configuration management is the core module of Batata, providing full lifecycle 
 
 ### 6.1 Configuration List
 
+![Configuration list with advanced filters expanded](assets/demo-batata-configs-advanced.png)
+
+_Configuration list with advanced filters expanded._
+
+![Import configuration dialog](assets/demo-batata-config-import.png)
+
+_Import configuration dialog._
+
+![Clone configuration dialog](assets/demo-batata-config-clone.png)
+
+_Clone configuration dialog._
+
 **Path:** Sidebar > Configuration Management > Configuration List
 
 Displays all configurations under the current namespace.
@@ -327,6 +339,10 @@ Four statistics cards at the top: Total Configurations, Encrypted Configs, Beta 
 - **Batch Operations**: Batch delete, batch export selected configurations
 
 ### 6.2 Create Configuration
+
+![Create configuration form](assets/demo-batata-config-new.png)
+
+_Create configuration form._
 
 **Path:** Configuration List > Create Configuration
 
@@ -352,22 +368,42 @@ The code editor is built on CodeMirror 6 and supports:
 
 ### 6.3 Edit Configuration
 
+![Edit configuration form](assets/demo-batata-config-edit.png)
+
+_Edit configuration form._
+
 **Path:** Configuration List > Click "Edit" in the action column
 
 Opens the configuration editor to modify content, format, description, and other fields. A history version is automatically recorded upon saving.
 
 ### 6.4 Configuration Details
 
+![Configuration details](assets/demo-batata-config-detail.png)
+
+_Configuration details._
+
 **Path:** Configuration List > Click the Data ID link
 
 View complete configuration information:
 
-- Basic info (Data ID, Group, format, application name)
-- Configuration content (read-only view)
-- Metadata information
-- Action buttons (Edit, Delete)
+- Basic info (Data ID, Group, namespace, format, application name, create/modify time)
+- Configuration content (read-only view with a Copy button)
+- Description
+- Action buttons: Version Compare, Config Compare, Clone, History, and Edit (no Delete here; delete from the list row)
 
 ### 6.5 Version History
+
+![Version history list](assets/demo-batata-config-history.png)
+
+_Version history list._
+
+![Historical version details](assets/demo-batata-config-history-view.png)
+
+_Historical version details._
+
+![Version comparison](assets/demo-batata-config-history-compare.png)
+
+_Version comparison._
 
 **Path:** Configuration Details > History
 
@@ -389,9 +425,9 @@ Gray release allows pushing configuration changes to a subset of clients for val
 
 **Workflow:**
 
-- **Publish Beta Configuration**: Select gray release in the editor, set gray name and rule
-- **View Beta Status**: Check current beta configuration and rules in config details
-- **Confirm/Cancel Beta**: Confirm full release after validation, or cancel the beta
+- **Publish Beta Configuration**: Enable "Beta Release" in the editor, then set the gray rule type (IP or tag) and value
+- **Promote to Stable**: Use the row action in the configuration list to promote a beta configuration to the stable version
+- **Version History**: Gray-release records cannot be rolled back from the history page; the rollback control is disabled for them
 
 ### 6.7 Configuration Encryption
 
@@ -403,6 +439,14 @@ Batata supports automatic encryption and decryption of configuration content:
 - **Transparent Decryption**: Clients automatically decrypt when fetching configurations via SDK
 
 ### 6.8 Listener Query
+
+![Listener query by configuration](assets/demo-batata-config-listeners.png)
+
+_Listener query by configuration._
+
+![Listener query by client IP](assets/demo-batata-config-listeners-ip.png)
+
+_Listener query by client IP._
 
 **Path:** Sidebar > Configuration Management > Listener Query
 
@@ -431,6 +475,10 @@ Query clients currently listening for configuration changes:
 Clone selected configurations to another namespace, ideal for cross-environment configuration migration.
 
 ### 6.11 Configuration Sync
+
+![Configuration sync](assets/demo-batata-config-sync.png)
+
+_Configuration sync._
 
 **Path:** Sidebar > Configuration Management > Configuration Sync
 
@@ -494,6 +542,10 @@ _Service list with cluster, instance and health columns._
 
 ### 7.2 Service Details
 
+![Service details and instances](assets/demo-batata-service-detail.png)
+
+_Service details and instances._
+
 **Path:** Service List > Click service name
 
 Displays detailed service information:
@@ -524,6 +576,10 @@ Displays detailed service information:
 - Edit cluster health check configuration (TCP / HTTP / NONE, including check port and whether to use the instance port)
 
 ### 7.3 Subscriber List
+
+![Subscriber list](assets/demo-batata-subscribers.png)
+
+_Subscriber list._
 
 **Path:** Sidebar > Service Management > Subscribers
 
@@ -557,6 +613,10 @@ _Namespace list with the default public namespace and custom environments._
 
 ### 8.1 Namespace List
 
+![Create namespace dialog](assets/demo-batata-namespace-create.png)
+
+_Create namespace dialog._
+
 Displays all namespace information:
 
 | Column               | Description                                                                    |
@@ -588,6 +648,10 @@ Use the namespace selector in the header bar to switch the current working names
 **Path:** Sidebar > Cluster Management
 
 ### 9.1 Node List
+
+![Cluster node list](assets/demo-batata-cluster.png)
+
+_Cluster node list._
 
 Five summary cards at the top show the cluster total, the UP / DOWN / SUSPICIOUS node counts and the current leader, followed by the node list:
 
@@ -627,6 +691,14 @@ Batata provides Role-Based Access Control (RBAC).
 
 ### 10.1 User Management
 
+![User management](assets/demo-batata-users.png)
+
+_User management._
+
+![Create user dialog](assets/demo-batata-user-create.png)
+
+_Create user dialog._
+
 **Path:** Sidebar > Access Control > Users
 
 - **Create User**: Set username and password
@@ -636,6 +708,10 @@ Batata provides Role-Based Access Control (RBAC).
 
 ### 10.2 Role Management
 
+![Role management](assets/demo-batata-roles.png)
+
+_Role management._
+
 **Path:** Sidebar > Access Control > Roles
 
 - **Bind Role**: Assign a role to a user
@@ -643,6 +719,14 @@ Batata provides Role-Based Access Control (RBAC).
 - **Search**: Search by role name or username
 
 ### 10.3 Permission Management
+
+![Permission management](assets/demo-batata-permissions.png)
+
+_Permission management._
+
+![Add permission dialog](assets/demo-batata-permission-create.png)
+
+_Add permission dialog._
 
 **Path:** Sidebar > Access Control > Permissions
 
@@ -664,7 +748,7 @@ Batata supports multiple authentication methods:
 
 - **Local Authentication**: Username/password with JWT tokens
 - **LDAP**: Enterprise directory service integration
-- **OAuth2/OIDC**: Third-party login via Google, GitHub, Microsoft
+- **OAuth2/OIDC**: Generic OIDC provider configured via `batata.core.auth.oauth.*`; Consul ACL mode also supports SSO through OIDC auth methods
 
 ---
 
@@ -681,6 +765,18 @@ Batata supports multiple authentication methods:
 Batata includes a comprehensive AI-native registry for managing AI capabilities across the platform. The AI Registry supports Skills, Prompts, Agents, Agent Specifications, and MCP Servers, along with a built-in Copilot configuration.
 
 ### 11.1 Skill Management
+
+![Skill list](assets/demo-batata-skills.png)
+
+_Skill list._
+
+![Manual skill creation](assets/demo-batata-skill-new.png)
+
+_Manual skill creation._
+
+![AI skill generation](assets/demo-batata-skill-new-ai.png)
+
+_AI skill generation._
 
 **Path:** Sidebar > AI Registry > Skills
 
@@ -721,6 +817,14 @@ Click "Upload Skill" to upload a skill package file directly.
 
 ### 11.2 Prompt Management
 
+![Prompt list](assets/demo-batata-prompts.png)
+
+_Prompt list._
+
+![Create prompt](assets/demo-batata-prompt-new.png)
+
+_Create prompt._
+
 **Path:** Sidebar > AI Registry > Prompts
 
 Prompts are versioned prompt templates with governance support for AI applications.
@@ -751,6 +855,14 @@ Click "Create Prompt" to open the prompt editor. Provide the prompt key, version
 5. **Update Metadata** — Update description, labels, and business tags independently
 
 ### 11.3 Agent Management
+
+![Agent list](assets/demo-batata-agents.png)
+
+_Agent list._
+
+![Create agent (A2A fields)](assets/demo-batata-agent-new.png)
+
+_Create agent (A2A fields)._
 
 **Path:** Sidebar > AI Registry > Agents
 
@@ -788,6 +900,10 @@ Agents are A2A (Agent-to-Agent) agent definitions with a service endpoint, proto
 
 ### 11.4 Agent Specification Management
 
+![AgentSpec list](assets/demo-batata-agentspecs.png)
+
+_AgentSpec list._
+
 **Path:** Sidebar > AI Registry > Agent Specs
 
 Agent Specifications (AgentSpecs) are reusable agent configuration templates that can be versioned, published, and shared — similar to Skills but for agent definitions.
@@ -818,6 +934,14 @@ Click "Create Agent Spec" to open the editor, or "Upload Agent Spec" to upload a
 4. **Online/Offline** — Control availability
 
 ### 11.5 MCP Server Management
+
+![MCP server list](assets/demo-batata-mcp.png)
+
+_MCP server list._
+
+![Create MCP server](assets/demo-batata-mcp-new.png)
+
+_Create MCP server._
 
 **Path:** Sidebar > AI Registry > MCP Servers
 
@@ -856,6 +980,10 @@ MCP (Model Context Protocol) is a tool registration protocol for AI/LLM applicat
 - Batch import
 
 ### 11.6 Copilot Settings
+
+![Copilot settings](assets/demo-batata-copilot-settings.png)
+
+_Copilot settings._
 
 **Path:** Bottom of the sidebar > Copilot AI (a standalone entry, not part of the AI Registry group)
 
@@ -919,12 +1047,24 @@ Click the "CONSUL" button in the header's Provider switcher to access the Consul
 Displays the Consul cluster overview:
 
 - **Statistics cards**: total services (with Passing/Warning/Critical), total nodes, health check status, and datacenter count
-- **Quick actions**: view the KV store, services, nodes, and health checks
+- **Quick action**: "View Health" (in the current build this button calls refreshData and does not navigate; use the sidebar Health page instead)
 - **Cluster members**: member names, addresses, and states
 
 ![Consul dashboard](assets/demo-consul-dashboard.png)
 
 ### 12.3 KV Store
+
+![Create KV pair](assets/demo-consul-kv-new.png)
+
+_Create KV pair._
+
+![Edit KV pair](assets/demo-consul-kv-edit.png)
+
+_Edit KV pair._
+
+![KV details](assets/demo-consul-kv-detail.png)
+
+_KV details._
 
 **Path:** Consul Sidebar > KV Store
 
@@ -936,6 +1076,22 @@ Displays the Consul cluster overview:
 - **Delete KV**: Remove key-value pairs
 
 ### 12.4 Service Catalog
+
+![Catalog services](assets/demo-consul-catalog-services.png)
+
+_Catalog services._
+
+![Service details and tabs](assets/demo-consul-catalog-service-detail.png)
+
+_Service details and tabs._
+
+![Catalog nodes](assets/demo-consul-catalog-nodes.png)
+
+_Catalog nodes._
+
+![Node details and tabs](assets/demo-consul-catalog-node-detail.png)
+
+_Node details and tabs._
 
 **Path:** Consul Sidebar > Catalog > Services / Nodes
 
@@ -956,6 +1112,34 @@ View and manage service health check status.
 
 ### 12.6 ACL (Access Control List)
 
+![ACL tokens](assets/demo-consul-acl-tokens.png)
+
+_ACL tokens._
+
+![Create ACL token](assets/demo-consul-acl-token-new.png)
+
+_Create ACL token._
+
+![ACL policies](assets/demo-consul-acl-policies.png)
+
+_ACL policies._
+
+![Create ACL policy](assets/demo-consul-acl-policy-new.png)
+
+_Create ACL policy._
+
+![ACL roles](assets/demo-consul-acl-roles.png)
+
+_ACL roles._
+
+![Create ACL role](assets/demo-consul-acl-role-new.png)
+
+_Create ACL role._
+
+![Auth methods](assets/demo-consul-acl-auth-methods.png)
+
+_Auth methods._
+
 **Path:** Consul Sidebar > ACL
 
 > The ACL group appears only when ACL is enabled on the server and the current token has ACL read permission. The user menu at the top-right shows the current token's accessor ID and offers "Switch Token" to sign in again.
@@ -967,12 +1151,32 @@ View and manage service health check status.
 
 ### 12.7 Service Mesh
 
+![Service intentions](assets/demo-consul-intentions.png)
+
+_Service intentions._
+
+![Config entries](assets/demo-consul-config-entries.png)
+
+_Config entries._
+
+![Exported services](assets/demo-consul-exported-services.png)
+
+_Exported services._
+
 **Path:** Consul Sidebar > Service Mesh
 
 - **Intentions**: Manage inter-service communication intents (allow/deny)
 - **Config Entries**: Manage Service Mesh configuration entries
 
 ### 12.8 Cluster Peering
+
+![Cluster peerings](assets/demo-consul-peerings.png)
+
+_Cluster peerings._
+
+![Generate peering token](assets/demo-consul-peering-generate.png)
+
+_Generate peering token._
 
 **Path:** Consul Sidebar > Peerings
 
@@ -987,17 +1191,29 @@ Manage services that are exported across cluster partitions or peers for cross-c
 
 ### 12.10 Admin Partitions
 
+![Admin partitions](assets/demo-consul-partitions.png)
+
+_Admin partitions._
+
 **Path:** Consul Sidebar > Cluster > Partitions
 
 Manage administrative partitions for multi-tenancy isolation within a Consul cluster.
 
 ### 12.11 Consul Namespaces
 
+![Consul namespaces](assets/demo-consul-namespaces.png)
+
+_Consul namespaces._
+
 **Path:** Consul Sidebar > Cluster > Namespaces
 
 Manage Consul namespaces for logical isolation of services and KV data within a partition.
 
 ### 12.12 Session Management
+
+![Sessions](assets/demo-consul-sessions.png)
+
+_Sessions._
 
 **Path:** Consul Sidebar > Cluster > Sessions
 
@@ -1008,6 +1224,10 @@ Manage distributed lock sessions:
 
 ### 12.13 Event Log
 
+![Event log](assets/demo-consul-events.png)
+
+_Event log._
+
 **Path:** Consul Sidebar > Cluster > Events
 
 View and manage Consul user events:
@@ -1017,6 +1237,10 @@ View and manage Consul user events:
 - Fire new events
 
 ### 12.14 Operator
+
+![Operator](assets/demo-consul-operator.png)
+
+_Operator._
 
 **Path:** Consul Sidebar > Cluster > Operator
 
@@ -1065,11 +1289,59 @@ Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo
 
 ### 13.1 Applications and Namespaces
 
+![Application list](assets/demo-apollo-apps.png)
+
+_Application list._
+
+![Create application](assets/demo-apollo-app-create.png)
+
+_Create application._
+
+![Application detail](assets/demo-apollo-app-detail.png)
+
+_Application detail._
+
+![Configuration items and tabs](assets/demo-apollo-app-items.png)
+
+_Configuration items and tabs._
+
+![Add configuration item](assets/demo-apollo-app-item-add.png)
+
+_Add configuration item._
+
+![Text mode editing](assets/demo-apollo-app-text-mode.png)
+
+_Text mode editing._
+
+![App namespaces](assets/demo-apollo-app-namespaces.png)
+
+_App namespaces._
+
 - **Application List**: Browse applications and open their detail pages
 - **App Namespaces**: Create and manage namespaces owned by an application
 - **Config Items**: Add, edit and delete configuration items in a namespace
 
 ### 13.2 Releases and Gray Release
+
+![Release history](assets/demo-apollo-app-releases.png)
+
+_Release history._
+
+![Publish release dialog](assets/demo-apollo-app-release-publish.png)
+
+_Publish release dialog._
+
+![Gray release](assets/demo-apollo-app-gray.png)
+
+_Gray release._
+
+![Commit history](assets/demo-apollo-app-commits.png)
+
+_Commit history._
+
+![Configuration comparison](assets/demo-apollo-app-compare.png)
+
+_Configuration comparison._
 
 - **Release History**: View published releases and their configuration snapshots
 - **Publish**: Publish a namespace release with an optional comment
@@ -1077,28 +1349,96 @@ Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo
 
 ### 13.3 Clusters and Access Keys
 
+![Clusters](assets/demo-apollo-clusters.png)
+
+_Clusters._
+
+![Create cluster](assets/demo-apollo-cluster-create.png)
+
+_Create cluster._
+
+![Access keys](assets/demo-apollo-access-keys.png)
+
+_Access keys._
+
+![Create access key](assets/demo-apollo-access-key-create.png)
+
+_Create access key._
+
+![Client instances](assets/demo-apollo-app-instances.png)
+
+_Client instances._
+
 - **Clusters**: Create and delete clusters per environment
 - **Access Keys**: Create, enable/disable and delete keys for OpenAPI consumers
 - **Cluster Permissions**: Assign namespace roles to users from the cluster dialog
 
 ### 13.4 Import/Export and Search
 
+![Import and export](assets/demo-apollo-import-export.png)
+
+_Import and export._
+
+![Global search](assets/demo-apollo-global-search.png)
+
+_Global search._
+
 - **Import / Export**: Back up and restore namespace configuration in text or properties format
 - **Global Search**: Search applications, items and releases across environments
 
 ### 13.5 Open Platform and Favorites
 
-- **Open Platform (Consumers)**: Manage applications authorized to consume a namespace
+![Consumers](assets/demo-apollo-consumers.png)
+
+_Consumers._
+
+![Favorites](assets/demo-apollo-favorites.png)
+
+_Favorites._
+
+- **Open Platform (Consumers)**: Inspect authorized consumer applications, their owner/department, create-app and user-management rights, rate limit, and tokens (read-only)
 - **Favorites**: Bookmark frequently used applications for quick access
 
 ### 13.6 Audit and Instances
+
+![Audit log](assets/demo-apollo-audit.png)
+
+_Audit log._
 
 - **Audit Log**: Review Apollo operator actions with timestamp and operator details
 - **Instances**: Check the configuration version currently loaded by each client instance
 
 ### 13.7 System Administration
 
-- **Users**: Create users, reset passwords, enable/disable accounts and delete users
+![System info](assets/demo-apollo-system-info.png)
+
+_System info._
+
+![User management](assets/demo-apollo-users.png)
+
+_User management._
+
+![Create user](assets/demo-apollo-user-create.png)
+
+_Create user._
+
+![User tokens](assets/demo-apollo-user-tokens.png)
+
+_User tokens._
+
+![PortalDB settings](assets/demo-apollo-server-config.png)
+
+_PortalDB settings._
+
+![ConfigDB settings](assets/demo-apollo-server-config-configdb.png)
+
+_ConfigDB settings._
+
+![System permissions](assets/demo-apollo-system-permission.png)
+
+_System permissions._
+
+- **Users**: Create users, enable/disable accounts and delete users
 - **User Tokens**: Create, rotate and revoke personal access tokens
 - **Server Config**: Maintain PortalDB and ConfigDB settings per environment
 - **System Info**: View server version, commit and environment status
@@ -1137,6 +1477,10 @@ Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo
 **Path:** Sidebar > Multi-Datacenter
 
 ### 14.1 Datacenter List
+
+![Datacenter list](assets/demo-batata-datacenters.png)
+
+_Datacenter list._
 
 Manage multiple datacenter configurations:
 
@@ -1215,6 +1559,10 @@ batata.otel.export_timeout_secs: 10
 
 ### 16.2 Trace Query
 
+![Trace list](assets/demo-batata-tracing.png)
+
+_Trace list._
+
 Filter by service name, operation name, trace ID, and time range (15 minutes / 1 hour / 6 hours / 24 hours), with advanced conditions for minimum/maximum duration (ms), errors only, and root spans only. Results show the trace ID, root service, root operation, span count, duration, start time, and status.
 
 ### 16.3 Trace Details
@@ -1238,6 +1586,10 @@ Click a trace ID or the "View details" button to open the trace detail: a summar
 **Path:** Sidebar > Plugin Management
 
 ### 17.1 Plugin List
+
+![Plugin list](assets/demo-batata-plugins.png)
+
+_Plugin list._
 
 Four statistics cards at the top show total, enabled, disabled, and error plugin counts; the list supports name search and type/status filters.
 
@@ -1382,6 +1734,7 @@ The "Server Info" panel on the right shows the Nacos, Consul, and Batata version
 | --------- | ----- | -------------------------------- |
 | HTTP REST | 8848  | Nacos V2/V3 compatible API       |
 | HTTP REST | 8081  | Console management API           |
+| HTTP REST | 8080  | Apollo-compatible API (plugin)   |
 | gRPC      | 9848  | SDK client communication         |
 | gRPC      | 9849  | Inter-node cluster communication |
 | xDS       | 15010 | Service mesh (Envoy/Istio)       |
@@ -1429,13 +1782,13 @@ Set the following in the configuration file `conf/application.yml`:
 
 ```yaml
 batata.core.auth.enabled: true
-batata.core.auth.system.type: nacos
+batata.core.auth.system.type: default
 batata.core.auth.plugin.nacos.token.secret.key: 'your-base64-encoded-secret-key'
 ```
 
 ### Q8: Does Batata support Kubernetes?
 
-Yes. Batata includes Kubernetes service sync (bidirectional), pod service account integration, and can be deployed using Helm charts or Docker Compose.
+Yes. Deployment manifests are provided under `deploy/k8s/` (ConfigMap, Deployment, Service) and Docker Compose files under `deploy/compose/`. Kubernetes service sync and pod service account integration are supported.
 
 ### Q9: What observability integrations are available?
 
