@@ -7,7 +7,7 @@
 
 **Batata UI** is the web management console for [Batata](https://github.com/easynet-cn/batata) - a high-performance, Rust-based dynamic service discovery and configuration management platform compatible with [Nacos](https://nacos.io/) V2/V3, [Consul](https://www.consul.io/) and [Apollo](https://github.com/apolloconfig/apollo) APIs.
 
-[中文文档](README_CN.md)
+[中文文档](README_CN.md) · [User Manual (Markdown)](docs/USER_MANUAL_EN.md) · [User Manual (PDF)](docs/USER_MANUAL_EN.pdf)
 
 ## Features
 

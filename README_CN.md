@@ -7,7 +7,7 @@
 
 **Batata UI** 是 [Batata](https://github.com/easynet-cn/batata) 的 Web 管理控制台 —— Batata 是一个基于 Rust 构建的高性能动态服务发现与配置管理平台，兼容 [Nacos](https://nacos.io/) V2/V3、[Consul](https://www.consul.io/) 与 [Apollo](https://github.com/apolloconfig/apollo) API。
 
-[English](README.md)
+[English](README.md) · [使用手册（Markdown）](docs/USER_MANUAL_ZH.md) · [使用手册（PDF）](docs/USER_MANUAL_ZH.pdf)
 
 ## 功能特性
 

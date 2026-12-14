@@ -219,6 +219,17 @@ When OAuth2/OIDC authentication is configured, users can log in via third-party 
 
 ---
 
+**Control reference:**
+
+| Screen               | Control                     | Action                                                                              |
+| -------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
+| Login page           | Toggle Theme                | Switch the login screen between light and dark appearance.                          |
+| Login page           | Sign in with ...            | Start OIDC single sign-on with the provider selected in the drop-down.              |
+| Login page           | Continue without logging in | Re-enter Consul's anonymous mode and open the Consul dashboard without credentials. |
+| Admin initialization | Toggle Theme                | Switch the initialization screen between light and dark appearance.                 |
+| Admin initialization | Initialize Password         | Submit the administrator name and password to create the initial admin account.     |
+| 404 page             | Back to Home                | Navigate to the dashboard.                                                          |
+
 ## 5. Dashboard
 
 After login, the dashboard displays an overview of key system metrics.
@@ -393,6 +404,20 @@ Cross-environment configuration synchronization, supporting syncing configuratio
 
 ---
 
+**Control reference:**
+
+| Screen                       | Control                | Action                                                                                    |
+| ---------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| Configuration details        | Version Compare        | Compare the current configuration with a selected historical version.                     |
+| Configuration details        | Config Compare         | Choose another namespace and configuration, then compare it with the current one.         |
+| Configuration history detail | Rollback Configuration | Open the rollback form pre-filled with this history entry to restore it as a new version. |
+| Configuration list           | Export All             | Download a ZIP archive containing all configurations in the current namespace.            |
+| Configuration list           | Clone Selected         | Open the clone dialog for the configurations selected in the list.                        |
+| Configuration list           | Sample Code            | Show a code sample for reading this configuration from the current namespace.             |
+| Configuration list           | Promote to Stable      | Promote a beta configuration to the stable version.                                       |
+| Configuration sync           | Sync Now               | Open the synchronization dialog for the selected configurations and target environments.  |
+| Configuration sync           | Deselect All           | Clear the current configuration selection.                                                |
+
 ## 7. Service Management
 
 The service management module provides microservice registration, discovery, and instance management.
@@ -465,6 +490,14 @@ View clients subscribing to service change notifications:
 
 ---
 
+**Control reference:**
+
+| Screen          | Control             | Action                                                                     |
+| --------------- | ------------------- | -------------------------------------------------------------------------- |
+| Service details | Edit Service        | Open the form for the service name, protection threshold and selector.     |
+| Service details | Deregister Instance | Confirm and remove the selected instance from the service.                 |
+| Service list    | Sample Code         | Show a code sample for discovering the service from the current namespace. |
+
 ## 8. Namespace Management
 
 **Path:** Sidebar > Namespaces
@@ -529,6 +562,13 @@ Batata supports two consistency modes:
 
 ---
 
+**Control reference:**
+
+| Screen    | Control      | Action                                                                |
+| --------- | ------------ | --------------------------------------------------------------------- |
+| Node list | Refresh Self | Refresh the local node's cluster membership and reload the node list. |
+| Node list | Update State | Open the dialog to change the selected node’s cluster state.          |
+
 ## 10. Access Control
 
 Batata provides Role-Based Access Control (RBAC).
@@ -575,6 +615,12 @@ Batata supports multiple authentication methods:
 - **OAuth2/OIDC**: Third-party login via Google, GitHub, Microsoft
 
 ---
+
+**Control reference:**
+
+| Screen                | Control        | Action                                        |
+| --------------------- | -------------- | --------------------------------------------- |
+| Permission management | Add Permission | Open the dialog to create a permission entry. |
 
 ## 11. AI Registry
 
@@ -773,6 +819,32 @@ Configure the built-in AI Copilot that assists with skill and prompt optimizatio
 
 ---
 
+**Control reference:**
+
+| Screen           | Control                                       | Action                                                           |
+| ---------------- | --------------------------------------------- | ---------------------------------------------------------------- |
+| Agent editor     | Add Skill                                     | Append an empty skill row to the agent form.                     |
+| Agent editor     | Remove Skill                                  | Remove the selected skill row from the agent form.               |
+| Agent list       | Create Agent                                  | Open the new-agent editor.                                       |
+| AgentSpec detail | Edit Draft                                    | Open the draft editor for the current AgentSpec.                 |
+| AgentSpec list   | Create AgentSpec                              | Open the new AgentSpec editor.                                   |
+| AgentSpec list   | Upload AgentSpec                              | Open the dialog to import an AgentSpec file.                     |
+| MCP server list  | Add MCP Server / Create your first MCP Server | Open the new MCP server form.                                    |
+| Prompt detail    | AI Optimize                                   | Open the AI optimization dialog for the prompt.                  |
+| Prompt detail    | Debug                                         | Show or hide the prompt debug panel.                             |
+| Prompt detail    | Publish Version                               | Open the prompt editor to publish a new version.                 |
+| Prompt detail    | Bind Label                                    | Open the dialog to bind labels to the prompt.                    |
+| Prompt list      | Create Prompt                                 | Open the new prompt editor.                                      |
+| Prompt list      | Fuzzy Search                                  | Switch prompt search to fuzzy matching.                          |
+| Prompt list      | Exact Search                                  | Switch prompt search to exact matching.                          |
+| Skill detail     | Edit Draft                                    | Open the draft editor for the current skill.                     |
+| Skill detail     | AI Optimize                                   | Open the AI optimization dialog for the skill.                   |
+| Skill editor     | Manual Create                                 | Switch to the manual authoring tab.                              |
+| Skill editor     | AI Generate                                   | Switch to the AI generation tab.                                 |
+| Skill editor     | Stop                                          | Abort the in-progress generation stream.                         |
+| Skill editor     | Create as Draft                               | Save the generated skill as a draft.                             |
+| Skill editor     | Regenerate                                    | Start a new generation using the current background information. |
+
 ## 12. Consul Compatibility
 
 Batata provides 99% Consul API compatibility. The Consul plugin is disabled by default; enable it with `BATATA_PLUGIN_CONSUL_ENABLED=true` as shown in Section 3.1. Once enabled, switch to the Consul management interface via the Provider toggle.
@@ -885,6 +957,33 @@ View cluster operator information including Raft peer status and autopilot confi
 
 ---
 
+**Control reference:**
+
+| Screen             | Control              | Action                                                                        |
+| ------------------ | -------------------- | ----------------------------------------------------------------------------- |
+| ACL role editor    | Add Service Identity | Append an empty service identity row to the role form.                        |
+| ACL role editor    | Add Node Identity    | Append an empty node identity row to the role form.                           |
+| ACL token editor   | Add Service Identity | Append an empty service identity row to the token form.                       |
+| ACL token editor   | Add Node Identity    | Append an empty node identity row to the token form.                          |
+| ACL token list     | Copy Secret ID       | Fetch and copy the token's secret ID to the clipboard.                        |
+| ACL token list     | Clone Token          | Duplicate the selected token and reload the list.                             |
+| Auth method detail | Create Binding Rule  | Open the form to create a binding rule for the auth method.                   |
+| Config entry list  | Create Config Entry  | Open the editor for a new config entry of the selected kind.                  |
+| Config entry list  | View JSON            | Display the selected config entry as formatted JSON.                          |
+| Consul dashboard   | View Health          | Quick action in the dashboard; the full health view is under Consul > Health. |
+| Event list         | Fire Event           | Open the form to fire a user event with a name, payload and filters.          |
+| Intention list     | Create Intention     | Open the form to create a service intention.                                  |
+| Intention list     | Add Permission       | Append an empty L7 permission row to the intention form.                      |
+| Operator           | Reload Agent         | Send a reload signal to the Consul agent.                                     |
+| Operator           | Transfer Leadership  | Transfer Raft leadership, optionally to the selected node.                    |
+| Operator           | Force Leave          | Force the selected member out of the cluster after confirmation.              |
+| Operator           | Download Snapshot    | Download a Raft snapshot as a binary file.                                    |
+| Admin partitions   | Create Partition     | Open the form to create a new admin partition.                                |
+| Peering            | Generate Token       | Open the dialog to generate a peering token for a peer name.                  |
+| Peering            | Establish Peering    | Open the dialog to establish peering with a generated token.                  |
+| Peering            | Copy Token           | Copy the generated peering token to the clipboard.                            |
+| Session list       | Create Session       | Open the form to create a session with TTL, lock delay and behavior.          |
+
 ## 13. Apollo Compatibility
 
 Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo` plugin. The plugin is disabled by default; enable it with `BATATA_PLUGIN_APOLLO_ENABLED=true` as shown in Section 3.1. Once enabled, click "APOLLO" in the header's Provider switcher and sign in with the Apollo Portal username and password.
@@ -932,6 +1031,30 @@ Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo
 
 ---
 
+**Control reference:**
+
+| Screen         | Control                    | Action                                                                                  |
+| -------------- | -------------------------- | --------------------------------------------------------------------------------------- |
+| App detail     | Edit App                   | Open the form to edit the app name, owner and organization.                             |
+| App detail     | App Permission             | Open the app role and permission panel.                                                 |
+| App detail     | Namespace Permission       | Open the namespace role and permission panel.                                           |
+| App detail     | Associate Public Namespace | Open the dialog to associate a public namespace with the app.                           |
+| App detail     | Commit History             | Switch to the commits tab and load commit history.                                      |
+| App detail     | Compare                    | Switch to the compare tab, run a release comparison, or diff against another namespace. |
+| App detail     | Delete Selected            | Delete the selected configuration items after confirmation.                             |
+| App detail     | Text Mode                  | Switch the item list to editable text mode.                                             |
+| App detail     | Add Item                   | Open the form to add a configuration item to the main branch or a gray branch.          |
+| App detail     | Key History                | Show the change history of a configuration key.                                         |
+| App detail     | Edit                       | Open the form to edit a configuration item.                                             |
+| App detail     | Create Gray Branch         | Create a gray branch for the namespace.                                                 |
+| App detail     | Merge & Publish            | Merge the gray branch back and publish all changes.                                     |
+| App detail     | Discard Gray Release       | Delete the gray branch after confirmation.                                              |
+| App detail     | Add Rule                   | Append an empty gray release rule row.                                                  |
+| App detail     | Create App Namespace       | Control in the App Namespaces dialog; create the namespace from the inline form.        |
+| App namespaces | Create App Namespace       | Open the form to create an app namespace.                                               |
+| App namespaces | Associate Selected         | Associate the selected missing namespaces with the app.                                 |
+| Clusters       | Create Cluster             | Open the form to create a cluster in the selected environment.                          |
+
 ## 14. Multi-Datacenter Management
 
 **Path:** Sidebar > Multi-Datacenter
@@ -953,6 +1076,13 @@ Visualize the synchronization relationships and topology between datacenters.
 Monitor cross-datacenter data synchronization progress and status.
 
 ---
+
+**Control reference:**
+
+| Screen          | Control        | Action                                                                                |
+| --------------- | -------------- | ------------------------------------------------------------------------------------- |
+| Datacenter list | Add Datacenter | Open the dialog to register a new datacenter.                                         |
+| Datacenter list | Sync Now       | Reserved action; the current build reports that synchronization is not yet supported. |
 
 ## 15. Audit Logs
 
@@ -1019,6 +1149,12 @@ Visualize inter-service call dependency relationships (requires tracing backend 
 
 ---
 
+**Control reference:**
+
+| Screen        | Control       | Action                                       |
+| ------------- | ------------- | -------------------------------------------- |
+| Trace details | Copy Trace ID | Copy the selected trace ID to the clipboard. |
+
 ## 17. Plugin Management
 
 > **Note:** Following the Nacos 3.x architecture direction, plugin management is implemented through the built-in SPI mechanism and does not provide a runtime hot-loading interface. Plugins are registered at compile time.
@@ -1071,6 +1207,15 @@ Set automatic refresh intervals for list pages.
 View system version information and related links.
 
 ---
+
+**Control reference:**
+
+| Screen           | Control            | Action                                                                                               |
+| ---------------- | ------------------ | ---------------------------------------------------------------------------------------------------- |
+| Settings         | Save Settings      | Persist appearance, language and editor preferences locally and apply the theme.                     |
+| Settings         | Reset to Default   | Restore defaults: light theme, zh-CN language, expanded sidebar, name display and 14 px editor font. |
+| Copilot settings | Save Configuration | Save the Copilot model and API key.                                                                  |
+| Copilot settings | Reset to Default   | Clear the API key and restore the default model and URLs.                                            |
 
 ## 19. Technical Architecture
 

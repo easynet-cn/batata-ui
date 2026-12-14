@@ -47,11 +47,15 @@ To refresh after a UI change:
 1. Start a local batata server with a scratch data/log dir and the current
    `console-ui/` build, e.g.
    `batata-server -d merged -m standalone --batata.sql.init.platform=embedded --batata.console.ui.dir=<repo>/console-ui --batata.persistence.embedded.data_dir=<scratch>/data --batata.logs.path=<scratch>/logs`.
-2. Initialize the admin user and seed representative list data.
-3. Log in through the API, inject `batata-token`, `batata-username`,
-   `batata_user`, `batata_provider=batata`, `batata_lang=en|zh` into
-   `localStorage` before page load, then screenshot each route at 1280x720.
+2. Initialize the admin user with `scripts/init-admin.sh` from the batata repo.
+3. From the batata-ui repo root, run `node scripts/capture-manual.mjs`. The
+   script logs in, seeds two namespaces plus a demo config for real list rows,
+   injects the provider and `batata_lang=en|zh` state into `localStorage`, then
+   screenshots each page at 1280x720. Override `BATATA_BASE_URL`,
+   `BATATA_ADMIN_USER`, `BATATA_ADMIN_PASS`, `CAPTURE_OUT_DIR` or
+   `E2E_CHROME_PATH` through environment variables when needed.
 4. Check both language variants for visible `404` / error text before
    replacing the files, and update both manuals if a filename changes.
 
-Capture scripts and scratch server data are intentionally not committed.
+The capture script is committed as `scripts/capture-manual.mjs`; scratch
+server data, logs and browser profiles are not.
