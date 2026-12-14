@@ -199,6 +199,10 @@ docker compose down
 
 打开浏览器，访问控制台地址（默认 `http://localhost:8081`），进入登录页面。
 
+![Batata 登录页面](assets/console-login-zh.png)
+
+_登录页面，包含 Provider 切换器和用户名/密码表单。_
+
 **登录信息：**
 
 - **用户名**：输入已注册的用户名
@@ -222,6 +226,10 @@ docker compose down
 ## 5. 仪表板
 
 登录后进入仪表板页面，展示系统关键指标的概览信息。
+
+![Batata 仪表板](assets/demo-batata-dashboard-zh.png)
+
+_仪表板页面，展示统计卡片、图表和最近活动。_
 
 ### 5.1 统计卡片
 
@@ -256,6 +264,10 @@ docker compose down
 **路径：** 侧边栏 > 配置管理 > 配置列表
 
 配置列表页面展示当前命名空间下的所有配置项。
+
+![配置列表](assets/demo-batata-configs-zh.png)
+
+_配置列表页面，包含搜索筛选和配置表格。_
 
 **统计卡片：**
 页面顶部展示四个统计卡片：配置总数、加密配置数、灰度配置数、分组数。
@@ -395,6 +407,10 @@ Batata 支持配置内容的自动加密与解密：
 
 展示当前命名空间下的所有注册服务：
 
+![服务列表](assets/demo-batata-services-zh.png)
+
+_服务列表页面，展示集群数、实例数和健康实例数。_
+
 | 列名       | 说明                |
 | ---------- | ------------------- |
 | 服务名称   | 服务的唯一名称      |
@@ -458,6 +474,10 @@ Batata 支持配置内容的自动加密与解密：
 **路径：** 侧边栏 > 命名空间
 
 命名空间用于实现多环境的逻辑隔离。
+
+![命名空间管理](assets/demo-batata-namespaces-zh.png)
+
+_命名空间列表，包含默认 public 命名空间和自定义环境。_
 
 ### 8.1 命名空间列表
 
@@ -769,9 +789,13 @@ Batata 提供 99% 的 Consul API 兼容性，通过 Provider 切换可使用 Con
 
 展示 Consul 集群的概览信息，包括服务数、节点数、健康检查状态等。
 
+![Consul 仪表板](assets/demo-consul-dashboard-zh.png)
+
 ### 12.3 KV 存储
 
 **路径：** Consul 侧边栏 > KV Store
+
+![Consul KV 存储](assets/demo-consul-kv-zh.png)
 
 - **浏览 KV 列表**：以目录树形式展示键值对
 - **创建 KV**：新建键值对
@@ -782,6 +806,8 @@ Batata 提供 99% 的 Consul API 兼容性，通过 Provider 切换可使用 Con
 
 **路径：** Consul 侧边栏 > Catalog > Services / Nodes
 
+![Consul 服务目录](assets/demo-consul-catalog-zh.png)
+
 - **服务列表**：查看所有注册的 Consul 服务
 - **服务详情**：查看服务的实例信息
 - **节点列表**：查看集群中的所有节点
@@ -790,6 +816,8 @@ Batata 提供 99% 的 Consul API 兼容性，通过 Provider 切换可使用 Con
 ### 12.5 健康检查
 
 **路径：** Consul 侧边栏 > Health
+
+![Consul 健康检查](assets/demo-consul-health-zh.png)
 
 查看和管理服务的健康检查状态。
 
@@ -889,6 +917,10 @@ Batata 提供 99% 的 Consul API 兼容性，通过 Provider 切换可使用 Con
 
 记录所有配置变更操作的审计追踪，基于配置历史记录：
 
+![审计日志](assets/demo-batata-audit-zh.png)
+
+_审计日志页面，展示操作人、资源、操作和结果。_
+
 ### 14.1 日志查询
 
 **筛选条件：**
@@ -964,6 +996,10 @@ batata:
 ## 17. 系统设置
 
 **路径：** 侧边栏 > 设置
+
+![系统设置](assets/demo-batata-settings-zh.png)
+
+_外观设置和编辑器设置，包含语言与主题选择器。_
 
 ### 17.1 外观设置
 

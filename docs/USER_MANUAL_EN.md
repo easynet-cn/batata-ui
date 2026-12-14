@@ -199,6 +199,10 @@ Or complete the setup through the browser's admin initialization page.
 
 Open a browser and navigate to the console address (default `http://localhost:8081`) to reach the login page.
 
+![Batata login page](assets/console-login-en.png)
+
+_Login page with the provider switcher and username/password form._
+
 **Login fields:**
 
 - **Username**: Enter your registered username
@@ -222,6 +226,10 @@ When OAuth2/OIDC authentication is configured, users can log in via third-party 
 ## 5. Dashboard
 
 After login, the dashboard displays an overview of key system metrics.
+
+![Batata dashboard](assets/demo-batata-dashboard.png)
+
+_Dashboard with statistics cards, charts and recent activity._
 
 ### 5.1 Statistics Cards
 
@@ -256,6 +264,10 @@ Configuration management is the core module of Batata, providing full lifecycle 
 **Path:** Sidebar > Configuration Management > Configuration List
 
 Displays all configurations under the current namespace.
+
+![Configuration list](assets/demo-batata-configs.png)
+
+_Configuration list with search, filters and the configuration table._
 
 **Statistics Cards:**
 Four statistics cards at the top: Total Configurations, Encrypted Configs, Beta Configs, and Groups.
@@ -395,6 +407,10 @@ The service management module provides microservice registration, discovery, and
 
 Displays all registered services under the current namespace:
 
+![Service list](assets/demo-batata-services.png)
+
+_Service list with cluster, instance and health columns._
+
 | Column               | Description                        |
 | -------------------- | ---------------------------------- |
 | Service Name         | Unique service name                |
@@ -458,6 +474,10 @@ View clients subscribing to service change notifications:
 **Path:** Sidebar > Namespaces
 
 Namespaces provide logical isolation for multi-environment scenarios.
+
+![Namespace management](assets/demo-batata-namespaces.png)
+
+_Namespace list with the default public namespace and custom environments._
 
 ### 8.1 Namespace List
 
@@ -769,9 +789,13 @@ Click the "CONSUL" button in the header's Provider switcher to access the Consul
 
 Displays Consul cluster overview including service count, node count, and health check status.
 
+![Consul dashboard](assets/demo-consul-dashboard.png)
+
 ### 12.3 KV Store
 
 **Path:** Consul Sidebar > KV Store
+
+![Consul KV store](assets/demo-consul-kv.png)
 
 - **Browse KV List**: View key-value pairs in a directory tree structure
 - **Create KV**: Create new key-value pairs
@@ -782,6 +806,8 @@ Displays Consul cluster overview including service count, node count, and health
 
 **Path:** Consul Sidebar > Catalog > Services / Nodes
 
+![Consul service catalog](assets/demo-consul-catalog.png)
+
 - **Service List**: View all registered Consul services
 - **Service Details**: View service instance information
 - **Node List**: View all nodes in the cluster
@@ -790,6 +816,8 @@ Displays Consul cluster overview including service count, node count, and health
 ### 12.5 Health Checks
 
 **Path:** Consul Sidebar > Health
+
+![Consul health checks](assets/demo-consul-health.png)
 
 View and manage service health check status.
 
@@ -889,6 +917,10 @@ Monitor cross-datacenter data synchronization progress and status.
 
 Tracks all configuration change operations as an audit trail, based on configuration history records:
 
+![Audit log](assets/demo-batata-audit.png)
+
+_Audit log with operator, resource, action and result columns._
+
 ### 14.1 Log Query
 
 **Filter Criteria:**
@@ -964,6 +996,10 @@ Manage system plugins:
 ## 17. System Settings
 
 **Path:** Sidebar > Settings
+
+![System settings](assets/demo-batata-settings.png)
+
+_Appearance and editor settings with the language and theme selectors._
 
 ### 17.1 Appearance
 
