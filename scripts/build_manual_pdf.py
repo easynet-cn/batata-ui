@@ -109,7 +109,10 @@ def build(lang: str) -> Path:
     name = lang.upper()
     source = DOCS / f"USER_MANUAL_{name}.md"
     output = DOCS / f"USER_MANUAL_{name}.pdf"
-    HTML(string=render_html(source, lang), base_url=DOCS.as_uri()).write_pdf(output)
+    # base_url must be a filesystem path, not a file:// URI: WeasyPrint fails
+    # to resolve relative image URLs such as assets/foo.png against a file://
+    # base and silently drops every image from the PDF.
+    HTML(string=render_html(source, lang), base_url=f"{DOCS}/").write_pdf(output)
     return output
 
 

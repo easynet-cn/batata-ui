@@ -267,6 +267,8 @@ When OAuth2/OIDC authentication is configured, users can log in via third-party 
 | Admin initialization | Initialize Password         | Submit the administrator name and password to create the initial admin account.     |
 | 404 page             | Back to Home                | Navigate to the dashboard.                                                          |
 
+---
+
 ## 5. Dashboard
 
 After login, the dashboard displays an overview of key system metrics.
@@ -457,6 +459,8 @@ Cross-environment configuration synchronization, supporting syncing configuratio
 | Configuration sync           | Sync Now               | Open the synchronization dialog for the selected configurations and target environments.  |
 | Configuration sync           | Deselect All           | Clear the current configuration selection.                                                |
 
+---
+
 ## 7. Service Management
 
 The service management module provides microservice registration, discovery, and instance management.
@@ -539,6 +543,8 @@ View clients subscribing to service change notifications:
 | Service details | Deregister Instance | Confirm and remove the selected instance from the service.                 |
 | Service list    | Sample Code         | Show a code sample for discovering the service from the current namespace. |
 
+---
+
 ## 8. Namespace Management
 
 **Path:** Sidebar > Namespaces
@@ -613,6 +619,8 @@ Batata supports two consistency modes:
 | Node list | Refresh Self | Refresh the local node's cluster membership and reload the node list. |
 | Node list | Update State | Open the dialog to change the selected node’s cluster state.          |
 
+---
+
 ## 10. Access Control
 
 Batata provides Role-Based Access Control (RBAC).
@@ -665,6 +673,8 @@ Batata supports multiple authentication methods:
 | Screen                | Control        | Action                                        |
 | --------------------- | -------------- | --------------------------------------------- |
 | Permission management | Add Permission | Open the dialog to create a permission entry. |
+
+---
 
 ## 11. AI Registry
 
@@ -894,6 +904,8 @@ Configure the built-in AI Copilot that assists with skill and prompt optimizatio
 | Skill editor     | Create as Draft                               | Save the generated skill as a draft.                             |
 | Skill editor     | Regenerate                                    | Start a new generation using the current background information. |
 
+---
+
 ## 12. Consul Compatibility
 
 Batata provides 99% Consul API compatibility. The Consul plugin is disabled by default; enable it with `BATATA_PLUGIN_CONSUL_ENABLED=true` as shown in Section 3.1. Once enabled, switch to the Consul management interface via the Provider toggle.
@@ -1045,6 +1057,8 @@ Shares the same console preference page as Batata mode (theme, language, namespa
 | Peering            | Copy Token           | Copy the generated peering token to the clipboard.                            |
 | Session list       | Create Session       | Open the form to create a session with TTL, lock delay and behavior.          |
 
+---
+
 ## 13. Apollo Compatibility
 
 Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo` plugin. The plugin is disabled by default; enable it with `BATATA_PLUGIN_APOLLO_ENABLED=true` as shown in Section 3.1. Once enabled, click "APOLLO" in the header's Provider switcher and sign in with the Apollo Portal username and password.
@@ -1116,6 +1130,8 @@ Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo
 | App namespaces | Associate Selected         | Associate the selected missing namespaces with the app.                                 |
 | Clusters       | Create Cluster             | Open the form to create a cluster in the selected environment.                          |
 
+---
+
 ## 14. Multi-Datacenter Management
 
 **Path:** Sidebar > Multi-Datacenter
@@ -1146,6 +1162,8 @@ Monitor cross-datacenter data synchronization progress bars and status (healthy 
 | --------------- | -------------- | ------------------------------------------------------------------------------------- |
 | Datacenter list | Add Datacenter | Open the dialog to register a new datacenter.                                         |
 | Datacenter list | Sync Now       | Reserved action; the current build reports that synchronization is not yet supported. |
+
+---
 
 ## 15. Audit Logs
 
@@ -1211,6 +1229,8 @@ Click a trace ID or the "View details" button to open the trace detail: a summar
 | ------------- | ------------- | -------------------------------------------- |
 | Trace details | Copy Trace ID | Copy the selected trace ID to the clipboard. |
 
+---
+
 ## 17. Plugin Management
 
 > **Note:** Plugins are registered at compile time through the built-in SPI mechanism, and the console does not provide a hot-loading interface for uploading or installing new plugins. The enable/disable and configuration controls submit a change request to the server, but the change takes effect with the server configuration and a restart.
@@ -1273,6 +1293,8 @@ The "Server Info" panel on the right shows the Nacos, Consul, and Batata version
 | Settings         | Reset to Default   | Restore defaults: light theme, zh-CN language, expanded sidebar, name display and 14 px editor font. |
 | Copilot settings | Save Configuration | Save the Copilot model and API key.                                                                  |
 | Copilot settings | Reset to Default   | Clear the API key and restore the default model and URLs.                                            |
+
+---
 
 ## 19. Technical Architecture
 

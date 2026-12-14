@@ -44,18 +44,27 @@ configuration so the list pages contain real rows.
 
 To refresh after a UI change:
 
-1. Start a local batata server with a scratch data/log dir and the current
-   `console-ui/` build, e.g.
-   `batata-server -d merged -m standalone --batata.sql.init.platform=embedded --batata.console.ui.dir=<repo>/console-ui --batata.persistence.embedded.data_dir=<scratch>/data --batata.logs.path=<scratch>/logs`.
+1. Start a local batata server with a scratch config/data/log dir, the current
+   `console-ui/` build, and the Consul/Apollo plugins enabled. The capture
+   script drives all three providers, so both plugin gates must be open.
 2. Initialize the admin user with `scripts/init-admin.sh` from the batata repo.
 3. From the batata-ui repo root, run `node scripts/capture-manual.mjs`. The
-   script logs in, seeds two namespaces plus a demo config for real list rows,
-   injects the provider and `batata_lang=en|zh` state into `localStorage`, then
-   screenshots each page at 1280x720. Override `BATATA_BASE_URL`,
-   `BATATA_ADMIN_USER`, `BATATA_ADMIN_PASS`, `CAPTURE_OUT_DIR` or
-   `E2E_CHROME_PATH` through environment variables when needed.
+   script logs in to each provider (Batata admin token, Consul anonymous,
+   Apollo `apollo/apollo` Portal login), seeds a demo config, two namespaces
+   and an Apollo app for real list/detail rows, injects the provider and
+   `batata_lang=en|zh` state into `localStorage`, then screenshots every page
+   in the catalogue at 1280x720. Narrow a run with `--provider <name>`,
+   `--lang <en|zh>` or `--name <substring>`. Override `BATATA_BASE_URL`,
+   `BATATA_ADMIN_USER`, `BATATA_ADMIN_PASS`, `APOLLO_USER`, `APOLLO_PASS`,
+   `CAPTURE_OUT_DIR` or `E2E_CHROME_PATH` through environment variables when
+   needed.
 4. Check both language variants for visible `404` / error text before
-   replacing the files, and update both manuals if a filename changes.
+   replacing the files, and update both manuals if a filename changes. Pages
+   that cannot render are reported as `SKIP` and leave any existing image
+   untouched.
+5. After adding screenshots, insert them into the relevant chapter under
+   `docs/manual/`, then regenerate the single-file manuals and PDFs as
+   described in `docs/manual/README.md`.
 
 The capture script is committed as `scripts/capture-manual.mjs`; scratch
 server data, logs and browser profiles are not.
