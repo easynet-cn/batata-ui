@@ -36,8 +36,9 @@ PAGE_CSS = """
 }
 html { font-size: 10pt; }
 body {
-  font-family: "PingFang SC", "Hiragino Sans GB", "Heiti SC",
-               "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  /* Prefer TrueType CJK faces: PDFKit (macOS Preview) misrenders WeasyPrint's
+     subsets of CFF/OTF faces such as PingFang SC. */
+  font-family: "Hei", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   color: #1f2937;
   line-height: 1.5;
 }
