@@ -77,13 +77,13 @@ Compared to the traditional Java-based Nacos implementation, Batata offers signi
 
 ### 2.1 Server Requirements
 
-| Item             | Requirement                                                                                     |
-| ---------------- | ----------------------------------------------------------------------------------------------- |
-| Operating System | Linux (x86_64/aarch64), macOS, Windows                                                          |
-| Memory           | Minimum 256MB, recommended 512MB+                                                               |
-| Disk             | Minimum 500MB available space                                                                   |
-| Database         | MySQL 5.7+/8.0+ or PostgreSQL (cluster mode)                                                    |
-| Network Ports    | 8848 (main server), 8081 (console), 9848/9849 (gRPC), 8500 (Consul compat), 9080 (MCP Registry) |
+| Item             | Requirement                                                                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operating System | Linux (x86_64/aarch64), macOS, Windows                                                                                                                     |
+| Memory           | Minimum 256MB, recommended 512MB+                                                                                                                          |
+| Disk             | Minimum 500MB available space                                                                                                                              |
+| Database         | MySQL 5.7+/8.0+ or PostgreSQL (cluster mode)                                                                                                               |
+| Network Ports    | 8081 (console, the only browser entry), 8848 (main server), 9848/9849 (gRPC), 8080 (Apollo compat), 8500 (Consul compat), 9080 (MCP Registry), 15010 (xDS) |
 
 ### 2.2 Browser Requirements
 
@@ -107,6 +107,8 @@ Compared to the traditional Java-based Nacos implementation, Batata offers signi
 ### 3.1 Standalone Mode
 
 Standalone mode uses embedded RocksDB storage with no external database required, suitable for development and testing.
+
+> The commands in Sections 3.1–3.5 come from the Batata server distribution ([batata](https://github.com/easynet-cn/batata) repository, `scripts/`), not from this frontend repository. The console frontend does not listen on its own port; see Section 3.6 for building and deploying it.
 
 ```bash
 # Standalone mode (embedded storage) - recommended
@@ -164,8 +166,11 @@ docker compose --profile mysql up
 # With PostgreSQL
 docker compose --profile postgres up
 
-# Full monitoring stack (with Prometheus + Grafana)
-docker compose --profile mysql --profile monitoring up
+# With the Consul compatibility plugin
+docker compose --profile consul up
+
+# Three-node cluster example
+docker compose --profile cluster up
 ```
 
 **Stop services:**
@@ -188,6 +193,34 @@ After the first deployment, initialize the administrator password:
 
 The arguments default to `nacos` / `nacos` / `http://127.0.0.1:8848` when omitted. Or complete the setup through the browser's admin initialization page.
 
+### 3.6 Building and Deploying the Web Console
+
+The console frontend does not serve traffic by itself. The browser always talks to the console on port 8081; in development Vite serves the live page on 5173 and proxies `/v3`, `/consul-api`, and `/apollo-api` to the backend.
+
+```bash
+# Install dependencies (Node.js ^20.19.0 or >=22.12.0, pnpm 12.29.0)
+pnpm install
+
+# Development server at http://localhost:5173
+pnpm dev
+
+# Production build into dist/
+pnpm build
+
+# Build and copy into the server's console-ui/ directory (clone batata next to this repo)
+pnpm build:ui
+```
+
+To target a non-default backend, set the proxy targets in `.env.development`:
+
+```env
+VITE_API_PROXY_TARGET=http://your-batata-server:8081
+VITE_CONSUL_PROXY_TARGET=http://your-batata-server:8500
+VITE_APOLLO_PROXY_TARGET=http://your-batata-server:8080
+```
+
+**Note:** Browsers must not connect to 8848 directly (SDK/Admin port, no UI). In production, only port 8081 is required. When the console is deployed standalone, also configure `batata.console.gateway.consul.target` / `batata.console.gateway.apollo.target` on the server, otherwise plugin requests return 404.
+
 ---
 
 ## 4. System Login
@@ -204,15 +237,18 @@ _Login page with the provider switcher and username/password form._
 
 - **Username**: Enter your registered username
 - **Password**: Enter your password
-- **Remember Me**: Check to maintain login session
+- **Provider switcher**: Switch the login entry between BATATA / CONSUL / APOLLO at the top of the page (shown only when the corresponding plugin is enabled)
 
 ### 4.2 Admin Initialization
 
 On first use, the system automatically redirects to the admin initialization page to set the initial password for the administrator (batata) account.
 
-### 4.3 User Registration
+### 4.3 Consul and Apollo Login
 
-If user registration is enabled, new users can create accounts through the registration page.
+Self-service registration is not available; accounts are created by an administrator under Access Control.
+
+- **Consul mode**: Sign in with an ACL token or SSO (the page shows the tabs enabled by the server), or click "Continue without logging in" to open the Consul dashboard anonymously.
+- **Apollo mode**: Sign in with the Apollo Portal username and password; the provider indicator switches to APOLLO after login.
 
 ### 4.4 OIDC Single Sign-On
 
@@ -237,29 +273,30 @@ After login, the dashboard displays an overview of key system metrics.
 
 ![Batata dashboard](assets/demo-batata-dashboard.png)
 
-_Dashboard with statistics cards, charts and recent activity._
+_Dashboard with statistics cards, charts, quick actions and cluster node status._
 
 ### 5.1 Statistics Cards
 
 Four statistics cards at the top of the dashboard:
 
-- **Total Services**: Number of registered services
-- **Total Configurations**: Number of created configurations
-- **Namespaces**: Number of created namespaces
-- **Cluster Nodes**: Number of online cluster nodes
+- **Total Services**: Number of registered services, with the healthy instance count below
+- **Total Configurations**: Number of created configurations, with the group count below
+- **Namespaces**: Number of created namespaces, with the custom namespace count below
+- **Cluster Nodes**: Total cluster nodes, with the online node count below
 
 ### 5.2 Charts
 
 - **Service Health Distribution**: Pie/donut chart showing healthy vs unhealthy service ratios
 - **Configuration Type Distribution**: Chart showing configuration counts by format (JSON, YAML, Properties, etc.)
 
-### 5.3 Recent Activity
+### 5.3 Cluster Node Status
 
-Displays recent configuration changes, service registrations, and other operational records.
+A card list shows each cluster node address and state, colour-coded as UP (green), SUSPICIOUS (amber), or DOWN (red).
 
-### 5.4 Quick Actions
+### 5.4 Quick Actions and Refresh
 
-Provides quick-access shortcuts to common operations such as creating configurations and registering services.
+- **Quick actions**: Four shortcuts for creating a configuration, managing services, managing namespaces, and viewing the cluster.
+- **Refresh**: The button at the top-right reloads the statistics, charts, and node data.
 
 ---
 
@@ -358,8 +395,9 @@ Gray release allows pushing configuration changes to a subset of clients for val
 
 Batata supports automatic encryption and decryption of configuration content:
 
-- **Auto-detection**: Encryption is automatically enabled when the Data ID starts with `cipher-` prefix
-- **Encryption Algorithm**: AES-GCM 256-bit encryption
+- **Prerequisites**: Enable `batata.config.encryption.enabled=true` and provide a 32-byte Base64 key via `batata.config.encryption.key`; without them the `cipher-` prefix does not trigger encryption
+- **Auto-detection**: Once encryption is enabled, a Data ID starting with `cipher-` is encrypted automatically
+- **Encryption Algorithm**: AES-256-GCM encryption
 - **Transparent Decryption**: Clients automatically decrypt when fetching configurations via SDK
 
 ### 6.8 Listener Query
@@ -433,14 +471,15 @@ Displays all registered services under the current namespace:
 
 _Service list with cluster, instance and health columns._
 
-| Column               | Description                        |
-| -------------------- | ---------------------------------- |
-| Service Name         | Unique service name                |
-| Group                | Service group                      |
-| Cluster Count        | Number of clusters in the service  |
-| Instance Count       | Total number of instances          |
-| Healthy Instances    | Number of healthy instances        |
-| Protection Threshold | Service protection threshold (0-1) |
+| Column               | Description                             |
+| -------------------- | --------------------------------------- |
+| Service Name         | Unique service name                     |
+| Group                | Service group                           |
+| Cluster Count        | Number of clusters in the service       |
+| Instance Count       | Total number of instances               |
+| Healthy Instances    | Number of healthy instances             |
+| Protection Threshold | Service protection threshold (0-1)      |
+| Trigger Flag         | Whether service protection is triggered |
 
 **Operations:**
 
@@ -463,21 +502,22 @@ Displays detailed service information:
 
 **Instance List:**
 
-| Column         | Description                     |
-| -------------- | ------------------------------- |
-| IP             | Instance IP address             |
-| Port           | Service port                    |
-| Weight         | Routing weight                  |
-| Health Status  | Whether health check passed     |
-| Online/Offline | Instance availability           |
-| Metadata       | Additional instance information |
+| Column    | Description                           |
+| --------- | ------------------------------------- |
+| IP        | Instance IP address                   |
+| Port      | Service port                          |
+| Weight    | Routing weight                        |
+| Health    | Whether health check passed           |
+| Enabled   | Instance availability (on/offline)    |
+| Ephemeral | Whether this is an ephemeral instance |
+| Actions   | Edit, enable/disable, deregister      |
 
 **Instance Operations:**
 
+- Edit weight, enabled flag and instance metadata (JSON)
 - Enable/Disable instance
-- Edit instance weight and metadata
-- Delete instance
-- Edit cluster health check configuration
+- Deregister instance (remove from the service)
+- Edit cluster health check configuration (TCP / HTTP / NONE, including check port and whether to use the instance port)
 
 ### 7.3 Subscriber List
 
@@ -513,12 +553,13 @@ _Namespace list with the default public namespace and custom environments._
 
 Displays all namespace information:
 
-| Column              | Description                                           |
-| ------------------- | ----------------------------------------------------- |
-| Namespace ID        | Unique identifier ("public" is the default namespace) |
-| Namespace Name      | Display name                                          |
-| Configuration Count | Number of configurations in the namespace             |
-| Description         | Namespace description                                 |
+| Column               | Description                                                                    |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Namespace Name       | Display name                                                                   |
+| Namespace ID         | Unique identifier ("public" is the default namespace)                          |
+| Config Count / Quota | Number of configurations in the namespace and its quota (unlimited when unset) |
+| Type                 | Namespace type (default public vs custom namespace)                            |
+| Actions              | Edit and delete (not available for the public namespace)                       |
 
 ### 8.2 Create Namespace
 
@@ -527,6 +568,8 @@ Click "Create Namespace" and fill in:
 - **Namespace ID**: Unique identifier (can be auto-generated)
 - **Namespace Name**: Display name
 - **Description**: Purpose description
+
+Custom namespaces can be edited or deleted from the row actions; the built-in public namespace cannot be edited or deleted.
 
 ### 8.3 Switch Namespace
 
@@ -540,7 +583,7 @@ Use the namespace selector in the header bar to switch the current working names
 
 ### 9.1 Node List
 
-Displays the status of all nodes in the cluster:
+Five summary cards at the top show the cluster total, the UP / DOWN / SUSPICIOUS node counts and the current leader, followed by the node list:
 
 | Column        | Description                                                     |
 | ------------- | --------------------------------------------------------------- |
@@ -597,15 +640,15 @@ Batata provides Role-Based Access Control (RBAC).
 
 Configure fine-grained resource access permissions:
 
-| Field    | Description                                 |
-| -------- | ------------------------------------------- |
-| Role     | The role this permission belongs to         |
-| Resource | Resource identifier (supports wildcard `*`) |
-| Action   | Read (r) / Write (w)                        |
+| Field    | Description                                      |
+| -------- | ------------------------------------------------ |
+| Role     | The role this permission belongs to              |
+| Resource | Resource identifier in namespace:group:dataId    |
+| Action   | Read-only (r) / write-only (w) / read-write (rw) |
 
-**Permission Format:** `{namespace}:{group}:{resource_type}/{resource_name}`
+**Resource Format:** `{namespace}:{group}:{dataId}`, where any segment may be the `*` wildcard, for example `public:DEFAULT_GROUP:*` or `*:*:*`. Pick a namespace from the drop-down to generate the prefix, or enter a custom resource manually.
 
-Example: `public:DEFAULT_GROUP:config/application.yml:r` grants read access to the `application.yml` configuration in the `DEFAULT_GROUP` group under the `public` namespace.
+Example: resource `public:DEFAULT_GROUP:application.yml` with action `r` grants read-only access to `application.yml` in the `DEFAULT_GROUP` group under the `public` namespace.
 
 ### 10.4 Authentication Methods
 
@@ -680,7 +723,7 @@ Prompts are versioned prompt templates with governance support for AI applicatio
 
 **Create Prompt:**
 
-Click "Create Prompt" to open the prompt editor. Define the prompt key, content, description, labels, and business tags.
+Click "Create Prompt" to open the prompt editor. Provide the prompt key, version, description, commit message, business tags, and template content; variables in the template are detected and listed automatically.
 
 **Prompt Details:**
 
@@ -701,25 +744,31 @@ Click "Create Prompt" to open the prompt editor. Define the prompt key, content,
 
 **Path:** Sidebar > AI Registry > Agents
 
-Agents are AI agent definitions that combine models, prompts, and tools (MCP servers) for task execution.
+Agents are A2A (Agent-to-Agent) agent definitions with a service endpoint, protocol version, capabilities, input/output modes, and a skill list.
 
 **Agent List:**
 
-- View all registered agents
-- Status display (enabled/disabled)
-- Associated MCP servers
+- Card grid of all registered agents showing the name, URL, health status, description, skill count, transport, and version
+- Search by name
+- Each card offers edit and delete actions
 
 **Create Agent:**
 
-| Field          | Description                       |
-| -------------- | --------------------------------- |
-| Agent Name     | Name identifier                   |
-| Model          | AI model to use                   |
-| System Prompt  | System prompt configuration       |
-| MCP Servers    | Associated tool servers           |
-| Temperature    | Generation temperature parameter  |
-| Max Tokens     | Output length limit               |
-| Max Iterations | Maximum tool-call iteration count |
+| Field               | Description                                               |
+| ------------------- | --------------------------------------------------------- |
+| Agent Name          | Unique name identifier                                    |
+| Display Name        | Name shown in the console                                 |
+| Version             | Agent version (e.g. 1.0.0)                                |
+| URL                 | Agent service endpoint (required)                         |
+| Protocol Version    | A2A protocol version                                      |
+| Preferred Transport | Transport to use (optional, server default if empty)      |
+| Description         | Purpose of the agent                                      |
+| Enabled             | Whether the agent is enabled                              |
+| Capabilities        | Capability toggles                                        |
+| Input/Output Modes  | Supported input and output content types                  |
+| Skills              | Skill name, description, and proficiency; add/remove rows |
+| Provider            | Organization, URL, documentation URL, and icon URL        |
+| Tags                | Tags for classification and search                        |
 
 **Agent Details:**
 
@@ -764,25 +813,23 @@ Click "Create Agent Spec" to open the editor, or "Upload Agent Spec" to upload a
 
 MCP (Model Context Protocol) is a tool registration protocol for AI/LLM applications.
 
-**Statistics Cards:**
-Four statistics cards at the top: Total MCP Servers, Enabled count, Total Tools, and Server Types.
-
 **MCP Server List:**
 
-- View all registered MCP servers
-- Server type display (stdio, SSE, HTTP)
-- Enabled/disabled status
-- Available tool count
+- Card grid of all registered MCP servers with pagination (12 / 24 / 48 per page)
+- Fuzzy or exact search and batch delete
+- The footer shows the total number of matching servers
 
 **Create MCP Server:**
 
-| Field                 | Description                             |
-| --------------------- | --------------------------------------- |
-| Server Name           | MCP server name                         |
-| Connection Type       | stdio / SSE / HTTP                      |
-| Connection Config     | Command-line arguments or URL           |
-| Environment Variables | Environment variables for the server    |
-| Tool List             | Tool definitions provided by the server |
+| Field       | Description                                                                            |
+| ----------- | -------------------------------------------------------------------------------------- |
+| Server Name | MCP server name                                                                        |
+| Protocol    | MCP SSE / MCP Streamable HTTP / STDIO / HTTP / Dubbo                                   |
+| Description | Purpose of the server                                                                  |
+| Base URL    | Service endpoint address                                                               |
+| Path        | Endpoint path (e.g. `/mcp`)                                                            |
+| Auth Token  | Optional; sent as the `Authorization` header when provided                             |
+| Tool List   | Add tools in the tool manager, import from an endpoint, or import from an OpenAPI spec |
 
 **MCP Server Details:**
 
@@ -800,23 +847,24 @@ Four statistics cards at the top: Total MCP Servers, Enabled count, Total Tools,
 
 ### 11.6 Copilot Settings
 
-**Path:** Sidebar > AI Registry > Copilot Settings
+**Path:** Bottom of the sidebar > Copilot AI (a standalone entry, not part of the AI Registry group)
 
 Configure the built-in AI Copilot that assists with skill and prompt optimization.
 
 **LLM Configuration:**
 
-| Field    | Description                                                    |
-| -------- | -------------------------------------------------------------- |
-| API Key  | API key for your LLM provider (e.g., DashScope, OpenAI)        |
-| Model    | LLM model selection (e.g., qwen-plus, qwen-turbo, gpt-4, etc.) |
-| Base URL | Custom LLM endpoint URL (optional, uses provider default)      |
+| Field    | Description                                                       |
+| -------- | ----------------------------------------------------------------- |
+| API Key  | API key for your LLM provider (e.g., DashScope, OpenAI, DeepSeek) |
+| Model    | LLM model selection (e.g., qwen-plus, qwen-turbo, gpt-4, etc.)    |
+| Base URL | Custom LLM endpoint URL (optional, uses provider default)         |
 
 **Studio Configuration:**
 
-| Field      | Description                                            |
-| ---------- | ------------------------------------------------------ |
-| Studio URL | External AI studio URL for advanced editing (optional) |
+| Field          | Description                                            |
+| -------------- | ------------------------------------------------------ |
+| Studio URL     | External AI studio URL for advanced editing (optional) |
+| Studio Project | Associated Studio project identifier (optional)        |
 
 ---
 
@@ -852,11 +900,15 @@ Batata provides 99% Consul API compatibility. The Consul plugin is disabled by d
 
 ### 12.1 Switch to Consul Mode
 
-Click the "CONSUL" button in the header's Provider switcher to access the Consul management interface.
+Click the "CONSUL" button in the header's Provider switcher to access the Consul management interface. When ACL is enabled, sign in with an ACL token or SSO; you can also choose "Continue without logging in" on the login page for anonymous access.
 
 ### 12.2 Consul Dashboard
 
-Displays Consul cluster overview including service count, node count, and health check status.
+Displays the Consul cluster overview:
+
+- **Statistics cards**: total services (with Passing/Warning/Critical), total nodes, health check status, and datacenter count
+- **Quick actions**: view the KV store, services, nodes, and health checks
+- **Cluster members**: member names, addresses, and states
 
 ![Consul dashboard](assets/demo-consul-dashboard.png)
 
@@ -893,6 +945,8 @@ View and manage service health check status.
 ### 12.6 ACL (Access Control List)
 
 **Path:** Consul Sidebar > ACL
+
+> The ACL group appears only when ACL is enabled on the server and the current token has ACL read permission. The user menu at the top-right shows the current token's accessor ID and offers "Switch Token" to sign in again.
 
 - **Token Management**: Create and manage ACL tokens
 - **Policy Management**: Define access control policies
@@ -954,7 +1008,13 @@ View and manage Consul user events:
 
 **Path:** Consul Sidebar > Cluster > Operator
 
-View cluster operator information including Raft peer status and autopilot configuration.
+View cluster operator information including Raft peer status and autopilot configuration, and perform operations such as reloading the agent, transferring leadership, force-leaving a member, and downloading a snapshot.
+
+### 12.15 Consul Settings
+
+**Path:** Consul Sidebar > System > Settings
+
+Shares the same console preference page as Batata mode (theme, language, namespace display, editor, notifications, and about); it does not configure the Consul server.
 
 ---
 
@@ -1012,9 +1072,9 @@ Batata provides an Apollo-compatible console backed by the `batata-plugin-apollo
 - **Import / Export**: Back up and restore namespace configuration in text or properties format
 - **Global Search**: Search applications, items and releases across environments
 
-### 13.5 Consumers and Favorites
+### 13.5 Open Platform and Favorites
 
-- **Consumers**: Manage applications authorized to consume a namespace
+- **Open Platform (Consumers)**: Manage applications authorized to consume a namespace
 - **Favorites**: Bookmark frequently used applications for quick access
 
 ### 13.6 Audit and Instances
@@ -1068,13 +1128,15 @@ Manage multiple datacenter configurations:
 - Set primary datacenter
 - View datacenter status
 
+Four statistics cards at the top show the total, healthy, pending-sync, and sync-error counts. Each datacenter supports viewing details, editing, deleting, and "Sync Now" (the current build reports that synchronization is not yet supported).
+
 ### 14.2 Sync Topology
 
-Visualize the synchronization relationships and topology between datacenters.
+Visualize the replicating (→) and receiving (←) relationships and the topology between the primary and secondary datacenters.
 
 ### 14.3 Sync Progress
 
-Monitor cross-datacenter data synchronization progress and status.
+Monitor cross-datacenter data synchronization progress bars and status (healthy / syncing / error / offline).
 
 ---
 
@@ -1089,7 +1151,7 @@ Monitor cross-datacenter data synchronization progress and status.
 
 **Path:** Sidebar > Audit Logs
 
-Tracks all configuration change operations as an audit trail, based on configuration history records:
+Tracks platform operations as an audit trail:
 
 ![Audit log](assets/demo-batata-audit.png)
 
@@ -1099,23 +1161,19 @@ _Audit log with operator, resource, action and result columns._
 
 **Filter Criteria:**
 
-- **Operation Type**: CREATE, UPDATE, DELETE
-- **Operator**: Search by username
-- **Time Range**: Custom start and end time
+- **Username**: Search by operator username
+- **Resource Type**: configuration, service, namespace, user, role, permission
+- **Operation Type**: create, update, delete, login, logout
+- **Time Range**: last hour, 24 hours, 7 days, 30 days, or custom (no lower bound)
 - **Pagination**: Customizable items per page
 
 ### 15.2 Log Details
 
-View detailed information for individual audit records:
+The list shows timestamp, username, IP, resource type, action, resource name, and result; click the "View details" button at the end of a row to open a single record.
 
-- Operator and source IP
-- Affected resource (group/dataId)
-- Operation timestamp
-- Change type
+### 15.3 Export
 
-### 15.3 Audit Statistics
-
-Displays an operation statistics overview: total operations, today's operations, and configuration change count.
+The "Export" button at the top-right exports the current query result to a file; the "Refresh" button reloads the log list.
 
 ---
 
@@ -1130,23 +1188,20 @@ Provides distributed tracing integration capabilities. Batata exports trace data
 Enable OpenTelemetry in `application.yml`:
 
 ```yaml
-batata:
-  otel:
-    enabled: true
-    exporter:
-      otlp:
-        endpoint: http://jaeger:4317
-    service:
-      name: batata-server
+batata.otel.enabled: true
+batata.otel.endpoint: http://jaeger:4317
+batata.otel.service_name: batata-server
+batata.otel.sampling_ratio: 1.0
+batata.otel.export_timeout_secs: 10
 ```
 
 ### 16.2 Trace Query
 
-When OTLP is configured, the page displays tracing backend information and connection status. For full trace data, query the tracing backend such as Jaeger or Tempo.
+Filter by service name, operation name, trace ID, and time range (15 minutes / 1 hour / 6 hours / 24 hours), with advanced conditions for minimum/maximum duration (ms), errors only, and root spans only. Results show the trace ID, root service, root operation, span count, duration, start time, and status.
 
-### 16.3 Service Dependencies
+### 16.3 Trace Details
 
-Visualize inter-service call dependency relationships (requires tracing backend support).
+Click a trace ID or the "View details" button to open the trace detail: a summary with duration, span count, service count, and start time, followed by a per-span waterfall grouped by service to locate slow or failing calls. The "Copy Trace ID" button in the dialog copies the trace ID to the clipboard.
 
 ---
 
@@ -1158,24 +1213,24 @@ Visualize inter-service call dependency relationships (requires tracing backend 
 
 ## 17. Plugin Management
 
-> **Note:** Following the Nacos 3.x architecture direction, plugin management is implemented through the built-in SPI mechanism and does not provide a runtime hot-loading interface. Plugins are registered at compile time.
+> **Note:** Plugins are registered at compile time through the built-in SPI mechanism, and the console does not provide a hot-loading interface for uploading or installing new plugins. The enable/disable and configuration controls submit a change request to the server, but the change takes effect with the server configuration and a restart.
 
 **Path:** Sidebar > Plugin Management
 
 ### 17.1 Plugin List
 
-Manage system plugins:
+Four statistics cards at the top show total, enabled, disabled, and error plugin counts; the list supports name search and type/status filters.
 
 - **Plugin Types**: config, auth, naming, datasource, other
-- **Enable/Disable**: Control plugin runtime status
-- **Plugin Configuration**: Modify plugin parameters
+- **Enable/Disable**: Submit a runtime status change; it takes effect after the server restarts
+- **Plugin Configuration**: View and modify plugin parameters (JSON); the server configuration remains authoritative
 - **Status Indicators**: Display plugin running status (normal/error)
 
 ---
 
 ## 18. System Settings
 
-**Path:** Sidebar > Settings
+**Path:** Bottom of the sidebar > Setting Center (Consul mode: System > Settings)
 
 ![System settings](assets/demo-batata-settings.png)
 
@@ -1201,11 +1256,12 @@ Configure system notification display preferences.
 
 ### 18.4 Auto Refresh
 
-Set automatic refresh intervals for list pages.
+- **Auto-refresh interval**: Off / 5 s / 10 s / 30 s / 60 s
+- **Consul blocking queries**: When enabled, Consul pages use blocking queries for real-time updates
 
 ### 18.5 About
 
-View system version information and related links.
+The "Server Info" panel on the right shows the Nacos, Consul, and Batata versions, the running mode (standalone/cluster), and status; the footer links to the project repository and related resources.
 
 ---
 
@@ -1350,10 +1406,9 @@ Seven formats are supported: TEXT, JSON, YAML, XML, HTML, Properties, and TOML. 
 Set the following in the configuration file `conf/application.yml`:
 
 ```yaml
-nacos:
-  core:
-    auth:
-      enabled: true
+batata.core.auth.enabled: true
+batata.core.auth.system.type: nacos
+batata.core.auth.plugin.nacos.token.secret.key: 'your-base64-encoded-secret-key'
 ```
 
 ### Q8: Does Batata support Kubernetes?
@@ -1371,8 +1426,12 @@ Yes. Batata includes Kubernetes service sync (bidirectional), pod service accoun
 - **CP Mode (Raft)**: Provides strong consistency guarantees. Used for configuration management where data correctness is critical.
 - **AP Mode (Distro)**: Provides eventual consistency with high availability. Used for service discovery where availability is prioritized over strict consistency.
 
+### Q11: Why is there no CONSUL / APOLLO switcher in the header?
+
+The Consul and Apollo plugins are disabled by default. Enable them explicitly through server startup flags or environment variables (for example `--batata.plugin.consul.enabled=true`, `BATATA_PLUGIN_APOLLO_ENABLED=true`); the console decides whether to show the entries from `consul_enabled` / `apollo_enabled` in `GET /v3/console/server/state`. When the console is deployed standalone, also configure `batata.console.gateway.consul.target` / `batata.console.gateway.apollo.target`; otherwise the related requests return 404.
+
 ---
 
-**Batata Microservice Management Platform V1.0 User Manual**
+**Batata Microservice Management Platform V1.0.2 User Manual**
 
 Copyright (C) EasyNet. All rights reserved.

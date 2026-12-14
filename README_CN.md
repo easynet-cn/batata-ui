@@ -50,7 +50,7 @@
 ### 环境要求
 
 - Node.js ^20.19.0 或 >=22.12.0
-- pnpm 12.4.2+（由 `packageManager` 字段声明）
+- pnpm 12.29.0（由 `packageManager` 字段声明，corepack 会自动选用该版本）
 - 运行中的 [Batata](https://github.com/easynet-cn/batata) 服务（默认 Console 端口：8081）
 
 ### 安装
@@ -132,7 +132,7 @@ src/
 ├── assets/                # 静态资源和样式
 │   └── main.css          # 主样式（主题变量、深色模式）
 ├── components/            # 通用组件
-│   ├── ai/               # AI 相关组件（优化对话框、流水线展示）
+│   ├── ai/               # AI 相关组件（资源导入、版本生命周期、优化对话框）
 │   ├── common/           # 可复用 UI 组件（DataTable、CodeEditor、DiffEditor 等）
 │   ├── consul/           # Consul 专用组件（拓扑图、发现链）
 │   └── feedback/         # 通知组件（ToastMessage）
@@ -149,6 +149,8 @@ src/
 │   ├── useAutoRefresh.ts # 自动刷新间隔管理
 │   ├── useBlockingQuery.ts    # Consul 阻塞查询（实时更新）
 │   ├── useVersionStatus.ts    # 版本状态追踪
+│   ├── useProviderSession.ts  # Provider 会话持久化
+│   ├── useConfirm.ts     # 确认对话框辅助
 │   ├── useNotifications.ts
 │   └── useWebSocket.ts
 ├── config/                # 应用配置
@@ -164,6 +166,7 @@ src/
 │   ├── auth.ts           # 认证状态
 │   ├── batata.ts         # Batata 核心状态
 │   ├── consul.ts         # Consul 状态（含 consul-acl/catalog/kv/mesh）
+│   ├── mcp.ts            # MCP 服务器状态
 │   ├── namespace.ts
 │   └── server.ts
 ├── types/

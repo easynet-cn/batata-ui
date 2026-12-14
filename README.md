@@ -50,7 +50,7 @@
 ### Prerequisites
 
 - Node.js ^20.19.0 or >=22.12.0
-- pnpm 12.4.2+ (declared via the `packageManager` field)
+- pnpm 12.29.0 (declared via the `packageManager` field; corepack selects it automatically)
 - A running [Batata](https://github.com/easynet-cn/batata) server (default console port: 8081)
 
 ### Installation
@@ -132,7 +132,7 @@ src/
 ├── assets/                # Static assets and styles
 │   └── main.css          # Main styles (theme tokens, dark mode)
 ├── components/            # Shared components
-│   ├── ai/               # AI-related components (optimize dialogs, pipelines)
+│   ├── ai/               # AI components (resource import, version lifecycle, optimize dialogs)
 │   ├── common/           # Reusable UI components (DataTable, CodeEditor, DiffEditor, etc.)
 │   ├── consul/           # Consul-specific components (topology, discovery chain)
 │   └── feedback/         # Notification components (ToastMessage)
@@ -149,6 +149,8 @@ src/
 │   ├── useAutoRefresh.ts # Auto-refresh interval management
 │   ├── useBlockingQuery.ts    # Consul blocking queries (real-time updates)
 │   ├── useVersionStatus.ts    # Version status tracking
+│   ├── useProviderSession.ts  # Provider session persistence
+│   ├── useConfirm.ts     # Confirm dialog helpers
 │   ├── useNotifications.ts
 │   └── useWebSocket.ts
 ├── config/                # Application configuration
@@ -164,6 +166,7 @@ src/
 │   ├── auth.ts           # Authentication state
 │   ├── batata.ts         # Batata core state
 │   ├── consul.ts         # Consul state (+ consul-acl/catalog/kv/mesh)
+│   ├── mcp.ts            # MCP server state
 │   ├── namespace.ts
 │   └── server.ts
 ├── types/
