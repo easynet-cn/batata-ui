@@ -4,1371 +4,1371 @@
     "name": "dashboard",
     "lang": "en",
     "status": "ok",
-    "bytes": 113109
-  },
-  {
-    "provider": "batata",
-    "name": "dashboard",
-    "lang": "zh",
-    "status": "ok",
-    "bytes": 104412
+    "bytes": 115717
   },
   {
     "provider": "batata",
     "name": "configs",
     "lang": "en",
     "status": "ok",
-    "bytes": 106725
+    "bytes": 107858
+  },
+  {
+    "provider": "batata",
+    "name": "configs-advanced",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 119000
+  },
+  {
+    "provider": "batata",
+    "name": "config-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 105679
+  },
+  {
+    "provider": "batata",
+    "name": "config-detail",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 113437
+  },
+  {
+    "provider": "batata",
+    "name": "config-edit",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 108748
+  },
+  {
+    "provider": "batata",
+    "name": "config-history",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 123188
+  },
+  {
+    "provider": "batata",
+    "name": "config-history-view",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 142220
+  },
+  {
+    "provider": "batata",
+    "name": "config-history-compare",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 108641
+  },
+  {
+    "provider": "batata",
+    "name": "config-listeners",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 80522
+  },
+  {
+    "provider": "batata",
+    "name": "config-listeners-ip",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 79225
+  },
+  {
+    "provider": "batata",
+    "name": "config-sync",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 120903
+  },
+  {
+    "provider": "batata",
+    "name": "config-import",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 140755
+  },
+  {
+    "provider": "batata",
+    "name": "config-clone",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 151856
+  },
+  {
+    "provider": "batata",
+    "name": "services",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 96756
+  },
+  {
+    "provider": "batata",
+    "name": "service-detail",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 66543
+  },
+  {
+    "provider": "batata",
+    "name": "subscribers",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 80158
+  },
+  {
+    "provider": "batata",
+    "name": "namespaces",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 79394
+  },
+  {
+    "provider": "batata",
+    "name": "namespace-create",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 118691
+  },
+  {
+    "provider": "batata",
+    "name": "cluster",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 94248
+  },
+  {
+    "provider": "batata",
+    "name": "users",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 82984
+  },
+  {
+    "provider": "batata",
+    "name": "user-create",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 112631
+  },
+  {
+    "provider": "batata",
+    "name": "roles",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 83391
+  },
+  {
+    "provider": "batata",
+    "name": "permissions",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 80887
+  },
+  {
+    "provider": "batata",
+    "name": "permission-create",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 113537
+  },
+  {
+    "provider": "batata",
+    "name": "skills",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 85058
+  },
+  {
+    "provider": "batata",
+    "name": "skill-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 83403
+  },
+  {
+    "provider": "batata",
+    "name": "skill-new-ai",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 83148
+  },
+  {
+    "provider": "batata",
+    "name": "prompts",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 78827
+  },
+  {
+    "provider": "batata",
+    "name": "prompt-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 90858
+  },
+  {
+    "provider": "batata",
+    "name": "agents",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 74820
+  },
+  {
+    "provider": "batata",
+    "name": "agent-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 110499
+  },
+  {
+    "provider": "batata",
+    "name": "agentspecs",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 84408
+  },
+  {
+    "provider": "batata",
+    "name": "mcp",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 76619
+  },
+  {
+    "provider": "batata",
+    "name": "mcp-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 106170
+  },
+  {
+    "provider": "batata",
+    "name": "datacenters",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 102469
+  },
+  {
+    "provider": "batata",
+    "name": "audit",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 130490
+  },
+  {
+    "provider": "batata",
+    "name": "tracing",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 94336
+  },
+  {
+    "provider": "batata",
+    "name": "plugins",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 105152
+  },
+  {
+    "provider": "batata",
+    "name": "settings",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 163610
+  },
+  {
+    "provider": "batata",
+    "name": "copilot-settings",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 155609
+  },
+  {
+    "provider": "consul",
+    "name": "dashboard",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 98631
+  },
+  {
+    "provider": "consul",
+    "name": "kv",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 73589
+  },
+  {
+    "provider": "consul",
+    "name": "kv-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 84382
+  },
+  {
+    "provider": "consul",
+    "name": "kv-edit",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 84370
+  },
+  {
+    "provider": "consul",
+    "name": "kv-detail",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 79298
+  },
+  {
+    "provider": "consul",
+    "name": "catalog-services",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 81513
+  },
+  {
+    "provider": "consul",
+    "name": "catalog-service-detail",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 87389
+  },
+  {
+    "provider": "consul",
+    "name": "catalog-nodes",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 80391
+  },
+  {
+    "provider": "consul",
+    "name": "catalog-node-detail",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 59466
+  },
+  {
+    "provider": "consul",
+    "name": "health",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 82004
+  },
+  {
+    "provider": "consul",
+    "name": "acl-tokens",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 80770
+  },
+  {
+    "provider": "consul",
+    "name": "acl-token-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 103336
+  },
+  {
+    "provider": "consul",
+    "name": "acl-policies",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 77593
+  },
+  {
+    "provider": "consul",
+    "name": "acl-policy-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 84696
+  },
+  {
+    "provider": "consul",
+    "name": "acl-roles",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 75547
+  },
+  {
+    "provider": "consul",
+    "name": "acl-role-new",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 87066
+  },
+  {
+    "provider": "consul",
+    "name": "acl-auth-methods",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 74064
+  },
+  {
+    "provider": "consul",
+    "name": "intentions",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 77565
+  },
+  {
+    "provider": "consul",
+    "name": "config-entries",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 88973
+  },
+  {
+    "provider": "consul",
+    "name": "peerings",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 76428
+  },
+  {
+    "provider": "consul",
+    "name": "peering-generate",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 100740
+  },
+  {
+    "provider": "consul",
+    "name": "sessions",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 71847
+  },
+  {
+    "provider": "consul",
+    "name": "events",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 66555
+  },
+  {
+    "provider": "consul",
+    "name": "exported-services",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 81868
+  },
+  {
+    "provider": "consul",
+    "name": "partitions",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 68254
+  },
+  {
+    "provider": "consul",
+    "name": "namespaces",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 70954
+  },
+  {
+    "provider": "consul",
+    "name": "operator",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 111378
+  },
+  {
+    "provider": "consul",
+    "name": "settings",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 158664
+  },
+  {
+    "provider": "apollo",
+    "name": "apps",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 74336
+  },
+  {
+    "provider": "apollo",
+    "name": "app-create",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 107229
+  },
+  {
+    "provider": "apollo",
+    "name": "app-detail",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 105512
+  },
+  {
+    "provider": "apollo",
+    "name": "app-items",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 107424
+  },
+  {
+    "provider": "apollo",
+    "name": "app-item-add",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 145642
+  },
+  {
+    "provider": "apollo",
+    "name": "app-text-mode",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 106500
+  },
+  {
+    "provider": "apollo",
+    "name": "app-releases",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 96210
+  },
+  {
+    "provider": "apollo",
+    "name": "app-release-publish",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 145098
+  },
+  {
+    "provider": "apollo",
+    "name": "app-gray",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 97314
+  },
+  {
+    "provider": "apollo",
+    "name": "app-instances",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 101822
+  },
+  {
+    "provider": "apollo",
+    "name": "app-commits",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 55069
+  },
+  {
+    "provider": "apollo",
+    "name": "app-compare",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 106646
+  },
+  {
+    "provider": "apollo",
+    "name": "app-namespaces",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 85275
+  },
+  {
+    "provider": "apollo",
+    "name": "clusters",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 66781
+  },
+  {
+    "provider": "apollo",
+    "name": "cluster-create",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 100765
+  },
+  {
+    "provider": "apollo",
+    "name": "access-keys",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 73873
+  },
+  {
+    "provider": "apollo",
+    "name": "access-key-create",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 80550
+  },
+  {
+    "provider": "apollo",
+    "name": "import-export",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 82466
+  },
+  {
+    "provider": "apollo",
+    "name": "global-search",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 67223
+  },
+  {
+    "provider": "apollo",
+    "name": "consumers",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 67297
+  },
+  {
+    "provider": "apollo",
+    "name": "favorites",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 62932
+  },
+  {
+    "provider": "apollo",
+    "name": "audit",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 65496
+  },
+  {
+    "provider": "apollo",
+    "name": "system-info",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 65918
+  },
+  {
+    "provider": "apollo",
+    "name": "users",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 75307
+  },
+  {
+    "provider": "apollo",
+    "name": "user-create",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 112835
+  },
+  {
+    "provider": "apollo",
+    "name": "user-tokens",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 117061
+  },
+  {
+    "provider": "apollo",
+    "name": "server-config",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 89708
+  },
+  {
+    "provider": "apollo",
+    "name": "server-config-configdb",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 91466
+  },
+  {
+    "provider": "apollo",
+    "name": "system-permission",
+    "lang": "en",
+    "status": "ok",
+    "bytes": 65186
+  },
+  {
+    "provider": "batata",
+    "name": "dashboard",
+    "lang": "zh",
+    "status": "ok",
+    "bytes": 107089
   },
   {
     "provider": "batata",
     "name": "configs",
     "lang": "zh",
     "status": "ok",
-    "bytes": 100768
-  },
-  {
-    "provider": "batata",
-    "name": "configs-advanced",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 117834
+    "bytes": 101841
   },
   {
     "provider": "batata",
     "name": "configs-advanced",
     "lang": "zh",
     "status": "ok",
-    "bytes": 112817
-  },
-  {
-    "provider": "batata",
-    "name": "config-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 104066
+    "bytes": 113543
   },
   {
     "provider": "batata",
     "name": "config-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 95113
-  },
-  {
-    "provider": "batata",
-    "name": "config-detail",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 112238
+    "bytes": 96726
   },
   {
     "provider": "batata",
     "name": "config-detail",
     "lang": "zh",
     "status": "ok",
-    "bytes": 105963
-  },
-  {
-    "provider": "batata",
-    "name": "config-edit",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 107104
+    "bytes": 107280
   },
   {
     "provider": "batata",
     "name": "config-edit",
     "lang": "zh",
     "status": "ok",
-    "bytes": 99159
-  },
-  {
-    "provider": "batata",
-    "name": "config-history",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 161211
+    "bytes": 100760
   },
   {
     "provider": "batata",
     "name": "config-history",
     "lang": "zh",
     "status": "ok",
-    "bytes": 151959
-  },
-  {
-    "provider": "batata",
-    "name": "config-history-view",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 166364
+    "bytes": 132864
   },
   {
     "provider": "batata",
     "name": "config-history-view",
     "lang": "zh",
     "status": "ok",
-    "bytes": 156140
-  },
-  {
-    "provider": "batata",
-    "name": "config-history-compare",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 136130
+    "bytes": 141290
   },
   {
     "provider": "batata",
     "name": "config-history-compare",
     "lang": "zh",
     "status": "ok",
-    "bytes": 151959
-  },
-  {
-    "provider": "batata",
-    "name": "config-listeners",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 78881
+    "bytes": 104304
   },
   {
     "provider": "batata",
     "name": "config-listeners",
     "lang": "zh",
     "status": "ok",
-    "bytes": 72314
-  },
-  {
-    "provider": "batata",
-    "name": "config-listeners-ip",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 77546
+    "bytes": 73963
   },
   {
     "provider": "batata",
     "name": "config-listeners-ip",
     "lang": "zh",
     "status": "ok",
-    "bytes": 71688
-  },
-  {
-    "provider": "batata",
-    "name": "config-sync",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 119311
+    "bytes": 72452
   },
   {
     "provider": "batata",
     "name": "config-sync",
     "lang": "zh",
     "status": "ok",
-    "bytes": 104512
-  },
-  {
-    "provider": "batata",
-    "name": "config-import",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 138656
+    "bytes": 106107
   },
   {
     "provider": "batata",
     "name": "config-import",
     "lang": "zh",
     "status": "ok",
-    "bytes": 133876
-  },
-  {
-    "provider": "batata",
-    "name": "config-clone",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 106725
+    "bytes": 134963
   },
   {
     "provider": "batata",
     "name": "config-clone",
     "lang": "zh",
     "status": "ok",
-    "bytes": 100768
-  },
-  {
-    "provider": "batata",
-    "name": "services",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 98678
+    "bytes": 142851
   },
   {
     "provider": "batata",
     "name": "services",
     "lang": "zh",
     "status": "ok",
-    "bytes": 89131
-  },
-  {
-    "provider": "batata",
-    "name": "service-detail",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 82953
+    "bytes": 86968
   },
   {
     "provider": "batata",
     "name": "service-detail",
     "lang": "zh",
     "status": "ok",
-    "bytes": 77801
-  },
-  {
-    "provider": "batata",
-    "name": "subscribers",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 78545
+    "bytes": 61465
   },
   {
     "provider": "batata",
     "name": "subscribers",
     "lang": "zh",
     "status": "ok",
-    "bytes": 72319
-  },
-  {
-    "provider": "batata",
-    "name": "namespaces",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 77693
+    "bytes": 73945
   },
   {
     "provider": "batata",
     "name": "namespaces",
     "lang": "zh",
     "status": "ok",
-    "bytes": 72618
-  },
-  {
-    "provider": "batata",
-    "name": "namespace-create",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 116991
+    "bytes": 74327
   },
   {
     "provider": "batata",
     "name": "namespace-create",
     "lang": "zh",
     "status": "ok",
-    "bytes": 72618
-  },
-  {
-    "provider": "batata",
-    "name": "cluster",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 92655
+    "bytes": 109108
   },
   {
     "provider": "batata",
     "name": "cluster",
     "lang": "zh",
     "status": "ok",
-    "bytes": 86543
-  },
-  {
-    "provider": "batata",
-    "name": "users",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 81330
+    "bytes": 88113
   },
   {
     "provider": "batata",
     "name": "users",
     "lang": "zh",
     "status": "ok",
-    "bytes": 74217
-  },
-  {
-    "provider": "batata",
-    "name": "user-create",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 110926
+    "bytes": 75869
   },
   {
     "provider": "batata",
     "name": "user-create",
     "lang": "zh",
     "status": "ok",
-    "bytes": 74218
-  },
-  {
-    "provider": "batata",
-    "name": "roles",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 81744
+    "bytes": 104578
   },
   {
     "provider": "batata",
     "name": "roles",
     "lang": "zh",
     "status": "ok",
-    "bytes": 76255
-  },
-  {
-    "provider": "batata",
-    "name": "permissions",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 79262
+    "bytes": 77899
   },
   {
     "provider": "batata",
     "name": "permissions",
     "lang": "zh",
     "status": "ok",
-    "bytes": 73008
-  },
-  {
-    "provider": "batata",
-    "name": "permission-create",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 111884
+    "bytes": 74664
   },
   {
     "provider": "batata",
     "name": "permission-create",
     "lang": "zh",
     "status": "ok",
-    "bytes": 73008
-  },
-  {
-    "provider": "batata",
-    "name": "skills",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 83524
+    "bytes": 107337
   },
   {
     "provider": "batata",
     "name": "skills",
     "lang": "zh",
     "status": "ok",
-    "bytes": 80926
-  },
-  {
-    "provider": "batata",
-    "name": "skill-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 81746
+    "bytes": 82502
   },
   {
     "provider": "batata",
     "name": "skill-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 77996
-  },
-  {
-    "provider": "batata",
-    "name": "skill-new-ai",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 81491
+    "bytes": 79637
   },
   {
     "provider": "batata",
     "name": "skill-new-ai",
     "lang": "zh",
     "status": "ok",
-    "bytes": 77224
-  },
-  {
-    "provider": "batata",
-    "name": "prompts",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 77205
+    "bytes": 78888
   },
   {
     "provider": "batata",
     "name": "prompts",
     "lang": "zh",
     "status": "ok",
-    "bytes": 73089
-  },
-  {
-    "provider": "batata",
-    "name": "prompt-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 89143
+    "bytes": 74725
   },
   {
     "provider": "batata",
     "name": "prompt-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 84888
-  },
-  {
-    "provider": "batata",
-    "name": "agents",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 73168
+    "bytes": 86546
   },
   {
     "provider": "batata",
     "name": "agents",
     "lang": "zh",
     "status": "ok",
-    "bytes": 67917
-  },
-  {
-    "provider": "batata",
-    "name": "agent-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 108914
+    "bytes": 69567
   },
   {
     "provider": "batata",
     "name": "agent-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 102263
-  },
-  {
-    "provider": "batata",
-    "name": "agentspecs",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 82855
+    "bytes": 103865
   },
   {
     "provider": "batata",
     "name": "agentspecs",
     "lang": "zh",
     "status": "ok",
-    "bytes": 78141
-  },
-  {
-    "provider": "batata",
-    "name": "mcp",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 74880
+    "bytes": 79764
   },
   {
     "provider": "batata",
     "name": "mcp",
     "lang": "zh",
     "status": "ok",
-    "bytes": 70473
-  },
-  {
-    "provider": "batata",
-    "name": "mcp-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 104645
+    "bytes": 72218
   },
   {
     "provider": "batata",
     "name": "mcp-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 100945
-  },
-  {
-    "provider": "batata",
-    "name": "datacenters",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 100946
+    "bytes": 102464
   },
   {
     "provider": "batata",
     "name": "datacenters",
     "lang": "zh",
     "status": "ok",
-    "bytes": 93226
-  },
-  {
-    "provider": "batata",
-    "name": "audit",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 174311
+    "bytes": 94800
   },
   {
     "provider": "batata",
     "name": "audit",
     "lang": "zh",
     "status": "ok",
-    "bytes": 167490
-  },
-  {
-    "provider": "batata",
-    "name": "tracing",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 92678
+    "bytes": 147325
   },
   {
     "provider": "batata",
     "name": "tracing",
     "lang": "zh",
     "status": "ok",
-    "bytes": 92135
-  },
-  {
-    "provider": "batata",
-    "name": "plugins",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 103570
+    "bytes": 93741
   },
   {
     "provider": "batata",
     "name": "plugins",
     "lang": "zh",
     "status": "ok",
-    "bytes": 99917
-  },
-  {
-    "provider": "batata",
-    "name": "settings",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 162306
+    "bytes": 101464
   },
   {
     "provider": "batata",
     "name": "settings",
     "lang": "zh",
     "status": "ok",
-    "bytes": 150352
-  },
-  {
-    "provider": "batata",
-    "name": "copilot-settings",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 154174
+    "bytes": 151668
   },
   {
     "provider": "batata",
     "name": "copilot-settings",
     "lang": "zh",
     "status": "ok",
-    "bytes": 149557
-  },
-  {
-    "provider": "consul",
-    "name": "dashboard",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 151000
   },
   {
     "provider": "consul",
     "name": "dashboard",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "kv",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 97570
   },
   {
     "provider": "consul",
     "name": "kv",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "kv-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 71957
   },
   {
     "provider": "consul",
     "name": "kv-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "kv-edit",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 84528
   },
   {
     "provider": "consul",
     "name": "kv-edit",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "kv-detail",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 84519
   },
   {
     "provider": "consul",
     "name": "kv-detail",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "catalog-services",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 77138
   },
   {
     "provider": "consul",
     "name": "catalog-services",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "catalog-service-detail",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 78733
   },
   {
     "provider": "consul",
     "name": "catalog-service-detail",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "catalog-nodes",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 84278
   },
   {
     "provider": "consul",
     "name": "catalog-nodes",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "catalog-node-detail",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 78071
   },
   {
     "provider": "consul",
     "name": "catalog-node-detail",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "health",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 57919
   },
   {
     "provider": "consul",
     "name": "health",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "acl-tokens",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 80885
   },
   {
     "provider": "consul",
     "name": "acl-tokens",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "acl-token-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 78824
   },
   {
     "provider": "consul",
     "name": "acl-token-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "acl-policies",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 101511
   },
   {
     "provider": "consul",
     "name": "acl-policies",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "acl-policy-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 75473
   },
   {
     "provider": "consul",
     "name": "acl-policy-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "acl-roles",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 82985
   },
   {
     "provider": "consul",
     "name": "acl-roles",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "acl-role-new",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 72844
   },
   {
     "provider": "consul",
     "name": "acl-role-new",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "acl-auth-methods",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 84868
   },
   {
     "provider": "consul",
     "name": "acl-auth-methods",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "intentions",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 72680
   },
   {
     "provider": "consul",
     "name": "intentions",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "config-entries",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 74051
   },
   {
     "provider": "consul",
     "name": "config-entries",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "peerings",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 85457
   },
   {
     "provider": "consul",
     "name": "peerings",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "peering-generate",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 74832
   },
   {
     "provider": "consul",
     "name": "peering-generate",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "sessions",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 95746
   },
   {
     "provider": "consul",
     "name": "sessions",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "events",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 67929
   },
   {
     "provider": "consul",
     "name": "events",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "exported-services",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 64932
   },
   {
     "provider": "consul",
     "name": "exported-services",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "partitions",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 76318
   },
   {
     "provider": "consul",
     "name": "partitions",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "namespaces",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 64771
   },
   {
     "provider": "consul",
     "name": "namespaces",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "operator",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 69415
   },
   {
     "provider": "consul",
     "name": "operator",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "consul",
-    "name": "settings",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 51453
+    "bytes": 111312
   },
   {
     "provider": "consul",
     "name": "settings",
     "lang": "zh",
     "status": "ok",
-    "bytes": 47325
-  },
-  {
-    "provider": "apollo",
-    "name": "apps",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 72630
+    "bytes": 150072
   },
   {
     "provider": "apollo",
     "name": "apps",
     "lang": "zh",
     "status": "ok",
-    "bytes": 66020
-  },
-  {
-    "provider": "apollo",
-    "name": "app-create",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 105503
+    "bytes": 67696
   },
   {
     "provider": "apollo",
     "name": "app-create",
     "lang": "zh",
     "status": "ok",
-    "bytes": 66020
-  },
-  {
-    "provider": "apollo",
-    "name": "app-detail",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 103879
+    "bytes": 103561
   },
   {
     "provider": "apollo",
     "name": "app-detail",
     "lang": "zh",
     "status": "ok",
-    "bytes": 93963
-  },
-  {
-    "provider": "apollo",
-    "name": "app-items",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 105767
+    "bytes": 95618
   },
   {
     "provider": "apollo",
     "name": "app-items",
     "lang": "zh",
     "status": "ok",
-    "bytes": 95950
-  },
-  {
-    "provider": "apollo",
-    "name": "app-item-add",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 143770
+    "bytes": 97599
   },
   {
     "provider": "apollo",
     "name": "app-item-add",
     "lang": "zh",
     "status": "ok",
-    "bytes": 95950
-  },
-  {
-    "provider": "apollo",
-    "name": "app-text-mode",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 104852
+    "bytes": 138019
   },
   {
     "provider": "apollo",
     "name": "app-text-mode",
     "lang": "zh",
     "status": "ok",
-    "bytes": 93826
-  },
-  {
-    "provider": "apollo",
-    "name": "app-releases",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 94574
+    "bytes": 94300
   },
   {
     "provider": "apollo",
     "name": "app-releases",
     "lang": "zh",
     "status": "ok",
-    "bytes": 82999
-  },
-  {
-    "provider": "apollo",
-    "name": "app-release-publish",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 94574
+    "bytes": 84554
   },
   {
     "provider": "apollo",
     "name": "app-release-publish",
     "lang": "zh",
     "status": "ok",
-    "bytes": 82755
-  },
-  {
-    "provider": "apollo",
-    "name": "app-gray",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 103879
+    "bytes": 83620
   },
   {
     "provider": "apollo",
     "name": "app-gray",
     "lang": "zh",
     "status": "ok",
-    "bytes": 93963
-  },
-  {
-    "provider": "apollo",
-    "name": "app-instances",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 100161
+    "bytes": 84446
   },
   {
     "provider": "apollo",
     "name": "app-instances",
     "lang": "zh",
     "status": "ok",
-    "bytes": 88727
-  },
-  {
-    "provider": "apollo",
-    "name": "app-commits",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 103879
+    "bytes": 90316
   },
   {
     "provider": "apollo",
     "name": "app-commits",
     "lang": "zh",
     "status": "ok",
-    "bytes": 93963
-  },
-  {
-    "provider": "apollo",
-    "name": "app-compare",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 103879
+    "bytes": 47791
   },
   {
     "provider": "apollo",
     "name": "app-compare",
     "lang": "zh",
     "status": "ok",
-    "bytes": 93963
-  },
-  {
-    "provider": "apollo",
-    "name": "app-namespaces",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 83736
+    "bytes": 93569
   },
   {
     "provider": "apollo",
     "name": "app-namespaces",
     "lang": "zh",
     "status": "ok",
-    "bytes": 74824
-  },
-  {
-    "provider": "apollo",
-    "name": "clusters",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 65078
+    "bytes": 76414
   },
   {
     "provider": "apollo",
     "name": "clusters",
     "lang": "zh",
     "status": "ok",
-    "bytes": 58150
-  },
-  {
-    "provider": "apollo",
-    "name": "cluster-create",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 98923
+    "bytes": 59856
   },
   {
     "provider": "apollo",
     "name": "cluster-create",
     "lang": "zh",
     "status": "ok",
-    "bytes": 58150
-  },
-  {
-    "provider": "apollo",
-    "name": "access-keys",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 92116
+    "bytes": 94045
   },
   {
     "provider": "apollo",
     "name": "access-keys",
     "lang": "zh",
     "status": "ok",
-    "bytes": 84061
-  },
-  {
-    "provider": "apollo",
-    "name": "access-key-create",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 99480
+    "bytes": 73027
   },
   {
     "provider": "apollo",
     "name": "access-key-create",
     "lang": "zh",
     "status": "ok",
-    "bytes": 91026
-  },
-  {
-    "provider": "apollo",
-    "name": "import-export",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 80813
+    "bytes": 79222
   },
   {
     "provider": "apollo",
     "name": "import-export",
     "lang": "zh",
     "status": "ok",
-    "bytes": 71269
-  },
-  {
-    "provider": "apollo",
-    "name": "global-search",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 65481
+    "bytes": 72888
   },
   {
     "provider": "apollo",
     "name": "global-search",
     "lang": "zh",
     "status": "ok",
-    "bytes": 58950
-  },
-  {
-    "provider": "apollo",
-    "name": "consumers",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 65626
+    "bytes": 60663
   },
   {
     "provider": "apollo",
     "name": "consumers",
     "lang": "zh",
     "status": "ok",
-    "bytes": 58099
-  },
-  {
-    "provider": "apollo",
-    "name": "favorites",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 61257
+    "bytes": 59751
   },
   {
     "provider": "apollo",
     "name": "favorites",
     "lang": "zh",
     "status": "ok",
-    "bytes": 54040
-  },
-  {
-    "provider": "apollo",
-    "name": "audit",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 63856
+    "bytes": 55681
   },
   {
     "provider": "apollo",
     "name": "audit",
     "lang": "zh",
     "status": "ok",
-    "bytes": 56823
-  },
-  {
-    "provider": "apollo",
-    "name": "system-info",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 64222
+    "bytes": 58468
   },
   {
     "provider": "apollo",
     "name": "system-info",
     "lang": "zh",
     "status": "ok",
-    "bytes": 56792
-  },
-  {
-    "provider": "apollo",
-    "name": "users",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 73623
+    "bytes": 58434
   },
   {
     "provider": "apollo",
     "name": "users",
     "lang": "zh",
     "status": "ok",
-    "bytes": 65107
-  },
-  {
-    "provider": "apollo",
-    "name": "user-create",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 111230
+    "bytes": 66787
   },
   {
     "provider": "apollo",
     "name": "user-create",
     "lang": "zh",
     "status": "ok",
-    "bytes": 65107
-  },
-  {
-    "provider": "apollo",
-    "name": "user-tokens",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 145849
+    "bytes": 105865
   },
   {
     "provider": "apollo",
     "name": "user-tokens",
     "lang": "zh",
     "status": "ok",
-    "bytes": 140701
-  },
-  {
-    "provider": "apollo",
-    "name": "server-config",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 88091
+    "bytes": 123764
   },
   {
     "provider": "apollo",
     "name": "server-config",
     "lang": "zh",
     "status": "ok",
-    "bytes": 80775
-  },
-  {
-    "provider": "apollo",
-    "name": "server-config-configdb",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 89787
+    "bytes": 82419
   },
   {
     "provider": "apollo",
     "name": "server-config-configdb",
     "lang": "zh",
     "status": "ok",
-    "bytes": 82744
-  },
-  {
-    "provider": "apollo",
-    "name": "system-permission",
-    "lang": "en",
-    "status": "ok",
-    "bytes": 63499
+    "bytes": 83875
   },
   {
     "provider": "apollo",
     "name": "system-permission",
     "lang": "zh",
     "status": "ok",
-    "bytes": 55879
+    "bytes": 57557
   }
 ]
