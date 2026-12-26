@@ -7,7 +7,7 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { compression } from 'vite-plugin-compression2'
 import { visualizer } from 'rollup-plugin-visualizer'
-import { createGatewayProxy } from './gateway-routes'
+import { createGatewayProxy } from './gateway-routes.ts'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -92,8 +92,13 @@ export default defineConfig(({ mode }) => {
                 priority: 15,
               },
               {
-                name: 'codemirror',
-                test: /node_modules[\\/](@codemirror|codemirror|@lezer)/,
+                name: 'codemirror-core',
+                test: /node_modules[\\/](@codemirror[\\/](state|view|commands|language|autocomplete|search|lint)([\\/]|$)|codemirror[\\/])/,
+                priority: 16,
+              },
+              {
+                name: 'codemirror-addons',
+                test: /node_modules[\\/](@codemirror[\\/](lang-|theme-|merge)|@lezer)/,
                 priority: 15,
               },
               {
