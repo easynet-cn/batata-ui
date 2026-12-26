@@ -18,6 +18,15 @@ function openCreate() {
 const createdToken = ref('')
 const form = ref({ name: '', expires: '', operations: '', appIds: '', envs: '', rateLimit: 0 })
 
+function isActive(token: ApolloUserTokenDTO): boolean {
+  return !token.status || token.status.toUpperCase() === 'ACTIVE'
+}
+
+function statusLabel(token: ApolloUserTokenDTO): string {
+  if (isActive(token)) return t('apolloActive')
+  return token.status?.toUpperCase() === 'REVOKED' ? t('apolloRevoked') : t('apolloInactive')
+}
+
 async function load() {
   loading.value = true
   error.value = ''
@@ -110,6 +119,7 @@ onMounted(load)
         <thead class="bg-bg-secondary text-text-secondary">
           <tr>
             <th class="text-left px-3 py-2">{{ t('name') }}</th>
+            <th class="text-left px-3 py-2">{{ t('status') }}</th>
             <th class="text-left px-3 py-2">{{ t('apolloExpires') }}</th>
             <th class="text-left px-3 py-2">{{ t('apolloOperations') }}</th>
             <th class="text-right px-3 py-2">{{ t('actions') }}</th>
@@ -118,13 +128,18 @@ onMounted(load)
         <tbody>
           <tr v-for="tk in tokens" :key="tk.id" class="border-t border-border">
             <td class="px-3 py-2">{{ tk.name }}</td>
+            <td class="px-3 py-2">
+              <span :class="isActive(tk) ? 'badge badge-success' : 'badge badge-danger'">
+                {{ statusLabel(tk) }}
+              </span>
+            </td>
             <td class="px-3 py-2">{{ tk.expires }}</td>
             <td class="px-3 py-2">{{ (tk.operations || []).join(',') }}</td>
             <td class="px-3 py-2 text-right whitespace-nowrap">
-              <button class="btn btn-ghost btn-xs" @click="rotate(tk.id)">
+              <button class="btn btn-ghost btn-xs" :disabled="!isActive(tk)" @click="rotate(tk.id)">
                 {{ t('apolloRotate') }}
               </button>
-              <button class="btn btn-ghost btn-xs" @click="revoke(tk.id)">
+              <button class="btn btn-ghost btn-xs" :disabled="!isActive(tk)" @click="revoke(tk.id)">
                 {{ t('apolloRevoke') }}
               </button>
               <button class="btn btn-ghost btn-xs text-danger" @click="remove(tk.id)">
@@ -133,7 +148,7 @@ onMounted(load)
             </td>
           </tr>
           <tr v-if="tokens.length === 0">
-            <td colspan="4" class="text-center py-6 text-text-tertiary">{{ t('noData') }}</td>
+            <td colspan="5" class="text-center py-6 text-text-tertiary">{{ t('noData') }}</td>
           </tr>
         </tbody>
       </table>
@@ -151,12 +166,18 @@ onMounted(load)
           ><input v-model="form.name" class="input" />
         </div>
         <div>
-          <label class="block text-xs mb-1">{{ t('apolloExpires') }}</label
-          ><input v-model="form.expires" class="input" placeholder="2026-12-31" />
+          <label class="block text-xs mb-1">{{ t('apolloExpires') }}</label><input
+            v-model="form.expires"
+            class="input"
+            placeholder="2026-12-31"
+          />
         </div>
         <div>
-          <label class="block text-xs mb-1">{{ t('apolloOperations') }}</label
-          ><input v-model="form.operations" class="input" placeholder="READ,WRITE" />
+          <label class="block text-xs mb-1">{{ t('apolloOperations') }}</label><input
+            v-model="form.operations"
+            class="input"
+            placeholder="READ,WRITE"
+          />
         </div>
         <div>
           <label class="block text-xs mb-1">appIds</label
@@ -167,8 +188,11 @@ onMounted(load)
           ><input v-model="form.envs" class="input" placeholder="DEV,PRO" />
         </div>
         <div>
-          <label class="block text-xs mb-1">{{ t('apolloRateLimit') }}</label
-          ><input v-model.number="form.rateLimit" type="number" class="input" />
+          <label class="block text-xs mb-1">{{ t('apolloRateLimit') }}</label><input
+            v-model.number="form.rateLimit"
+            type="number"
+            class="input"
+          />
         </div>
       </div>
     </FormModal>

@@ -14,6 +14,15 @@ const notifications = ref<Notification[]>([])
 const unreadCount = ref(0)
 
 let notificationId = 0
+const removalTimers = new Map<string, ReturnType<typeof setTimeout>>()
+
+function clearRemovalTimer(id: string) {
+  const timer = removalTimers.get(id)
+  if (timer !== undefined) {
+    clearTimeout(timer)
+    removalTimers.delete(id)
+  }
+}
 
 /**
  * Notification composable for real-time updates and alerts
@@ -34,20 +43,26 @@ export function useNotifications() {
 
     // Auto-remove after duration (if specified)
     if (notification.duration && notification.duration > 0) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        removalTimers.delete(newNotification.id)
         removeNotification(newNotification.id)
       }, notification.duration)
+      removalTimers.set(newNotification.id, timer)
     }
 
     // Keep only last 50 notifications
     if (notifications.value.length > 50) {
+      const evicted = notifications.value.slice(50)
+      evicted.forEach((item) => clearRemovalTimer(item.id))
       notifications.value = notifications.value.slice(0, 50)
+      unreadCount.value = notifications.value.filter((item) => !item.read).length
     }
 
     return newNotification
   }
 
   const removeNotification = (id: string) => {
+    clearRemovalTimer(id)
     const index = notifications.value.findIndex((n) => n.id === id)
     if (index > -1) {
       const notification = notifications.value[index]
@@ -74,6 +89,8 @@ export function useNotifications() {
   }
 
   const clearAll = () => {
+    removalTimers.forEach((timer) => clearTimeout(timer))
+    removalTimers.clear()
     notifications.value = []
     unreadCount.value = 0
   }

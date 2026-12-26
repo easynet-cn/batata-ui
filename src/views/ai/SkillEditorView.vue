@@ -90,7 +90,7 @@
           <textarea
             v-model="aiForm.backgroundInfo"
             class="input min-h-[120px]"
-            placeholder="Describe the skill you want to create. Include what it should do, when it should be used, and any specific requirements..."
+            :placeholder="t('skillPromptPlaceholder')"
           />
         </div>
 

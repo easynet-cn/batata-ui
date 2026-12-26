@@ -107,10 +107,7 @@
         <div class="p-4">
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-sm font-semibold text-text-primary">{{ t('configContent') }}</h2>
-            <button @click="copyContent" class="btn btn-ghost btn-sm">
-              <Copy class="w-3.5 h-3.5" />
-              {{ t('copy') }}
-            </button>
+            <CopyButton :text="config?.content || ''" :label="t('copy')" size="sm" />
           </div>
           <CodeEditor
             :model-value="config.content"
@@ -319,7 +316,6 @@ import {
   History,
   Pencil,
   Loader2,
-  Copy,
   Copy as CopyIcon,
   GitCompare,
   ArrowLeftRight,
@@ -332,6 +328,7 @@ import { toast } from '@/utils/error'
 import CodeEditor from '@/components/common/CodeEditor.vue'
 import DiffEditor from '@/components/common/DiffEditor.vue'
 import FormModal from '@/components/common/FormModal.vue'
+import CopyButton from '@/components/common/CopyButton.vue'
 import type { ConfigInfo, Namespace } from '@/types'
 
 const props = defineProps<{
@@ -388,15 +385,6 @@ const fetchConfig = async () => {
     logger.error('Failed to fetch config:', error)
   } finally {
     loading.value = false
-  }
-}
-
-const copyContent = async () => {
-  if (!config.value?.content) return
-  try {
-    await navigator.clipboard.writeText(config.value.content)
-  } catch (error) {
-    logger.error('Failed to copy:', error)
   }
 }
 

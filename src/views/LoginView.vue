@@ -346,7 +346,6 @@ import { storage } from '@/composables/useStorage'
 import { useProvider } from '@/composables/useProvider'
 import { useProviderSession } from '@/composables/useProviderSession'
 import ProviderMark from '@/components/common/ProviderMark.vue'
-import { switchProviderRoutes } from '@/router'
 import type { ProviderType } from '@/types'
 
 const { t, language, setLanguage } = useI18n()
@@ -432,7 +431,6 @@ onMounted(async () => {
       (provider.value === 'apollo' && !apolloEnabled.value)
     ) {
       setProvider('batata')
-      switchProviderRoutes('batata')
     }
 
     // Consul supported but ACL disabled: no credentials needed. Skip the

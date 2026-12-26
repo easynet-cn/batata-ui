@@ -214,9 +214,9 @@
           </span>
         </RouterLink>
 
-        <button
-          @click="refreshData"
-          class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 transition-all text-left"
+        <RouterLink
+          to="/consul/health"
+          class="flex items-center gap-3 p-3 rounded-xl border border-gray-200 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 transition-all"
         >
           <div
             class="w-8 h-8 bg-fuchsia-50 dark:bg-fuchsia-950/30 rounded-lg flex items-center justify-center"
@@ -226,7 +226,7 @@
           <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
             {{ t('consulViewHealth') }}
           </span>
-        </button>
+        </RouterLink>
       </div>
     </div>
 
@@ -325,6 +325,7 @@ import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
 import consulApi from '@/api/consul'
 import { logger } from '@/utils/logger'
+import { useAutoRefreshTick } from '@/composables/useAutoRefresh'
 import type { ConsulCatalogSummary } from '@/types/consul'
 
 const { t } = useI18n()
@@ -406,6 +407,8 @@ async function fetchData() {
 function refreshData() {
   fetchData()
 }
+
+useAutoRefreshTick(fetchData)
 
 onMounted(() => {
   fetchData()

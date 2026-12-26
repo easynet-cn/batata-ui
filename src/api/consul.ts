@@ -1,9 +1,7 @@
-import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { config } from '@/config'
-import { setupRetryInterceptor } from '@/utils/retry'
 import { storage } from '@/composables/useStorage'
-import { clearProviderTokenOnExpired } from '@/api/client'
+import { clearProviderTokenOnExpired, createBaseApiInstance } from '@/api/client'
 import type {
   ConsulKVPair,
   ConsulServiceNode,
@@ -56,16 +54,7 @@ class ConsulApi {
   private instance: AxiosInstance
 
   constructor() {
-    this.instance = axios.create({
-      baseURL: config.api.consulBaseUrl,
-      timeout: config.api.timeout,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
-
-    // Retry interceptor
-    setupRetryInterceptor(this.instance, config.api.retryCount)
+    this.instance = createBaseApiInstance(config.api.consulBaseUrl)
 
     // Request interceptor: attach Consul token and widen the timeout for
     // blocking queries. Only requests carrying `wait` are affected.
@@ -104,9 +93,15 @@ class ConsulApi {
   // contract: get_kv() reads the prefix from the wildcard route `{key:.*}` and
   // ignores `?prefix=`. Pass `separator` to fold each directory level server
   // side, matching upstream Consul's `?keys&separator=/`.
-  async listKVKeys(prefix?: string, separator?: string) {
+  async listKVKeys(
+    prefix?: string,
+    separator?: string,
+    blocking?: { index?: string; wait?: string },
+    signal?: AbortSignal,
+  ) {
     return this.instance.get<string[]>(`/kv/${prefix || ''}`, {
-      params: { keys: '', ...(separator ? { separator } : {}) },
+      params: { keys: '', ...(separator ? { separator } : {}), ...blocking },
+      signal,
     })
   }
 

@@ -308,6 +308,55 @@
       </div>
     </div>
 
+    <!-- Datacenter Detail Modal -->
+    <FormModal v-model="showDetailModal" :title="t('viewDetails')" hide-footer>
+      <div v-if="selectedDatacenter" class="space-y-3">
+        <div class="flex justify-between">
+          <span class="text-text-secondary">{{ t('datacenterName') }}</span>
+          <span class="font-medium text-text-primary">{{ selectedDatacenter.name }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-text-secondary">{{ t('region') }}</span>
+          <span class="text-text-primary">{{ selectedDatacenter.region || '-' }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-text-secondary">{{ t('endpoint') }}</span>
+          <span class="font-mono text-xs text-text-primary">{{
+            selectedDatacenter.endpoint || '-'
+          }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-text-secondary">{{ t('status') }}</span>
+          <span class="badge badge-info">{{ getStatusLabel(selectedDatacenter.status) }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-text-secondary">{{ t('nodeCount') }}</span>
+          <span class="text-text-primary">{{ selectedDatacenter.nodeCount }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-text-secondary">{{ t('lastSync') }}</span>
+          <span class="text-text-primary">{{ formatTime(selectedDatacenter.lastSyncTime) }}</span>
+        </div>
+        <div v-if="selectedDatacenter.nodes && selectedDatacenter.nodes.length > 0">
+          <p class="text-xs font-semibold text-text-secondary mb-2">{{ t('nodes') }}</p>
+          <div class="max-h-48 overflow-y-auto border border-border rounded-lg">
+            <table class="w-full text-xs">
+              <tbody>
+                <tr
+                  v-for="node in selectedDatacenter.nodes"
+                  :key="node.address"
+                  class="border-b border-border last:border-0"
+                >
+                  <td class="px-3 py-2 font-mono text-text-primary">{{ node.address }}</td>
+                  <td class="px-3 py-2 text-right text-text-secondary">{{ node.state }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </FormModal>
+
     <!-- Add/Edit Datacenter Modal -->
     <FormModal
       v-model="showFormModal"
@@ -390,8 +439,7 @@
       <div>
         <p class="text-xs text-text-secondary">
           {{ t('confirmDeleteDatacenter') }}
-          <span class="font-medium text-text-primary">{{ datacenterToDelete?.name }}</span
-          >?
+          <span class="font-medium text-text-primary">{{ datacenterToDelete?.name }}</span>?
         </p>
         <p class="text-xs text-amber-600 mt-2">{{ t('deleteDatacenterWarning') }}</p>
       </div>
@@ -460,6 +508,7 @@ function openAddModal() {
 const showEditModal = ref(false)
 const showFormModal = ref(false)
 const showDeleteModal = ref(false)
+const showDetailModal = ref(false)
 const selectedDatacenter = ref<Datacenter | null>(null)
 const datacenterToDelete = ref<Datacenter | null>(null)
 
@@ -591,14 +640,24 @@ const formatTime = (timestamp: number) => {
   return new Date(timestamp).toLocaleString()
 }
 
-const syncDatacenter = async (_dc: Datacenter) => {
-  toast.warning(t('featureNotSupported'))
+const syncDatacenter = async (dc: Datacenter) => {
+  dc.status = 'syncing'
+  try {
+    await batataApi.refreshClusterSelf()
+    await fetchDatacenters()
+    const updated = datacenters.value.find((item) => item.id === dc.id)
+    if (updated) updated.lastSyncTime = Date.now()
+    toast.success(t('refreshSelfSuccess'))
+  } catch (error) {
+    logger.error('Failed to sync datacenter:', error)
+    toast.apiError(error)
+    await fetchDatacenters()
+  }
 }
 
 const showDatacenterDetail = (dc: Datacenter) => {
   selectedDatacenter.value = dc
-  // Could open a detail modal or navigate to detail page
-  logger.info('Show detail for:', dc)
+  showDetailModal.value = true
 }
 
 const editDatacenter = (dc: Datacenter) => {
@@ -629,6 +688,7 @@ const closeModals = () => {
   showAddModal.value = false
   showEditModal.value = false
   showFormModal.value = false
+  showDetailModal.value = false
   selectedDatacenter.value = null
   Object.assign(form, {
     name: '',

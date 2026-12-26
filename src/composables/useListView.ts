@@ -1,5 +1,6 @@
 import { ref, computed, watch, onMounted, type Ref } from 'vue'
 import { useBatataStore } from '@/stores/batata'
+import { useAutoRefreshTick } from '@/composables/useAutoRefresh'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
 
@@ -192,10 +193,11 @@ export function useListView<T>(options: UseListViewOptions<T>) {
     }
   }
 
-  // Auto-fetch on mount
+  // Auto-fetch on mount, then follow the global auto-refresh setting
   onMounted(() => {
     fetchItems()
   })
+  useAutoRefreshTick(fetchItems)
 
   return {
     // State

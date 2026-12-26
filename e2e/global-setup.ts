@@ -32,10 +32,9 @@ export default async function globalSetup(): Promise<void> {
   await ensureAdminInitialized(request)
   const { accessToken } = await login(request)
 
-  const page = await ctx.newPage()
-  await page.goto(`${BASE_URL}/login`, { waitUntil: 'domcontentloaded' }).catch(() => {})
-
-  await page.evaluate(
+  // Seed localStorage before any app navigation so a Vite reload or SPA
+  // redirect cannot destroy the evaluation context mid-setup.
+  await ctx.addInitScript(
     ([tokenKey, token, userKey, username, adminUser, providerKey, langKey]) => {
       localStorage.setItem(tokenKey, token)
       localStorage.setItem(username, adminUser)
@@ -53,6 +52,9 @@ export default async function globalSetup(): Promise<void> {
       STORAGE_KEYS.lang,
     ] as const,
   )
+
+  const page = await ctx.newPage()
+  await page.goto(`${BASE_URL}/login`, { waitUntil: 'domcontentloaded' }).catch(() => {})
 
   await ctx.storageState({ path: statePath })
   await ctx.close()

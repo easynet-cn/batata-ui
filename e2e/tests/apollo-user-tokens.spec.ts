@@ -6,7 +6,7 @@ import { switchToApollo } from '../fixtures/apollo-pages'
 test.describe('apollo user tokens', () => {
   test('create a token shows its value and lists it', async ({ page }) => {
     await switchToApollo(page)
-    await page.goto('/apollo/user-tokens')
+    await page.goto('/apollo/user-tokens', { waitUntil: 'networkidle' })
     await expect(page.getByRole('heading', { name: /User Tokens/i })).toBeVisible()
 
     const tokenName = `e2e-token-${uniqueName('t')}`
@@ -28,7 +28,7 @@ test.describe('apollo user tokens', () => {
 
   test('rotate a token re-issues its value', async ({ page }) => {
     await switchToApollo(page)
-    await page.goto('/apollo/user-tokens')
+    await page.goto('/apollo/user-tokens', { waitUntil: 'networkidle' })
     const tokenName = `e2e-rot-${uniqueName('t')}`
 
     await page.getByRole('button', { name: /^Add$/i }).click()
@@ -37,19 +37,28 @@ test.describe('apollo user tokens', () => {
     await dialog.getByRole('button', { name: /create/i }).click()
     await expect(page.getByText(/Token Value/i)).toBeVisible()
 
-    const row = page.locator('table tbody tr', { hasText: tokenName })
-    await row.getByRole('button', { name: /rotate/i }).click()
+    // Rotation revokes the old record and creates an active replacement with
+    // the same name, so scope to the active row.
+    const activeRow = page
+      .locator('table tbody tr')
+      .filter({ hasText: tokenName })
+      .filter({ hasText: /Active/ })
+    await expect(activeRow).toHaveCount(1)
+    await activeRow.getByRole('button', { name: /rotate/i }).click()
     // rotate re-issues a token value banner.
     await expect(page.getByText(/Token Value/i)).toBeVisible()
+    await expect(activeRow).toHaveCount(1)
 
-    await row.getByRole('button', { name: /delete/i }).click()
+    await activeRow.getByRole('button', { name: /delete/i }).click()
     await confirmAlert(page)
-    await expect(page.locator('table tbody tr', { hasText: tokenName })).toHaveCount(0)
+    // Rotated-out rows stay in the list as revoked history; only the active
+    // replacement is removed.
+    await expect(activeRow).toHaveCount(0)
   })
 
   test('delete a token removes it (confirm dialog)', async ({ page }) => {
     await switchToApollo(page)
-    await page.goto('/apollo/user-tokens')
+    await page.goto('/apollo/user-tokens', { waitUntil: 'networkidle' })
     const tokenName = `e2e-del-${uniqueName('t')}`
     const dataRows = page.locator('table tbody tr:has(button)')
     const before = await dataRows.count()

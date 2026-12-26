@@ -24,13 +24,13 @@
         <input
           v-model="importForm.baseUrl"
           class="input text-xs"
-          placeholder="Base URL (e.g. https://api.example.com)"
+          :placeholder="t('toolBaseUrlPlaceholder')"
         />
       </div>
       <input
         v-model="importForm.endpoint"
         class="input text-xs"
-        placeholder="Endpoint path (e.g. /mcp)"
+        :placeholder="t('toolEndpointPlaceholder')"
       />
       <input
         v-model="importForm.authToken"

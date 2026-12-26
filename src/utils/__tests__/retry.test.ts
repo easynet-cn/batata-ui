@@ -143,4 +143,44 @@ describe('setupRetryInterceptor', () => {
     ).handlers
     expect(interceptors).toHaveLength(0)
   })
+
+  it('does not retry non-idempotent methods by default', async () => {
+    const instance = axios.create()
+    const requestSpy = vi.spyOn(instance, 'request').mockResolvedValue({ data: 'ok' })
+    setupRetryInterceptor(instance, 2)
+
+    const interceptors = (
+      instance.interceptors.response as unknown as {
+        handlers: Array<{ rejected: (error: AxiosError) => Promise<unknown> }>
+      }
+    ).handlers
+    const retryHandler = interceptors[0]!.rejected
+
+    for (const method of ['post', 'put', 'patch', 'delete']) {
+      const error = createMockError(503)
+      Object.assign(error.config as object, { method })
+      await expect(retryHandler(error)).rejects.toEqual(error)
+    }
+    expect(requestSpy).not.toHaveBeenCalled()
+  })
+
+  it('retries a non-idempotent method when explicitly opted in', async () => {
+    const instance = axios.create()
+    const requestSpy = vi.spyOn(instance, 'request').mockResolvedValue({ data: 'ok' })
+    setupRetryInterceptor(instance, 2)
+
+    const interceptors = (
+      instance.interceptors.response as unknown as {
+        handlers: Array<{ rejected: (error: AxiosError) => Promise<unknown> }>
+      }
+    ).handlers
+    const retryHandler = interceptors[0]!.rejected
+
+    const error = createMockError(503)
+    Object.assign(error.config as object, { method: 'post', __retryable: true })
+    const promise = retryHandler(error)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(await promise).toEqual({ data: 'ok' })
+    expect(requestSpy).toHaveBeenCalledTimes(1)
+  })
 })

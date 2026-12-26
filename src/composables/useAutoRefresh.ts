@@ -1,5 +1,14 @@
-import { ref, onMounted, onUnmounted, watch, type Ref } from 'vue'
+import {
+  ref,
+  onMounted,
+  onBeforeUnmount,
+  onUnmounted,
+  watch,
+  type Ref,
+  type WatchStopHandle,
+} from 'vue'
 import { useDocumentVisibility } from '@vueuse/core'
+import { settings } from '@/composables/useSettings'
 
 export interface UseAutoRefreshOptions {
   /** Refresh function to call */
@@ -166,5 +175,58 @@ export function usePolling(fn: () => Promise<void>, interval: number = 30000): v
 
   onUnmounted(() => {
     stopTimer()
+  })
+}
+
+// Shared auto-refresh tick driven by the Settings preference. Views register a
+// refresh callback via useAutoRefreshTick; a single interval is maintained for
+// all subscribers and paused while the tab is hidden.
+const refreshListeners = new Set<() => void>()
+let refreshTimer: ReturnType<typeof setInterval> | null = null
+let stopSettingsWatch: WatchStopHandle | null = null
+
+function stopRefreshTimer(): void {
+  if (refreshTimer !== null) {
+    clearInterval(refreshTimer)
+    refreshTimer = null
+  }
+}
+
+function restartRefreshTimer(): void {
+  stopRefreshTimer()
+  const interval = settings.autoRefreshInterval
+  if (interval <= 0 || refreshListeners.size === 0 || document.hidden) return
+  refreshTimer = setInterval(() => {
+    refreshListeners.forEach((listener) => listener())
+  }, interval)
+}
+
+function handleVisibilityChange(): void {
+  restartRefreshTimer()
+}
+
+/**
+ * Subscribe the current view to the global auto-refresh setting.
+ * The callback is invoked every `settings.autoRefreshInterval` ms while the
+ * setting is enabled and the document is visible.
+ */
+export function useAutoRefreshTick(callback: () => void): void {
+  onMounted(() => {
+    if (refreshListeners.size === 0) {
+      document.addEventListener('visibilitychange', handleVisibilityChange)
+      stopSettingsWatch = watch(() => settings.autoRefreshInterval, restartRefreshTimer)
+    }
+    refreshListeners.add(callback)
+    restartRefreshTimer()
+  })
+
+  onBeforeUnmount(() => {
+    refreshListeners.delete(callback)
+    if (refreshListeners.size === 0) {
+      stopRefreshTimer()
+      stopSettingsWatch?.()
+      stopSettingsWatch = null
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
   })
 }

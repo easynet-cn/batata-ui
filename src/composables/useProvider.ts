@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, computed, getCurrentScope, onScopeDispose } from 'vue'
 import type { ProviderType } from '@/types'
 import { storage } from './useStorage'
 
@@ -107,8 +107,15 @@ export function useProvider() {
     consoleUiEnabled.value = enabled
   }
 
-  function onProviderChange(callback: (p: ProviderType) => void) {
+  function onProviderChange(callback: (p: ProviderType) => void): () => void {
     onChangeCallbacks.push(callback)
+    const unsubscribe = () => {
+      const index = onChangeCallbacks.indexOf(callback)
+      if (index > -1) onChangeCallbacks.splice(index, 1)
+    }
+    // Automatically detach listeners registered inside a component/composable scope.
+    if (getCurrentScope()) onScopeDispose(unsubscribe)
+    return unsubscribe
   }
 
   return {

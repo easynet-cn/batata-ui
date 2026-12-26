@@ -126,13 +126,7 @@
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-base font-bold text-gray-900 dark:text-white">{{ t('content') }}</h2>
           <div class="flex items-center gap-2">
-            <button
-              @click="copyContent"
-              class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-            >
-              <Copy :size="14" class="inline mr-1" />
-              {{ t('copy') }}
-            </button>
+            <CopyButton :text="detail?.content || ''" :label="t('copy')" size="sm" />
             <button
               @click="handleRollback"
               class="px-4 py-2 text-sm font-medium text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/30 rounded-xl transition-colors"
@@ -170,7 +164,8 @@ import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
 import type { ConfigHistoryInfo } from '@/types'
 import CodeEditor from '@/components/common/CodeEditor.vue'
-import { ArrowLeft, Loader2, FileText, Copy, RotateCcw } from '@lucide/vue'
+import { ArrowLeft, Loader2, FileText, RotateCcw } from '@lucide/vue'
+import CopyButton from '@/components/common/CopyButton.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -227,16 +222,6 @@ const formatTime = (ts: number | string) => {
 
 const goBack = () => {
   router.back()
-}
-
-const copyContent = async () => {
-  if (!detail.value?.content) return
-  try {
-    await navigator.clipboard.writeText(detail.value.content)
-    toast.success(t('copySuccess'))
-  } catch {
-    toast.error(t('copyFailed'))
-  }
 }
 
 const handleRollback = () => {

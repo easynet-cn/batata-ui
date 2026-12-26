@@ -174,7 +174,11 @@ onMounted(load)
                 >
                   <Link2 class="w-4 h-4" />
                 </button>
-                <button class="btn btn-ghost btn-sm text-danger" title="Delete" @click="remove(ns)">
+                <button
+                  class="btn btn-ghost btn-sm text-danger"
+                  :title="t('delete')"
+                  @click="remove(ns)"
+                >
                   <Trash2 class="w-4 h-4" />
                 </button>
               </td>
@@ -261,8 +265,10 @@ onMounted(load)
           ><input v-model="form.name" class="input" />
         </div>
         <div>
-          <label class="block text-xs mb-1">{{ t('apolloFormat') }}</label
-          ><select v-model="form.format" class="input">
+          <label class="block text-xs mb-1">{{ t('apolloFormat') }}</label><select
+            v-model="form.format"
+            class="input"
+          >
             <option v-for="f in formatOptions" :key="f" :value="f">{{ f }}</option>
           </select>
         </div>
@@ -274,8 +280,10 @@ onMounted(load)
           >
         </div>
         <div>
-          <label class="block text-xs mb-1">{{ t('apolloComment') }}</label
-          ><input v-model="form.comment" class="input" />
+          <label class="block text-xs mb-1">{{ t('apolloComment') }}</label><input
+            v-model="form.comment"
+            class="input"
+          />
         </div>
       </div>
     </FormModal>

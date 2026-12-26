@@ -1,8 +1,6 @@
-import { ref, onUnmounted, watch, type Ref } from 'vue'
-import { storage } from '@/composables/useStorage'
+import { ref, computed, onUnmounted, watch, type Ref } from 'vue'
+import { settings, updateSettings } from '@/composables/useSettings'
 import { logger } from '@/utils/logger'
-
-const STORAGE_KEY = 'consul_blocking_queries'
 
 export interface BlockingQueryOptions<T> {
   /** Function that performs the API call, receiving optional index/wait params and an abort signal */
@@ -53,7 +51,16 @@ export function useBlockingQuery<T>(options: BlockingQueryOptions<T>): BlockingQ
 
   const loading = ref(false)
   const error = ref<string | null>(null)
-  const blockingEnabled = ref(storage.get(STORAGE_KEY) === 'true')
+  const blockingEnabled = computed({
+    get: () => settings.blockingQueriesEnabled,
+    set: (val: boolean) => updateSettings({ blockingQueriesEnabled: val }),
+  })
+
+  // Switching long-polling on/off at runtime must restart the query loop so
+  // the composable immediately reflects the new setting.
+  watch(blockingEnabled, () => {
+    if (active) refresh()
+  })
 
   let currentIndex = '0'
   let abortController: AbortController | null = null

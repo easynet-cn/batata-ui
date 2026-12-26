@@ -26,7 +26,13 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch, shallowRef, computed } from 'vue'
-import { EditorView, keymap, placeholder as cmPlaceholder, type ViewUpdate } from '@codemirror/view'
+import {
+  EditorView,
+  keymap,
+  lineNumbers,
+  placeholder as cmPlaceholder,
+  type ViewUpdate,
+} from '@codemirror/view'
 import { EditorState, Compartment } from '@codemirror/state'
 import { basicSetup } from 'codemirror'
 import { json } from '@codemirror/lang-json'
@@ -38,6 +44,7 @@ import { oneDark } from '@codemirror/theme-one-dark'
 import { defaultKeymap } from '@codemirror/commands'
 import { Maximize2, Minimize2 } from '@lucide/vue'
 import { useTheme } from '@/composables/useTheme'
+import { settings } from '@/composables/useSettings'
 import { useI18n } from '@/i18n'
 import type { ConfigType } from '@/types'
 import type { Extension } from '@codemirror/state'
@@ -72,6 +79,25 @@ const view = shallowRef<EditorView>()
 const languageCompartment = new Compartment()
 const themeCompartment = new Compartment()
 const readonlyCompartment = new Compartment()
+const displayCompartment = new Compartment()
+const lineNumbersCompartment = new Compartment()
+
+// basicSetup[0] is lineNumbers(); remove it so the setting can toggle it live.
+const baseSetupWithoutLineNumbers = (basicSetup as Extension[]).slice(1)
+
+function getDisplayExtensions(): Extension {
+  return [
+    EditorView.theme({
+      '&': { fontSize: `${settings.editorFontSize}px` },
+    }),
+    EditorState.tabSize.of(settings.tabSize),
+    settings.wordWrap ? EditorView.lineWrapping : [],
+  ]
+}
+
+function getLineNumberExtension(): Extension {
+  return settings.showLineNumbers ? lineNumbers() : []
+}
 
 // Fullscreen state
 const isFullscreen = ref(false)
@@ -155,7 +181,9 @@ onMounted(() => {
   document.addEventListener('keydown', handleKeydown)
 
   const extensions: Extension[] = [
-    basicSetup,
+    ...baseSetupWithoutLineNumbers,
+    lineNumbersCompartment.of(getLineNumberExtension()),
+    displayCompartment.of(getDisplayExtensions()),
     suppressedKeymap,
     languageCompartment.of(getLanguageExtension(props.language)),
     themeCompartment.of(getThemeExtension(isDark.value)),
@@ -167,9 +195,6 @@ onMounted(() => {
       }
     }),
     EditorView.theme({
-      '&': {
-        fontSize: '14px',
-      },
       '.cm-scroller': {
         fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
       },
@@ -248,6 +273,23 @@ watch(
     if (!view.value) return
     view.value.dispatch({
       effects: readonlyCompartment.reconfigure(EditorState.readOnly.of(newReadonly)),
+    })
+  },
+)
+
+// Sync editor preferences from Settings
+watch(
+  () => [settings.editorFontSize, settings.tabSize, settings.wordWrap] as const,
+  () => {
+    view.value?.dispatch({ effects: displayCompartment.reconfigure(getDisplayExtensions()) })
+  },
+)
+
+watch(
+  () => settings.showLineNumbers,
+  () => {
+    view.value?.dispatch({
+      effects: lineNumbersCompartment.reconfigure(getLineNumberExtension()),
     })
   },
 )

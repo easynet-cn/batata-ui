@@ -226,7 +226,7 @@ export async function listSessions(ctx: APIRequestContext): Promise<Array<{ ID: 
 
 export async function createSession(
   ctx: APIRequestContext,
-  payload: { Name?: string; Node?: string; TTL?: string; Behavior?: 'Release' | 'Delete' },
+  payload: { Name?: string; Node?: string; TTL?: string; Behavior?: 'release' | 'delete' },
 ): Promise<string | null> {
   const res = await ctx.put('session/create', { data: payload })
   if (!res.ok()) return null

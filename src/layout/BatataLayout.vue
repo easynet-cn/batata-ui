@@ -40,7 +40,7 @@
             :to="item.path"
             :class="[
               'flex items-center px-3 py-2.5 rounded-xl transition-all group relative',
-              isActiveRoute(item.path)
+              isActiveNavRoute(item.path, route.path)
                 ? `${providerBgClass} text-white shadow-md ${providerShadowClass}`
                 : 'hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white text-gray-500 dark:text-gray-400',
             ]"
@@ -48,7 +48,7 @@
             <component :is="item.icon" :size="20" class="shrink-0" />
             <span v-if="isSidebarOpen" class="ml-3 font-semibold text-sm">{{ item.label }}</span>
             <div
-              v-if="!isSidebarOpen && isActiveRoute(item.path)"
+              v-if="!isSidebarOpen && isActiveNavRoute(item.path, route.path)"
               class="absolute left-0 w-0.5 h-5 rounded-r-full"
               :class="providerBgClass"
             />
@@ -204,7 +204,7 @@
                 >{{ t('namespace') }}:</span
               >
               <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400">{{
-                currentNamespace.namespaceShowName
+                namespaceLabel
               }}</span>
               <ChevronDown
                 :size="12"
@@ -233,7 +233,7 @@
                       : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800',
                   ]"
                 >
-                  <span>{{ ns.namespaceShowName }}</span>
+                  <span>{{ namespaceDisplayName(ns) }}</span>
                   <div
                     v-if="currentNamespace.namespace === ns.namespace"
                     class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"
@@ -299,13 +299,21 @@
                   <span class="text-sm font-bold text-gray-900 dark:text-gray-100">{{
                     t('notifications')
                   }}</span>
-                  <button
-                    v-if="notifications.length > 0"
-                    @click="clearNotifications"
-                    class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium"
-                  >
-                    {{ t('clearAll') }}
-                  </button>
+                  <div v-if="notifications.length > 0" class="flex items-center gap-3">
+                    <button
+                      v-if="unreadCount > 0"
+                      @click="markNotificationAllAsRead"
+                      class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium"
+                    >
+                      {{ t('markAllAsRead') }}
+                    </button>
+                    <button
+                      @click="clearNotifications"
+                      class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 font-medium"
+                    >
+                      {{ t('clearAll') }}
+                    </button>
+                  </div>
                 </div>
                 <div class="max-h-72 overflow-y-auto">
                   <div
@@ -552,13 +560,10 @@ import {
   X,
   LogOut,
   ChevronDown,
-  Users,
   ShieldAlert,
   Key,
-  Network,
   Globe,
   Languages,
-  FileCode,
   Cog,
   LayoutDashboard,
   Bell,
@@ -566,15 +571,6 @@ import {
   CheckCircle,
   AlertTriangle,
   XCircle,
-  Bot,
-  Cpu,
-  Activity,
-  History,
-  RefreshCw,
-  Puzzle,
-  Radio,
-  UserCheck,
-  Globe2,
   Moon,
   Sun,
   Database,
@@ -590,14 +586,7 @@ import {
   Zap,
   Wrench,
   KeyRound,
-  KeySquare,
-  Upload,
-  Sparkles,
-  Star,
-  MessageSquare,
-  Package,
   FolderTree,
-  Boxes,
 } from '@lucide/vue'
 import { useI18n, type Language } from '@/i18n'
 import type { Namespace, ProviderType } from '@/types'
@@ -609,8 +598,11 @@ import { useGlobalWebSocket } from '@/composables/useWebSocket'
 import { globalNotifications } from '@/composables/useNotifications'
 import { config } from '@/config'
 import { useTheme } from '@/composables/useTheme'
+import { settings, updateSettings } from '@/composables/useSettings'
 import { useProvider } from '@/composables/useProvider'
 import { useProviderSession } from '@/composables/useProviderSession'
+import { buildNacosNavGroups, buildApolloNavGroups } from './nav-config'
+import { isActiveNavRoute } from './nav-matching'
 import { storage } from '@/composables/useStorage'
 import FormModal from '@/components/common/FormModal.vue'
 import ProviderMark from '@/components/common/ProviderMark.vue'
@@ -648,7 +640,10 @@ const {
   setConsoleUiEnabled,
 } = useProvider()
 
-const isSidebarOpen = ref(true)
+const isSidebarOpen = computed({
+  get: () => !settings.sidebarCollapsed,
+  set: (open: boolean) => updateSettings({ sidebarCollapsed: !open }),
+})
 const showUserMenu = ref(false)
 const showNamespaceMenu = ref(false)
 const showLangMenu = ref(false)
@@ -676,7 +671,7 @@ const wsEnabled = config.websocket.enabled
 const { status: wsStatus } = useGlobalWebSocket()
 
 // Notifications
-const { notifications, unreadCount, markAsRead, clearAll } = globalNotifications
+const { notifications, unreadCount, markAsRead, markAllAsRead, clearAll } = globalNotifications
 
 const connectionStatusClass = computed(() => {
   switch (wsStatus.value) {
@@ -708,6 +703,10 @@ const markNotificationAsRead = (id: string) => {
   markAsRead(id)
 }
 
+const markNotificationAllAsRead = () => {
+  markAllAsRead()
+}
+
 const clearNotifications = () => {
   clearAll()
   showNotifications.value = false
@@ -732,6 +731,19 @@ const defaultNamespace: Namespace = {
 }
 const namespaces = ref<Namespace[]>([defaultNamespace])
 const currentNamespace = ref<Namespace>(defaultNamespace)
+
+function namespaceDisplayName(ns: Namespace): string {
+  switch (settings.namespaceDisplayMode) {
+    case 'id':
+      return ns.namespace || ns.namespaceShowName
+    case 'both':
+      return ns.namespace ? `${ns.namespaceShowName} (${ns.namespace})` : ns.namespaceShowName
+    default:
+      return ns.namespaceShowName
+  }
+}
+
+const namespaceLabel = computed(() => namespaceDisplayName(currentNamespace.value))
 
 const fetchNamespaces = async () => {
   try {
@@ -882,64 +894,6 @@ const initConsul = async () => {
   }
 }
 
-const isActiveRoute = (path: string) => {
-  if (path === '/') return route.path === '/'
-
-  const routePath = route.path
-
-  // Exact match
-  if (routePath === path) return true
-
-  // Starts with path (for subroutes like /services -> /service/detail)
-  if (routePath.startsWith(path + '/')) return true
-
-  // Special case for consul detail routes
-  // /consul/catalog/services should match /consul/catalog/service/:name
-  if (path === '/consul/catalog/services' && routePath.startsWith('/consul/catalog/service/')) {
-    return true
-  }
-  // /consul/catalog/nodes should match /consul/catalog/node/:name
-  if (path === '/consul/catalog/nodes' && routePath.startsWith('/consul/catalog/node/')) {
-    return true
-  }
-  // /consul/kv should match /consul/kv/new, /consul/kv/editor, /consul/kv/detail
-  if (path === '/consul/kv' && routePath.startsWith('/consul/kv/')) {
-    return true
-  }
-  // /consul/peerings should match /consul/peering/:name
-  if (path === '/consul/peerings' && routePath.startsWith('/consul/peering/')) {
-    return true
-  }
-  // /consul/acl/auth-methods should match /consul/acl/auth-method/:name
-  if (path === '/consul/acl/auth-methods' && routePath.startsWith('/consul/acl/auth-method/')) {
-    return true
-  }
-
-  // Special case for batata service routes
-  // /services should match /service/detail
-  if (path === '/services' && routePath.startsWith('/service/')) {
-    return true
-  }
-  // /configs should match /config/new, /config/edit, /config/detail, /config/history
-  // But NOT /config/listeners or /config/sync (these are separate pages)
-  if (path === '/configs' && routePath.startsWith('/config/')) {
-    // Exclude pages that have their own sidebar items
-    if (!['/config/listeners', '/config/sync', '/config/history'].includes(routePath)) {
-      return true
-    }
-  }
-  // /mcp should match /mcp/new, /mcp/edit, /mcp/detail
-  if (path === '/mcp' && routePath.startsWith('/mcp/')) {
-    return true
-  }
-  // /agents should match /agent/new, /agent/edit
-  if (path === '/agents' && routePath.startsWith('/agent/')) {
-    return true
-  }
-
-  return false
-}
-
 const handleSwitchProvider = (p: ProviderType) => {
   if (provider.value === p) return
   const { authenticated } = switchToProvider(p)
@@ -950,70 +904,7 @@ const handleSwitchProvider = (p: ProviderType) => {
   if (p === 'batata' && authenticated) fetchNamespaces()
 }
 
-const nacosNavGroups = computed(() => {
-  const groups = [
-    {
-      title: t('overview'),
-      items: [{ path: '/', label: t('dashboard'), icon: LayoutDashboard }],
-    },
-    {
-      title: t('configManagement'),
-      items: [
-        { path: '/configs', label: t('configList'), icon: FileCode },
-        { path: '/config/history', label: t('historicalVersions'), icon: History },
-        { path: '/config/listeners', label: t('listeningToQuery'), icon: Radio },
-        { path: '/config/sync', label: t('configSync'), icon: RefreshCw },
-      ],
-    },
-    {
-      title: t('serviceManagement'),
-      items: [
-        { path: '/services', label: t('serviceList'), icon: Server },
-        { path: '/subscribers', label: t('subscriberList'), icon: Users },
-      ],
-    },
-    {
-      title: t('aiRegistry'),
-      items: [
-        { path: '/skills', label: t('skills'), icon: Sparkles },
-        { path: '/prompts', label: t('prompts'), icon: MessageSquare },
-        { path: '/agents', label: t('agents'), icon: Bot },
-        { path: '/agentspecs', label: t('agentSpecs'), icon: Package },
-        { path: '/mcp', label: t('mcpServers'), icon: Cpu },
-      ],
-    },
-    {
-      title: t('pluginManagement'),
-      items: [{ path: '/plugins', label: t('plugins'), icon: Puzzle }],
-    },
-  ]
-
-  // Authority control is admin-only
-  if (batataStore.isGlobalAdmin) {
-    groups.push({
-      title: t('authorityControl'),
-      items: [
-        { path: '/users', label: t('users'), icon: UserCheck },
-        { path: '/roles', label: t('roles'), icon: ShieldAlert },
-        { path: '/permissions', label: t('permissions'), icon: Key },
-      ],
-    })
-  }
-
-  groups.push({
-    title: '',
-    items: [
-      { path: '/namespaces', label: t('namespaces'), icon: Layers },
-      { path: '/cluster', label: t('cluster'), icon: Network },
-      { path: '/datacenters', label: t('multiDatacenter'), icon: Globe2 },
-      { path: '/tracing', label: t('tracing'), icon: Activity },
-      { path: '/settings', label: t('settingCenter'), icon: Cog },
-      { path: '/copilot-settings', label: t('copilotSettings'), icon: Sparkles },
-    ],
-  })
-
-  return groups
-})
+const nacosNavGroups = computed(() => buildNacosNavGroups(t, batataStore.isGlobalAdmin))
 
 const consulNavGroups = computed(() => {
   const groups = [
@@ -1105,48 +996,13 @@ const consulNavGroups = computed(() => {
   return groups
 })
 
-const apolloNavGroups = computed(() => {
-  const groups = [
-    {
-      title: t('overview'),
-      items: [{ path: '/apollo/apps', label: t('apolloApps'), icon: Boxes }],
-    },
-    {
-      title: t('configManagement'),
-      items: [
-        { path: '/apollo/namespace', label: t('apolloItems'), icon: FileCode },
-        { path: '/apollo/releases', label: t('apolloReleases'), icon: GitBranch },
-        { path: '/apollo/clusters', label: t('apolloClusters'), icon: Network },
-        { path: '/apollo/app-namespaces', label: t('apolloAppNamespaces'), icon: Layers },
-        { path: '/apollo/access-keys', label: t('apolloAccessKeys'), icon: KeyRound },
-        { path: '/apollo/instances', label: t('apolloInstances'), icon: Server },
-        { path: '/apollo/import-export', label: t('apolloImportExport'), icon: Upload },
-      ],
-    },
-    {
-      title: t('system'),
-      items: [
-        { path: '/apollo/global-search', label: t('apolloGlobalSearch'), icon: Globe },
-        { path: '/apollo/consumers', label: t('apolloConsumers'), icon: KeySquare },
-        { path: '/apollo/favorites', label: t('apolloFavorites'), icon: Star },
-        { path: '/apollo/audit', label: t('apolloAudit'), icon: Shield },
-        { path: '/apollo/system-info', label: t('apolloSystemInfo'), icon: Info },
-        { path: '/apollo/users', label: t('apolloUserManagement'), icon: Users },
-        { path: '/apollo/user-tokens', label: t('apolloUserTokens'), icon: KeySquare },
-        { path: '/apollo/server-config', label: t('apolloServerConfig'), icon: Settings2 },
-        { path: '/apollo/system-permission', label: t('apolloSystemPermission'), icon: Shield },
-      ],
-    },
-  ]
-  return groups
-})
+const apolloNavGroups = computed(() => buildApolloNavGroups(t))
 
 const navGroups = computed(() => {
-  // Deep links such as /consul/kv or /apollo/apps are resolved against a
-  // swapped route tree while the persisted provider (used for auth session
-  // restoration) can still be `batata`. Mirror the router's URL-derived
-  // selection for the sidebar only; mutating the reactive provider here
-  // would trip fetchServerState()'s plugin-disabled fallback.
+  // Deep links such as /consul/kv or /apollo/apps select the sidebar by URL,
+  // while the persisted provider (used for auth session restoration) may still
+  // be `batata`. Mutating the reactive provider here would trip
+  // fetchServerState()'s plugin-disabled fallback.
   if (route.path.startsWith('/consul')) return consulNavGroups.value
   if (route.path.startsWith('/apollo')) return apolloNavGroups.value
   switch (provider.value) {

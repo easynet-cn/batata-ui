@@ -37,7 +37,7 @@
           v-model="searchKeyword"
           type="text"
           class="input text-sm"
-          placeholder="Search tools..."
+          :placeholder="t('searchTools')"
         />
       </div>
 

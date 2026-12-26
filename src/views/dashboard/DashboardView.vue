@@ -266,6 +266,7 @@ import type { ECharts } from '@/utils/echarts'
 import { useI18n } from '@/i18n'
 import { useBatataStore } from '@/stores/batata'
 import { logger } from '@/utils/logger'
+import { useAutoRefreshTick } from '@/composables/useAutoRefresh'
 import type { NodeInfo, Namespace } from '@/types'
 
 // Props
@@ -472,6 +473,8 @@ const handleResize = () => {
   healthChart?.resize()
   configChart?.resize()
 }
+
+useAutoRefreshTick(fetchData)
 
 onMounted(() => {
   // Charts are created and rendered once data is ready (inside fetchData),

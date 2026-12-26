@@ -1,12 +1,15 @@
 <template>
-  <nav class="flex items-center justify-between p-3 border-t border-border" aria-label="Pagination">
+  <nav
+    class="flex items-center justify-between p-3 border-t border-border"
+    :aria-label="t('pagination')"
+  >
     <div class="text-xs text-text-secondary">{{ t('total') }}: {{ total }} {{ t('items') }}</div>
     <div class="flex items-center gap-1.5">
       <button
         @click="emit('change', currentPage - 1)"
         :disabled="currentPage <= 1"
         class="btn btn-secondary btn-sm"
-        aria-label="Previous page"
+        :aria-label="t('previousPage')"
       >
         <ChevronLeft class="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -17,7 +20,7 @@
         @click="emit('change', currentPage + 1)"
         :disabled="currentPage >= totalPages"
         class="btn btn-secondary btn-sm"
-        aria-label="Next page"
+        :aria-label="t('nextPage')"
       >
         <ChevronRight class="w-3.5 h-3.5" aria-hidden="true" />
       </button>

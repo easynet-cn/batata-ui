@@ -2,7 +2,6 @@ import { useRouter } from 'vue-router'
 import type { ProviderType } from '@/types'
 import { useProvider } from './useProvider'
 import { useAuthStore } from '@/stores/auth'
-import { switchProviderRoutes } from '@/router'
 
 /** Default landing route for each provider after an authenticated entry. */
 export function homeForProvider(provider: ProviderType): string {
@@ -18,7 +17,7 @@ export function homeForProvider(provider: ProviderType): string {
 
 /**
  * Single entry point for a user-initiated provider switch. It persists the new
- * provider, swaps the route tree and rebuilds `currentUser` from THAT
+ * provider and rebuilds `currentUser` from THAT
  * provider's own stored credentials, so switching back to an already signed-in
  * provider enters directly instead of asking for credentials again.
  */
@@ -30,7 +29,6 @@ export function useProviderSession() {
   function switchToProvider(target: ProviderType): { changed: boolean; authenticated: boolean } {
     const changed = provider.value !== target
     setProvider(target)
-    switchProviderRoutes(target)
     // Rebuild identity from the target provider's keys. The router guard will
     // call restoreSession() again on navigation, but with no explicit provider
     // it resolves the same persisted preference — so the two stay consistent.

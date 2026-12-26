@@ -603,6 +603,7 @@ import { useI18n } from '@/i18n'
 import batataApi from '@/api/batata'
 import { logger } from '@/utils/logger'
 import { toast } from '@/utils/error'
+import { useAutoRefreshTick } from '@/composables/useAutoRefresh'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import FormModal from '@/components/common/FormModal.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
@@ -986,6 +987,8 @@ watch(
 )
 
 // Lifecycle
+useAutoRefreshTick(fetchConfigs)
+
 onMounted(() => {
   fetchConfigs()
   fetchNamespaces()

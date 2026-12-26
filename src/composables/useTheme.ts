@@ -1,41 +1,48 @@
-import { ref, computed, watchEffect } from 'vue'
-import { storage } from './useStorage'
+import { computed, watchEffect } from 'vue'
+import { settings, updateSettings, type ThemeMode } from './useSettings'
 
-export type Theme = 'light' | 'dark'
+export type Theme = ThemeMode
 
-const STORAGE_KEY = 'batata_theme'
+const prefersDark =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)')
+    : null
 
-const theme = ref<Theme>((storage.get(STORAGE_KEY) as Theme) || 'light')
-
-function applyTheme(t: Theme) {
-  if (t === 'dark') {
-    document.documentElement.classList.add('dark')
-  } else {
-    document.documentElement.classList.remove('dark')
+function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
+  if (mode === 'system') {
+    return prefersDark?.matches ? 'dark' : 'light'
   }
+  return mode
 }
 
-// Apply on init
-applyTheme(theme.value)
+function applyTheme(mode: ThemeMode) {
+  const resolved = resolveTheme(mode)
+  if (typeof document === 'undefined') return
+  document.documentElement.classList.toggle('dark', resolved === 'dark')
+  document.documentElement.dataset.theme = resolved
+}
 
 watchEffect(() => {
-  applyTheme(theme.value)
-  storage.set(STORAGE_KEY, theme.value)
+  applyTheme(settings.theme)
+})
+
+prefersDark?.addEventListener('change', () => {
+  applyTheme(settings.theme)
 })
 
 export function useTheme() {
-  const isDark = computed(() => theme.value === 'dark')
+  const isDark = computed(() => resolveTheme(settings.theme) === 'dark')
 
   function toggleTheme() {
-    theme.value = theme.value === 'dark' ? 'light' : 'dark'
+    updateSettings({ theme: isDark.value ? 'light' : 'dark' })
   }
 
-  function setTheme(t: Theme) {
-    theme.value = t
+  function setTheme(t: ThemeMode) {
+    updateSettings({ theme: t })
   }
 
   return {
-    theme,
+    theme: computed(() => settings.theme),
     isDark,
     toggleTheme,
     setTheme,

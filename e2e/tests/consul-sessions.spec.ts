@@ -24,7 +24,7 @@ test.describe('consul sessions', () => {
   }) => {
     const sessionName = uniqueName('e2e-session')
 
-    const sessionId = await createSession(consulApi, { Name: sessionName, Behavior: 'Release' })
+    const sessionId = await createSession(consulApi, { Name: sessionName, Behavior: 'release' })
     if (!sessionId) {
       // Sessions may not be supported without a running agent
       test.skip(true, 'Session creation requires a running Consul agent')

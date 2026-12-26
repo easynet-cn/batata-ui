@@ -1,5 +1,5 @@
 <template>
-  <nav aria-label="Breadcrumb">
+  <nav :aria-label="t('breadcrumb')">
     <ol class="flex items-center gap-1 text-sm">
       <li v-for="(item, index) in items" :key="index" class="flex items-center gap-1">
         <!-- Separator (not for the first item) -->
@@ -38,8 +38,11 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from '@/i18n'
 import { type Component } from 'vue'
 import { ChevronRight } from '@lucide/vue'
+
+const { t } = useI18n()
 
 defineProps<{
   items: Array<{

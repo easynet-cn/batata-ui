@@ -1,8 +1,7 @@
-import axios from 'axios'
 import type { AxiosInstance } from 'axios'
 import { config } from '@/config'
 import { storage } from '@/composables/useStorage'
-import { clearProviderTokenOnExpired } from '@/api/client'
+import { clearProviderTokenOnExpired, createBaseApiInstance } from '@/api/client'
 import type {
   ApolloAppDTO,
   ApolloAppNamespaceDTO,
@@ -83,11 +82,7 @@ class ApolloApi {
   private instance: AxiosInstance
 
   constructor() {
-    this.instance = axios.create({
-      baseURL: config.api.apolloBaseUrl,
-      timeout: config.api.timeout,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    this.instance = createBaseApiInstance(config.api.apolloBaseUrl)
     this.instance.interceptors.request.use(
       (reqConfig) => {
         const token = storage.get('apollo-token')
@@ -912,20 +907,30 @@ class ApolloApi {
   }
 
   // ---------------- System permissions (super admin) ----------------
-  getRootPermission(): Promise<{ hasPermission: boolean }> {
+  getRootPermission(): Promise<{ hasRootPermission: boolean }> {
     return this.instance.get('/permissions/root').then((r) => r.data)
   }
 
   listCreateAppPermissionUsers(): Promise<string[]> {
-    return this.instance.get('/system/role/createApplication').then((r) => r.data)
+    return this.instance
+      .get<{ roleName?: string; users?: Array<string | { username?: string; userId?: string }> }>(
+        '/system/roles/create-application',
+      )
+      .then((r) =>
+        (r.data?.users ?? [])
+          .map((u) => (typeof u === 'string' ? u : (u?.username ?? u?.userId ?? '')))
+          .filter(Boolean),
+      )
   }
 
-  grantCreateAppPermission(userIds: string[]): Promise<void> {
-    return this.instance.post('/system/role/createApplication', userIds).then(() => undefined)
+  grantCreateAppPermission(userId: string): Promise<void> {
+    return this.instance.post('/system/roles/create-application', { userId }).then(() => undefined)
   }
 
   revokeCreateAppPermission(userId: string): Promise<void> {
-    return this.instance.delete(`/system/role/createApplication/${userId}`).then(() => undefined)
+    return this.instance
+      .delete('/system/roles/create-application', { params: { userId } })
+      .then(() => undefined)
   }
 
   // ---------------- Global search / favorites / missing ----------------

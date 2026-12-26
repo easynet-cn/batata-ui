@@ -49,13 +49,18 @@ test.describe('config history and rollback', () => {
     await expect(page.locator('tbody tr').filter({ hasText: 'Create' })).toHaveCount(1)
     await expect(page.locator('tbody tr').filter({ hasText: 'Update' })).toHaveCount(2)
 
-    // ---- Pick the first Update entry (v2) by its history id and roll it back ----
+    // ---- Pick the latest Update entry (v2) by its history id and roll it back ----
+    // Update history rows store the pre-change content, so the second Update
+    // row carries v2 and rolling it back restores v2 from v3.
     const history = await listConfigHistory(api, {
       dataId: DATA_ID,
       groupName: GROUP,
       namespaceId: 'public',
     })
-    const target = [...history].sort((a, b) => a.id - b.id).find((h) => h.opType === 'U')
+    const target = [...history]
+      .sort((a, b) => a.id - b.id)
+      .filter((h) => h.opType === 'U')
+      .pop()
     expect(target).toBeDefined()
 
     await page

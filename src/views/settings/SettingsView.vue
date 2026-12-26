@@ -24,7 +24,7 @@
                 <p class="font-medium text-text-primary">{{ t('theme') }}</p>
                 <p class="text-sm text-text-secondary">{{ t('themeDesc') }}</p>
               </div>
-              <select v-model="settings.theme" class="input w-40">
+              <select v-model="theme" class="input w-40">
                 <option value="light">{{ t('light') }}</option>
                 <option value="dark">{{ t('dark') }}</option>
                 <option value="system">{{ t('system') }}</option>
@@ -36,7 +36,7 @@
                 <p class="font-medium text-text-primary">{{ t('language') }}</p>
                 <p class="text-sm text-text-secondary">{{ t('languageDesc') }}</p>
               </div>
-              <select v-model="settings.language" class="input w-40">
+              <select v-model="language" class="input w-40">
                 <option value="zh-CN">简体中文</option>
                 <option value="en-US">English</option>
               </select>
@@ -47,7 +47,7 @@
                 <p class="font-medium text-text-primary">{{ t('namespaceDisplayMode') }}</p>
                 <p class="text-sm text-text-secondary">{{ t('namespaceDisplayModeDesc') }}</p>
               </div>
-              <select v-model="settings.namespaceDisplayMode" class="input w-40">
+              <select v-model="namespaceDisplayMode" class="input w-40">
                 <option value="name">{{ t('nsDisplayName') }}</option>
                 <option value="id">{{ t('nsDisplayId') }}</option>
                 <option value="both">{{ t('nsDisplayBoth') }}</option>
@@ -60,7 +60,7 @@
                 <p class="text-sm text-text-secondary">{{ t('sidebarCollapsedDesc') }}</p>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input v-model="settings.sidebarCollapsed" type="checkbox" class="sr-only peer" />
+                <input v-model="sidebarCollapsed" type="checkbox" class="sr-only peer" />
                 <div
                   class="w-11 h-6 bg-bg-tertiary peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 dark:after:border-gray-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"
                 ></div>
@@ -83,7 +83,7 @@
                 <p class="font-medium text-text-primary">{{ t('editorFontSize') }}</p>
                 <p class="text-sm text-text-secondary">{{ t('editorFontSizeDesc') }}</p>
               </div>
-              <select v-model="settings.editorFontSize" class="input w-40">
+              <select v-model="editorFontSize" class="input w-40">
                 <option :value="12">12px</option>
                 <option :value="14">14px</option>
                 <option :value="16">16px</option>
@@ -96,7 +96,7 @@
                 <p class="font-medium text-text-primary">{{ t('tabSize') }}</p>
                 <p class="text-sm text-text-secondary">{{ t('tabSizeDesc') }}</p>
               </div>
-              <select v-model="settings.tabSize" class="input w-40">
+              <select v-model="tabSize" class="input w-40">
                 <option :value="2">2 {{ t('spaces') }}</option>
                 <option :value="4">4 {{ t('spaces') }}</option>
               </select>
@@ -108,7 +108,7 @@
                 <p class="text-sm text-text-secondary">{{ t('wordWrapDesc') }}</p>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input v-model="settings.wordWrap" type="checkbox" class="sr-only peer" />
+                <input v-model="wordWrap" type="checkbox" class="sr-only peer" />
                 <div
                   class="w-11 h-6 bg-bg-tertiary peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 dark:after:border-gray-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"
                 ></div>
@@ -121,7 +121,7 @@
                 <p class="text-sm text-text-secondary">{{ t('showLineNumbersDesc') }}</p>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input v-model="settings.showLineNumbers" type="checkbox" class="sr-only peer" />
+                <input v-model="showLineNumbers" type="checkbox" class="sr-only peer" />
                 <div
                   class="w-11 h-6 bg-bg-tertiary peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 dark:after:border-gray-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"
                 ></div>
@@ -145,11 +145,7 @@
                 <p class="text-sm text-text-secondary">{{ t('enableNotificationsDesc') }}</p>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input
-                  v-model="settings.enableNotifications"
-                  type="checkbox"
-                  class="sr-only peer"
-                />
+                <input v-model="enableNotifications" type="checkbox" class="sr-only peer" />
                 <div
                   class="w-11 h-6 bg-bg-tertiary peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 dark:after:border-gray-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"
                 ></div>
@@ -161,7 +157,7 @@
                 <p class="font-medium text-text-primary">{{ t('autoRefresh') }}</p>
                 <p class="text-sm text-text-secondary">{{ t('autoRefreshDesc') }}</p>
               </div>
-              <select v-model="settings.autoRefreshInterval" class="input w-40">
+              <select v-model="autoRefreshInterval" class="input w-40">
                 <option :value="0">{{ t('disabled') }}</option>
                 <option :value="5000">5 {{ t('seconds') }}</option>
                 <option :value="10000">10 {{ t('seconds') }}</option>
@@ -176,12 +172,7 @@
                 <p class="text-sm text-text-secondary">{{ t('consulBlockingQueriesDesc') }}</p>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
-                <input
-                  v-model="blockingQueriesEnabled"
-                  type="checkbox"
-                  class="sr-only peer"
-                  @change="toggleBlockingQueries"
-                />
+                <input v-model="blockingQueriesEnabled" type="checkbox" class="sr-only peer" />
                 <div
                   class="w-11 h-6 bg-bg-tertiary peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 dark:after:border-gray-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"
                 ></div>
@@ -284,7 +275,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { computed, ref, reactive, onMounted } from 'vue'
 import {
   Palette,
   Code,
@@ -297,8 +288,14 @@ import {
   Loader2,
 } from '@lucide/vue'
 import { useI18n } from '@/i18n'
-import { storage } from '@/composables/useStorage'
+import {
+  settings,
+  updateSettings,
+  resetSettings,
+  type AppSettings,
+} from '@/composables/useSettings'
 import { logger } from '@/utils/logger'
+import { toast } from '@/utils/error'
 import batataApi from '@/api/batata'
 import type { Namespace } from '@/types'
 
@@ -308,23 +305,31 @@ defineProps<{
 
 const { t } = useI18n()
 
+// Settings are shared with the layout, editor, i18n, notifications and polling
+// layers through a single reactive source. Each control writes through
+// updateSettings so changes take effect immediately and persist together.
+function settingField<K extends keyof AppSettings>(key: K) {
+  return computed({
+    get: () => settings[key],
+    set: (value: AppSettings[K]) => updateSettings({ [key]: value } as Partial<AppSettings>),
+  })
+}
+
+const theme = settingField('theme')
+const language = settingField('language')
+const namespaceDisplayMode = settingField('namespaceDisplayMode')
+const sidebarCollapsed = settingField('sidebarCollapsed')
+const editorFontSize = settingField('editorFontSize')
+const tabSize = settingField('tabSize')
+const wordWrap = settingField('wordWrap')
+const showLineNumbers = settingField('showLineNumbers')
+const enableNotifications = settingField('enableNotifications')
+const autoRefreshInterval = settingField('autoRefreshInterval')
+const blockingQueriesEnabled = settingField('blockingQueriesEnabled')
+
 // State
 const saving = ref(false)
 const loadingServer = ref(false)
-const blockingQueriesEnabled = ref(storage.get('consul_blocking_queries') === 'true')
-
-const settings = reactive({
-  theme: 'light',
-  language: 'zh-CN',
-  sidebarCollapsed: false,
-  namespaceDisplayMode: 'name' as 'name' | 'id' | 'both',
-  editorFontSize: 14,
-  tabSize: 2,
-  wordWrap: true,
-  showLineNumbers: true,
-  enableNotifications: true,
-  autoRefreshInterval: 0,
-})
 
 const serverInfo = reactive({
   version: '',
@@ -335,23 +340,11 @@ const serverInfo = reactive({
 })
 
 // Methods
-const toggleBlockingQueries = () => {
-  storage.set('consul_blocking_queries', blockingQueriesEnabled.value ? 'true' : 'false')
-}
-
-const loadSettings = () => {
-  const saved = storage.getJSON<typeof settings>('batata-settings')
-  if (saved) {
-    Object.assign(settings, saved)
-  }
-}
-
 const handleSave = async () => {
   saving.value = true
   try {
-    storage.setJSON('batata-settings', settings)
-    // Apply theme
-    document.documentElement.setAttribute('data-theme', settings.theme)
+    updateSettings({ ...settings })
+    toast.success(t('settingsSaved'))
   } catch (error) {
     logger.error('Failed to save settings:', error)
   } finally {
@@ -360,18 +353,8 @@ const handleSave = async () => {
 }
 
 const handleReset = () => {
-  Object.assign(settings, {
-    theme: 'light',
-    language: 'zh-CN',
-    sidebarCollapsed: false,
-    namespaceDisplayMode: 'name',
-    editorFontSize: 14,
-    tabSize: 2,
-    wordWrap: true,
-    showLineNumbers: true,
-    enableNotifications: true,
-    autoRefreshInterval: 0,
-  })
+  resetSettings()
+  toast.info(t('settingsReset'))
 }
 
 const fetchServerInfo = async () => {
@@ -393,7 +376,6 @@ const fetchServerInfo = async () => {
 
 // Lifecycle
 onMounted(() => {
-  loadSettings()
   fetchServerInfo()
 })
 </script>

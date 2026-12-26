@@ -25,7 +25,7 @@
         <textarea
           v-model="userInput"
           class="input min-h-[80px]"
-          placeholder="Enter a test user message to debug this prompt..."
+          :placeholder="t('promptDebugPlaceholder')"
           :disabled="streaming"
         />
       </div>
@@ -97,11 +97,14 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from '@/i18n'
 import { ref } from 'vue'
 import { Bug, Play, Loader2, Square, Eraser, ChevronRight } from '@lucide/vue'
 import { buildSSEUrl, startSSEStream } from '@/utils/sse'
 import type { SSEStreamHandle } from '@/utils/sse'
 import type { PromptDebugPayload } from '@/types/copilot'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   promptTemplate: string

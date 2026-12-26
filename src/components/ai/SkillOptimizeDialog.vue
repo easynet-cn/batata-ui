@@ -17,7 +17,7 @@
             <Sparkles class="w-4 h-4 text-primary" />
             Optimize Skill: {{ skill?.name || '' }}
           </h3>
-          <button @click="handleClose" class="btn btn-ghost btn-sm" aria-label="Close">
+          <button @click="handleClose" class="btn btn-ghost btn-sm" :aria-label="t('close')">
             <X class="w-3.5 h-3.5" />
           </button>
         </div>
@@ -44,7 +44,7 @@
             <textarea
               v-model="optimizationGoal"
               class="input min-h-[80px]"
-              placeholder="Describe what you want to improve, e.g. 'Add error handling for edge cases' or 'Make the description clearer'..."
+              :placeholder="t('skillOptimizePlaceholder')"
               :disabled="streaming"
             />
           </div>
@@ -123,11 +123,14 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from '@/i18n'
 import { ref, computed, watch } from 'vue'
 import { X, Sparkles, Wand2, Loader2, Square, Check, ChevronRight } from '@lucide/vue'
 import { buildSSEUrl, startSSEStream, parseJsonFromContent } from '@/utils/sse'
 import type { SSEStreamHandle } from '@/utils/sse'
 import type { SkillOptimizationPayload } from '@/types/copilot'
+
+const { t } = useI18n()
 
 interface SkillProp {
   name: string

@@ -516,22 +516,10 @@ const consulChildren: RouteRecordRaw[] = [
   },
 ]
 
-// Layout route name used for dynamic route swapping
-const LAYOUT_ROUTE_NAME = 'layout'
-
 /** Normalize the stored provider (legacy builds wrote the string `null`). */
 function normalizeProvider(value: string | null): ProviderType {
   return value === 'consul' || value === 'apollo' ? value : 'batata'
 }
-
-/**
- * Which route tree is currently installed in the router.
- *
- * This is deliberately separate from the persisted provider preference: a deep
- * link such as `/apollo/audit` must install the Apollo children even when the
- * stored preference (and therefore the auth session) is still `batata`.
- */
-let activeRouteProvider: ProviderType = normalizeProvider(storage.get('batata_provider'))
 
 const apolloChildren: RouteRecordRaw[] = [
   {
@@ -671,10 +659,10 @@ const router = createRouter({
     },
     {
       path: '/',
-      name: LAYOUT_ROUTE_NAME,
+      name: 'layout',
       component: BatataLayout,
       meta: { requiresAuth: true },
-      children: getInitialChildren(),
+      children: [...nacosChildren, ...consulChildren, ...apolloChildren],
     },
     {
       path: '/:pathMatch(.*)*',
@@ -685,77 +673,12 @@ const router = createRouter({
   ],
 })
 
-/**
- * Determine initial children based on the stored provider preference.
- */
-function getInitialChildren(): RouteRecordRaw[] {
-  switch (activeRouteProvider) {
-    case 'consul':
-      return consulChildren
-    case 'apollo':
-      return apolloChildren
-    default:
-      return nacosChildren
-  }
-}
-
-// Apollo route children
-/**
- * Switch route tree when provider changes.
- * Removes the layout route and re-adds it with new children.
- */
-export function switchProviderRoutes(provider: ProviderType) {
-  let children: RouteRecordRaw[]
-  switch (provider) {
-    case 'consul':
-      children = consulChildren
-      break
-    case 'apollo':
-      children = apolloChildren
-      break
-    default:
-      children = nacosChildren
-  }
-
-  // Remove existing layout route
-  router.removeRoute(LAYOUT_ROUTE_NAME)
-
-  // Re-add with new children
-  router.addRoute({
-    path: '/',
-    name: LAYOUT_ROUTE_NAME,
-    component: BatataLayout,
-    meta: { requiresAuth: true },
-    children,
-  })
-  activeRouteProvider = provider
-}
-
 // Auth guard
 router.beforeEach((to, _from, next) => {
   const authStore = useAuthStore()
 
   // Auto-switch provider based on path for direct links
   const normalizedProvider = normalizeProvider(storage.get('batata_provider'))
-
-  // A deep link decides which route tree is needed (`/apollo/*`, `/consul/*`),
-  // otherwise fall back to the persisted preference. Only the route tree is
-  // swapped here - the stored preference stays untouched so `restoreSession`
-  // keeps using the provider the user actually logged in with.
-  const desiredProvider: ProviderType = to.path.startsWith('/apollo')
-    ? 'apollo'
-    : to.path.startsWith('/consul')
-      ? 'consul'
-      : normalizedProvider
-
-  if (desiredProvider !== activeRouteProvider) {
-    switchProviderRoutes(desiredProvider)
-    // `to` was already resolved against the old tree. Re-enter the same URL so
-    // vue-router resolves it against the freshly added children; without this
-    // the navigation lands on the catch-all "Page Not Found" route.
-    next({ path: to.path, query: to.query, hash: to.hash, replace: true })
-    return
-  }
 
   // Consul with ACL disabled: skip auth entirely. Only allow this once the
   // server state has actually been read (consulAclLoaded), and not after the

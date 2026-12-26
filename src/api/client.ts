@@ -7,6 +7,44 @@ import { useI18n } from '@/i18n'
 
 const { t } = useI18n()
 
+let loginRedirect: (() => void) | null = null
+
+/**
+ * Register the SPA login navigation callback from the app entry point. Keeping
+ * the router out of the API layer avoids an import cycle (router -> stores ->
+ * api) while allowing session expiry to navigate without a full page reload.
+ */
+export function registerLoginRedirect(navigate: () => void): void {
+  loginRedirect = navigate
+}
+
+export function clearBatataSession(): void {
+  storage.remove(config.storage.tokenKey)
+  storage.remove(config.storage.usernameKey)
+  storage.remove(config.storage.userKey)
+  if (loginRedirect) {
+    loginRedirect()
+  } else if (window.location.pathname !== '/login') {
+    window.location.href = '/login'
+  }
+}
+
+/**
+ * Shared Axios instance factory with base URL, timeout, JSON headers and
+ * idempotent retry. Provider-specific interceptors are layered on top.
+ */
+export function createBaseApiInstance(baseURL: string): AxiosInstance {
+  const instance = axios.create({
+    baseURL,
+    timeout: config.api.timeout,
+    headers: { 'Content-Type': 'application/json' },
+  })
+  if (config.api.retryCount > 0) {
+    setupRetryInterceptor(instance, config.api.retryCount)
+  }
+  return instance
+}
+
 /**
  * Shared helper for provider APIs (Apollo, Consul) that have their OWN independent
  * auth (not the batata login). When the backend reports the provider token as
@@ -37,11 +75,7 @@ export function clearProviderTokenOnExpired(
  * Create an Axios instance with shared interceptors for token injection and error handling.
  */
 export function createApiInstance(baseURL: string): AxiosInstance {
-  const instance = axios.create({
-    baseURL,
-    timeout: config.api.timeout,
-    headers: { 'Content-Type': 'application/json' },
-  })
+  const instance = createBaseApiInstance(baseURL)
 
   // Request interceptor: inject auth headers
   instance.interceptors.request.use(
@@ -67,12 +101,7 @@ export function createApiInstance(baseURL: string): AxiosInstance {
         const code = Number(data.code)
         if (code !== 0 && code !== 200) {
           if (isSessionExpired(data.message, (data as { data?: unknown }).data)) {
-            storage.remove(config.storage.tokenKey)
-            storage.remove(config.storage.usernameKey)
-            storage.remove(config.storage.userKey)
-            if (window.location.pathname !== '/login') {
-              window.location.href = '/login'
-            }
+            clearBatataSession()
             return Promise.reject(new AuthError(data.message || t('sessionExpired')))
           }
           if (code === 403) {
@@ -103,12 +132,7 @@ export function createApiInstance(baseURL: string): AxiosInstance {
 
         if (status === 401 || status === 403) {
           if (isSessionExpired(msg, dataStr)) {
-            storage.remove(config.storage.tokenKey)
-            storage.remove(config.storage.usernameKey)
-            storage.remove(config.storage.userKey)
-            if (window.location.pathname !== '/login') {
-              window.location.href = '/login'
-            }
+            clearBatataSession()
             return Promise.reject(new AuthError(msg || t('sessionExpired')))
           }
           return Promise.reject(new ApiError(status, msg || t('permissionDenied')))
@@ -121,11 +145,6 @@ export function createApiInstance(baseURL: string): AxiosInstance {
       return Promise.reject(new NetworkError(error.message))
     },
   )
-
-  // Setup retry for network errors and 5xx
-  if (config.api.retryCount > 0) {
-    setupRetryInterceptor(instance, config.api.retryCount)
-  }
 
   return instance
 }

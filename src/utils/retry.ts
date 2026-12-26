@@ -2,7 +2,11 @@ import type { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axio
 
 interface RetryableConfig extends InternalAxiosRequestConfig {
   __retryCount?: number
+  /** Opt in to retries for an otherwise non-idempotent request. */
+  __retryable?: boolean
 }
+
+const IDEMPOTENT_METHODS = new Set(['get', 'head', 'options'])
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -19,6 +23,14 @@ function isRetryable(error: AxiosError): boolean {
   return error.response.status >= 500
 }
 
+function isRetryableRequest(cfg: RetryableConfig): boolean {
+  if (cfg.__retryable === true) return true
+  const method = (cfg.method || 'get').toLowerCase()
+  // Retrying POST/PUT/PATCH/DELETE may duplicate writes, so only safe reads
+  // without a request body are retried automatically.
+  return IDEMPOTENT_METHODS.has(method) && cfg.data === undefined
+}
+
 /**
  * Add retry-with-exponential-backoff to an Axios instance.
  * Must be added BEFORE any error-classification interceptor so it
@@ -33,7 +45,7 @@ export function setupRetryInterceptor(instance: AxiosInstance, maxRetries: numbe
 
     cfg.__retryCount = cfg.__retryCount ?? 0
 
-    if (!isRetryable(error) || cfg.__retryCount >= maxRetries) {
+    if (!isRetryable(error) || !isRetryableRequest(cfg) || cfg.__retryCount >= maxRetries) {
       return Promise.reject(error)
     }
 

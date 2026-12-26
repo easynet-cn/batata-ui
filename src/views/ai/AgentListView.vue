@@ -17,12 +17,11 @@
       <div class="p-3">
         <div class="flex items-center gap-3">
           <div class="flex-1">
-            <input
+            <SearchInput
               v-model="searchKeyword"
-              type="text"
-              class="input"
               :placeholder="t('searchAgent')"
-              @keyup.enter="handleSearch"
+              :debounce="0"
+              @search="handleSearch"
             />
           </div>
           <button @click="handleSearch" class="btn btn-primary">
@@ -37,9 +36,7 @@
     <div v-if="loading" class="card p-8 flex-center">
       <Loader2 class="w-5 h-5 animate-spin mx-auto text-primary" />
     </div>
-    <div v-else-if="items.length === 0" class="card empty-state">
-      {{ t('noData') }}
-    </div>
+    <EmptyState v-else-if="items.length === 0" :title="t('noData')" />
     <div v-else class="card-grid">
       <div v-for="agent in items" :key="agent.id" class="card hover:shadow-md transition-shadow">
         <div class="p-3">
@@ -120,6 +117,8 @@
 import { useRouter } from 'vue-router'
 import { Plus, Search, Pencil, Trash2, Loader2, Bot, Server, Wrench } from '@lucide/vue'
 import { useI18n } from '@/i18n'
+import SearchInput from '@/components/common/SearchInput.vue'
+import EmptyState from '@/components/common/EmptyState.vue'
 import batataApi from '@/api/batata'
 import { useListView } from '@/composables/useListView'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'

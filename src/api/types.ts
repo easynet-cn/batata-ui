@@ -34,3 +34,14 @@ export const consulCapabilities: ProviderCapabilities = {
   hasAuditLog: false,
   hasPlugins: false,
 }
+
+export const apolloCapabilities: ProviderCapabilities = {
+  hasNamespaces: true,
+  hasIntentions: false,
+  hasConfigEntries: false,
+  hasSessions: false,
+  hasMcp: false,
+  hasAgents: false,
+  hasAuditLog: true,
+  hasPlugins: false,
+}

@@ -1,7 +1,14 @@
 import type { ProviderType } from '@/types'
 import type { ProviderCapabilities } from './types'
-import { batataCapabilities, consulCapabilities } from './types'
+import { apolloCapabilities, batataCapabilities, consulCapabilities } from './types'
 
 export function getProviderCapabilities(provider: ProviderType): ProviderCapabilities {
-  return provider === 'consul' ? consulCapabilities : batataCapabilities
+  switch (provider) {
+    case 'consul':
+      return consulCapabilities
+    case 'apollo':
+      return apolloCapabilities
+    default:
+      return batataCapabilities
+  }
 }

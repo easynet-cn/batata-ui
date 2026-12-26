@@ -6,20 +6,15 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { toast } from '@/utils/error'
+import { registerLoginRedirect } from '@/api/client'
+import { useAuthStore } from '@/stores/auth'
 
 const app = createApp(App)
 
 app.use(createPinia())
 app.use(router)
 
-app.mount('#app')
-
-// Initialize cross-tab auth sync
-import { useAuthStore } from '@/stores/auth'
-const authStore = useAuthStore()
-authStore.setupStorageSync()
-
-// Global error handler - catches unhandled errors in components
+// Global error handler - registered before mount so first-render errors are caught
 app.config.errorHandler = (err, _instance, info) => {
   console.error('[Global Error]', err, info)
   const message = err instanceof Error ? err.message : String(err)
@@ -35,3 +30,16 @@ window.addEventListener('unhandledrejection', (event) => {
     toast.error(message || 'An unexpected error occurred')
   }
 })
+
+// Initialize cross-tab auth sync
+const authStore = useAuthStore()
+authStore.setupStorageSync()
+
+// Session expiry navigates via the router instead of a full page reload
+registerLoginRedirect(() => {
+  if (router.currentRoute.value.path !== '/login') {
+    router.push('/login')
+  }
+})
+
+app.mount('#app')

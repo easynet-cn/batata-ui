@@ -15,7 +15,7 @@ async function load() {
   error.value = ''
   try {
     const root = await apolloApi.getRootPermission()
-    hasRoot.value = root.hasPermission
+    hasRoot.value = root.hasRootPermission
     if (hasRoot.value) users.value = await apolloApi.listCreateAppPermissionUsers()
   } catch (e: unknown) {
     const err = e as { response?: { data?: { message?: string } }; message?: string }
@@ -30,7 +30,7 @@ async function grant() {
   if (!uid) return
   error.value = ''
   try {
-    await apolloApi.grantCreateAppPermission([uid])
+    await apolloApi.grantCreateAppPermission(uid)
     newUser.value = ''
     await load()
   } catch (e: unknown) {

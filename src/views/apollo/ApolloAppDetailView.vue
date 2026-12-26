@@ -43,7 +43,6 @@ import type {
   ApolloReleaseHistoryDTO,
   ApolloGrayReleaseRuleDTO,
   ApolloInstanceDTO,
-  ApolloAppNamespaceDTO,
   ApolloCompareResultDTO,
   ApolloCommitDTO,
 } from '@/types/apollo'
@@ -52,6 +51,7 @@ import { validateContent } from '@/utils/formatters'
 import type { ConfigType } from '@/types'
 import ApolloRoleAssign from '@/views/apollo/ApolloRoleAssign.vue'
 import FormModal from '@/components/common/FormModal.vue'
+import AppNamespaceModal from './components/AppNamespaceModal.vue'
 
 const { t } = useI18n()
 const { confirm } = useConfirm()
@@ -71,7 +71,6 @@ const activeTab = ref<Tab>(routeTab)
 const app = ref<ApolloAppDTO | null>(null)
 const envClusters = ref<{ env: string; clusters: string[] }[]>([])
 const namespaces = ref<ApolloOpenNamespace[]>([])
-const appNamespaces = ref<ApolloAppNamespaceDTO[]>([])
 
 const items = ref<ApolloItemDTO[]>([])
 const loadingItems = ref(false)
@@ -235,7 +234,6 @@ async function loadApp() {
     const cl = envClusters.value.find((e) => e.env === env.value)?.clusters || []
     if (!cl.includes(cluster.value)) cluster.value = cl[0] || 'default'
   }
-  appNamespaces.value = await apolloApi.listAppNamespaces(appId.value)
   await loadNamespaces()
   await initialTabLoad()
 }
@@ -681,12 +679,6 @@ const showAssociateNs = ref(false)
 const associateForm = ref({ publicAppId: '', publicNamespace: '' })
 const nsForm = ref({ name: '', format: 'properties', isPublic: false, comment: '' })
 const showAppNs = ref(false)
-const appNsForm = ref({ name: '', format: 'properties', isPublic: false, comment: '' })
-
-function closeAppNsModal() {
-  showAppNs.value = false
-  appNsForm.value = { name: '', format: 'properties', isPublic: false, comment: '' }
-}
 
 function openAppNs() {
   showAppNs.value = true
@@ -737,31 +729,6 @@ async function createNamespace() {
   nsForm.value = { name: '', format: 'properties', isPublic: false, comment: '' }
   await loadNamespaces()
 }
-async function createAppNamespace() {
-  if (!appNsForm.value.name) return
-  await apolloApi.createAppNamespace(appId.value, {
-    name: appNsForm.value.name,
-    format: appNsForm.value.format,
-    isPublic: appNsForm.value.isPublic,
-    comment: appNsForm.value.comment,
-  })
-  showAppNs.value = false
-  appNsForm.value = { name: '', format: 'properties', isPublic: false, comment: '' }
-  appNamespaces.value = await apolloApi.listAppNamespaces(appId.value)
-}
-async function deleteAppNamespace(ns: ApolloAppNamespaceDTO) {
-  if (
-    !(await confirm({
-      title: t('confirmDelete'),
-      message: `Delete app namespace ${ns.name}?`,
-      danger: true,
-    }))
-  )
-    return
-  await apolloApi.deleteAppNamespace(appId.value, ns.name, operator)
-  appNamespaces.value = await apolloApi.listAppNamespaces(appId.value)
-}
-
 async function associatePublicNamespace() {
   if (!associateForm.value.publicAppId || !associateForm.value.publicNamespace) return
   await apolloApi.associateNamespace(
@@ -1450,7 +1417,11 @@ onMounted(loadApp)
                     >
                       <History class="w-4 h-4" />
                     </button>
-                    <button class="btn btn-ghost btn-sm" title="Edit" @click="openEditItem(item)">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      :title="t('edit')"
+                      @click="openEditItem(item)"
+                    >
                       <Pencil class="w-4 h-4" />
                     </button>
                     <button
@@ -2001,78 +1972,7 @@ onMounted(loadApp)
       </div>
     </FormModal>
 
-    <!-- App Namespaces modal -->
-    <FormModal v-model="showAppNs" :title="t('apolloAppNamespaces')" hide-footer>
-      <div class="space-y-4">
-        <div class="flex justify-end">
-          <button class="btn btn-primary btn-sm" @click="closeAppNsModal">
-            {{ t('apolloCreateAppNamespace') }}
-          </button>
-        </div>
-        <div class="card overflow-hidden mb-4">
-          <table class="w-full text-sm">
-            <thead class="bg-bg-secondary text-text-secondary">
-              <tr>
-                <th class="text-left px-4 py-2">{{ t('apolloNamespaceName') }}</th>
-                <th class="text-left px-4 py-2">{{ t('apolloFormat') }}</th>
-                <th class="text-left px-4 py-2">{{ t('apolloIsPublic') }}</th>
-                <th class="text-right px-4 py-2"></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="ns in appNamespaces" :key="ns.name" class="border-t border-border">
-                <td class="px-4 py-2 text-text-primary">{{ ns.name }}</td>
-                <td class="px-4 py-2 text-text-secondary">{{ ns.format }}</td>
-                <td class="px-4 py-2 text-text-secondary">
-                  {{ ns.isPublic ? t('apolloIsPublic') : t('apolloPrivate') }}
-                </td>
-                <td class="px-4 py-2 text-right">
-                  <button
-                    class="btn btn-ghost btn-sm text-danger"
-                    title="Delete"
-                    @click="deleteAppNamespace(ns)"
-                  >
-                    <Trash2 class="w-4 h-4" />
-                  </button>
-                </td>
-              </tr>
-              <tr v-if="appNamespaces.length === 0">
-                <td colspan="4" class="text-center py-6 text-text-secondary">{{ t('noData') }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="space-y-3 border-t border-border pt-4" v-if="appNsForm.name || true">
-          <div class="font-medium text-sm">{{ t('apolloCreateAppNamespace') }}</div>
-          <div>
-            <label class="block text-xs mb-1">{{ t('apolloNamespaceName') }} *</label
-            ><input v-model="appNsForm.name" class="input" />
-          </div>
-          <div class="flex gap-3">
-            <div class="flex-1">
-              <label class="block text-xs mb-1">{{ t('apolloFormat') }}</label><select
-                v-model="appNsForm.format"
-                class="input"
-              >
-                <option v-for="f in formatOptions" :key="f" :value="f">{{ f }}</option>
-              </select>
-            </div>
-            <div class="flex items-center gap-2 pt-5">
-              <input type="checkbox" v-model="appNsForm.isPublic" :id="`apub-${appId}`" /><label
-                :for="`apub-${appId}`"
-                class="text-xs"
-                >{{ t('apolloIsPublic') }}</label
-              >
-            </div>
-          </div>
-          <div class="flex justify-end">
-            <button class="btn btn-primary btn-sm" @click="createAppNamespace">
-              {{ t('create') }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </FormModal>
+    <AppNamespaceModal v-model="showAppNs" :app-id="appId" />
 
     <!-- Item modal -->
     <FormModal

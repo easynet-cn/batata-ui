@@ -99,87 +99,58 @@
     </div>
 
     <!-- Config Mode: Listener List -->
-    <div v-if="queryMode === 'config'" class="card">
-      <div class="overflow-x-auto">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>{{ t('listeningIp') }}</th>
-              <th>{{ t('md5') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="loading">
-              <td colspan="2" class="text-center py-6">
-                <Loader2 class="w-5 h-5 animate-spin mx-auto text-primary" />
-              </td>
-            </tr>
-            <tr v-else-if="configListenerEntries.length === 0">
-              <td colspan="2" class="text-center py-6 text-text-secondary">
-                {{ t('noData') }}
-              </td>
-            </tr>
-            <tr
-              v-for="(entry, index) in configListenerEntries"
-              :key="index"
-              class="hover:bg-bg-secondary"
-            >
-              <td class="font-mono text-sm font-medium">{{ entry.key }}</td>
-              <td class="font-mono text-sm text-text-secondary">{{ entry.md5 }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="flex items-center justify-between p-4 border-t border-border">
-        <div class="text-sm text-text-secondary">
-          {{ t('total') }}: {{ configListenerEntries.length }} {{ t('items') }}
+    <DataTable
+      v-if="queryMode === 'config'"
+      :data="configListenerEntries"
+      :loading="loading"
+      :column-count="2"
+    >
+      <template #columns>
+        <th>{{ t('listeningIp') }}</th>
+        <th>{{ t('md5') }}</th>
+      </template>
+      <template #rows>
+        <tr
+          v-for="(entry, index) in configListenerEntries"
+          :key="index"
+          class="hover:bg-bg-secondary"
+        >
+          <td class="font-mono text-sm font-medium">{{ entry.key }}</td>
+          <td class="font-mono text-sm text-text-secondary">{{ entry.md5 }}</td>
+        </tr>
+      </template>
+      <template #footer>
+        <div class="flex items-center justify-between p-4 border-t border-border">
+          <div class="text-sm text-text-secondary">
+            {{ t('total') }}: {{ configListenerEntries.length }} {{ t('items') }}
+          </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </DataTable>
 
     <!-- IP Mode: Listener Status Map -->
-    <div v-else class="card">
-      <div class="overflow-x-auto">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>{{ t('dataId') }} (Group)</th>
-              <th>MD5</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="loading">
-              <td colspan="2" class="text-center py-6">
-                <Loader2 class="w-5 h-5 animate-spin mx-auto text-primary" />
-              </td>
-            </tr>
-            <tr v-else-if="ipListenerEntries.length === 0">
-              <td colspan="2" class="text-center py-6 text-text-secondary">
-                {{ t('noData') }}
-              </td>
-            </tr>
-            <tr
-              v-for="(entry, index) in ipListenerEntries"
-              :key="index"
-              class="hover:bg-bg-secondary"
-            >
-              <td class="font-medium">{{ entry.key }}</td>
-              <td class="font-mono text-sm text-text-secondary">{{ entry.md5 }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <DataTable v-else :data="ipListenerEntries" :loading="loading" :column-count="2">
+      <template #columns>
+        <th>{{ t('dataId') }} (Group)</th>
+        <th>MD5</th>
+      </template>
+      <template #rows>
+        <tr v-for="(entry, index) in ipListenerEntries" :key="index" class="hover:bg-bg-secondary">
+          <td class="font-medium">{{ entry.key }}</td>
+          <td class="font-mono text-sm text-text-secondary">{{ entry.md5 }}</td>
+        </tr>
+      </template>
+    </DataTable>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { Search, RotateCcw, Loader2 } from '@lucide/vue'
+import { Search, RotateCcw } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import batataApi from '@/api/batata'
 import { logger } from '@/utils/logger'
+import DataTable from '@/components/common/DataTable.vue'
 import type { Namespace } from '@/types'
 
 const props = defineProps<{

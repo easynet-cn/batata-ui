@@ -216,7 +216,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useBlockingQuery } from '@/composables/useBlockingQuery'
 import { RouterLink } from 'vue-router'
 import {
   Plus,
@@ -389,8 +390,30 @@ function handleSearch() {
   fetchKeys()
 }
 
+// Fetch details for non-folder keys
+async function fetchLeafDetails(keys: string[]) {
+  kvDetails.value.clear()
+  const leafKeys = keys.filter((k) => !k.endsWith('/'))
+  await Promise.allSettled(
+    leafKeys.map(async (key) => {
+      try {
+        const detail = await consulApi.getKV(key)
+        if (detail.data && detail.data.length > 0) {
+          kvDetails.value.set(key, detail.data[0]!)
+        }
+      } catch {
+        // Skip keys that can't be fetched
+      }
+    }),
+  )
+}
+
 // Fetch keys for current prefix
 async function fetchKeys() {
+  if (blockingEnabled.value) {
+    refreshBlockingQuery()
+    return
+  }
   loading.value = true
   try {
     const prefix = currentPrefix.value || undefined
@@ -399,22 +422,7 @@ async function fetchKeys() {
     // keeps each folder row scoped to the current prefix.
     const response = await consulApi.listKVKeys(prefix, '/')
     kvKeys.value = response.data || []
-
-    // Fetch details for non-folder keys
-    kvDetails.value.clear()
-    const leafKeys = kvKeys.value.filter((k) => !k.endsWith('/'))
-    await Promise.allSettled(
-      leafKeys.map(async (key) => {
-        try {
-          const detail = await consulApi.getKV(key)
-          if (detail.data && detail.data.length > 0) {
-            kvDetails.value.set(key, detail.data[0]!)
-          }
-        } catch {
-          // Skip keys that can't be fetched
-        }
-      }),
-    )
+    await fetchLeafDetails(kvKeys.value)
   } catch (err) {
     logger.error('Failed to fetch KV keys:', err)
     kvKeys.value = []
@@ -422,6 +430,33 @@ async function fetchKeys() {
     loading.value = false
   }
 }
+
+// Consul X-Consul-Index long polling, enabled from Settings
+const {
+  blockingEnabled,
+  start: startBlockingQuery,
+  stop: stopBlockingQuery,
+  refresh: refreshBlockingQuery,
+} = useBlockingQuery<string[]>({
+  queryFn: async (params, signal) => {
+    const res = await consulApi.listKVKeys(currentPrefix.value || undefined, '/', params, signal)
+    return { data: res.data, headers: res.headers as unknown as Record<string, string> }
+  },
+  onData: (keys) => {
+    kvKeys.value = keys || []
+    loading.value = false
+    fetchLeafDetails(kvKeys.value)
+  },
+})
+
+watch(blockingEnabled, (enabled) => {
+  if (enabled) {
+    startBlockingQuery()
+  } else {
+    stopBlockingQuery()
+    fetchKeys()
+  }
+})
 
 // Refresh data
 function refreshData() {
@@ -450,6 +485,10 @@ async function handleDelete() {
 }
 
 onMounted(() => {
-  fetchKeys()
+  if (blockingEnabled.value) {
+    startBlockingQuery()
+  } else {
+    fetchKeys()
+  }
 })
 </script>

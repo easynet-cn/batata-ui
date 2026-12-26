@@ -148,7 +148,7 @@ onMounted(loadApps)
             <td class="px-4 py-2 text-right">
               <button
                 class="btn btn-ghost btn-sm text-danger"
-                title="Delete"
+                :title="t('delete')"
                 @click.stop="deleteApp(app)"
               >
                 <Trash2 class="w-4 h-4" />

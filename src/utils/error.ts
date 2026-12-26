@@ -1,4 +1,6 @@
 import { ref } from 'vue'
+import { globalNotifications } from '@/composables/useNotifications'
+import { settings } from '@/composables/useSettings'
 
 export class ApiError extends Error {
   constructor(
@@ -123,10 +125,17 @@ const TOAST_DEDUPE_MS = 1000
 
 export const toast = {
   show(message: string, type: ToastType = 'info', duration = 3000) {
+    if (!settings.enableNotifications) return -1
+
     // De-duplicate identical toasts fired within a short window. This lets the
     // interceptor layer toast errors (mirroring Nacos) without doubling up with
     // callers that also surface the same error.
     const now = Date.now()
+    for (const [key, timestamp] of recentToastKeys) {
+      if (now - timestamp > TOAST_DEDUPE_MS) {
+        recentToastKeys.delete(key)
+      }
+    }
     const key = `${type}:${message}`
     const last = recentToastKeys.get(key)
     if (last !== undefined && now - last < TOAST_DEDUPE_MS) {
@@ -136,6 +145,9 @@ export const toast = {
 
     const id = ++toastId
     toasts.value.push({ id, message, type })
+    // Mirror every surfaced toast into the header notification history so the
+    // bell shows real activity instead of an always-empty list.
+    globalNotifications.addNotification({ type, title: message })
     if (duration > 0) {
       setTimeout(() => this.remove(id), duration)
     }

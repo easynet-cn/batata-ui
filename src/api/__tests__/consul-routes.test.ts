@@ -36,7 +36,10 @@ vi.mock('axios', async (importOriginal) => {
 
 // Keep the singleton construction free of unrelated side effects.
 vi.mock('@/utils/retry', () => ({ setupRetryInterceptor: vi.fn() }))
-vi.mock('@/api/client', () => ({ clearProviderTokenOnExpired: vi.fn() }))
+vi.mock('@/api/client', () => ({
+  clearProviderTokenOnExpired: vi.fn(),
+  createBaseApiInstance: vi.fn(() => http),
+}))
 vi.mock('@/composables/useStorage', () => ({
   storage: { get: vi.fn(() => null), set: vi.fn(), remove: vi.fn() },
 }))

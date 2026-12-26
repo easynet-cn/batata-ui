@@ -57,7 +57,7 @@ import {
   isSessionExpired,
   toast,
 } from '@/utils/error'
-import { setupRetryInterceptor } from '@/utils/retry'
+import { createBaseApiInstance, clearBatataSession } from '@/api/client'
 import { storage } from '@/composables/useStorage'
 import { useI18n } from '@/i18n'
 
@@ -121,16 +121,7 @@ class BatataApi {
     this.activeControllers = new Set()
 
     // Create axios instance
-    this.instance = axios.create({
-      baseURL,
-      timeout: config.api.timeout,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
-
-    // Retry interceptor (must be added before error classification)
-    setupRetryInterceptor(this.instance, config.api.retryCount)
+    this.instance = createBaseApiInstance(baseURL)
 
     // Request interceptor
     this.instance.interceptors.request.use(
@@ -170,14 +161,9 @@ class BatataApi {
         if (response.config.responseType === 'blob') {
           return response
         }
-        if (data.code !== 0 && data.code !== 200) {
+        if (data?.code !== undefined && data.code !== 0 && data.code !== 200) {
           if (isSessionExpired(data.message, (data as { data?: unknown }).data)) {
-            storage.remove(config.storage.tokenKey)
-            storage.remove(config.storage.usernameKey)
-            storage.remove(config.storage.userKey)
-            if (!window.location.pathname.includes('/login')) {
-              window.location.href = '/login'
-            }
+            clearBatataSession()
             throw new AuthError(data.message || t('sessionExpired'))
           }
           throw new ApiError(data.code, data.message || t('requestFailed'))
@@ -225,13 +211,7 @@ class BatataApi {
         // /login. Other 403s (insufficient permission) just surface the error — no clear, no redirect.
         if (status === 401 || status === 403) {
           if (isSessionExpired(message, dataStr)) {
-            storage.remove(config.storage.tokenKey)
-            storage.remove(config.storage.usernameKey)
-            storage.remove(config.storage.userKey)
-
-            if (!window.location.pathname.includes('/login')) {
-              window.location.href = '/login'
-            }
+            clearBatataSession()
 
             throw new AuthError(message || t('sessionExpired'))
           }
@@ -342,16 +322,7 @@ class BatataApi {
 
   private getAuthInstance(): AxiosInstance {
     if (!this.authInstance) {
-      this.authInstance = axios.create({
-        baseURL: `${config.api.baseUrl}/v3/auth`,
-        timeout: config.api.timeout,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
-
-      // Retry interceptor (must be added before error classification)
-      setupRetryInterceptor(this.authInstance, config.api.retryCount)
+      this.authInstance = createBaseApiInstance(`${config.api.baseUrl}/v3/auth`)
 
       this.authInstance.interceptors.request.use(
         (reqConfig) => {
@@ -372,14 +343,9 @@ class BatataApi {
         (response: AxiosResponse) => {
           const { data } = response
           // Some auth endpoints (e.g. login) return raw data without BatataResponse wrapper
-          if (data.code !== undefined && data.code !== 0 && data.code !== 200) {
+          if (data?.code !== undefined && data.code !== 0 && data.code !== 200) {
             if (isSessionExpired(data.message, (data as { data?: unknown }).data)) {
-              storage.remove(config.storage.tokenKey)
-              storage.remove(config.storage.usernameKey)
-              storage.remove(config.storage.userKey)
-              if (!window.location.pathname.includes('/login')) {
-                window.location.href = '/login'
-              }
+              clearBatataSession()
               throw new AuthError(data.message || t('sessionExpired'))
             }
             throw new ApiError(data.code, data.message || t('requestFailed'))
@@ -412,13 +378,7 @@ class BatataApi {
           // /login. Other 403s (insufficient permission) just surface the error — no clear, no redirect.
           if (status === 401 || status === 403) {
             if (isSessionExpired(message, dataStr)) {
-              storage.remove(config.storage.tokenKey)
-              storage.remove(config.storage.usernameKey)
-              storage.remove(config.storage.userKey)
-
-              if (!window.location.pathname.includes('/login')) {
-                window.location.href = '/login'
-              }
+              clearBatataSession()
 
               throw new AuthError(message || t('sessionExpired'))
             }
