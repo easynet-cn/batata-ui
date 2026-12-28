@@ -163,14 +163,24 @@
                   <span v-else class="text-text-tertiary">-</span>
                 </td>
                 <td class="text-right">
-                  <button
-                    class="btn btn-ghost btn-sm"
-                    @click="openStateDialog(node)"
-                    :title="t('updateState')"
-                  >
-                    <Pencil class="w-3.5 h-3.5" />
-                    {{ t('updateState') }}
-                  </button>
+                  <div class="flex items-center justify-end gap-1">
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      @click="openStateDialog(node)"
+                      :title="t('updateState')"
+                    >
+                      <Pencil class="w-3.5 h-3.5" />
+                      {{ t('updateState') }}
+                    </button>
+                    <button
+                      class="btn btn-ghost btn-sm text-danger"
+                      @click="openLeaveDialog(node)"
+                      :title="t('leaveCluster')"
+                    >
+                      <LogOut class="w-3.5 h-3.5" />
+                      {{ t('leaveCluster') }}
+                    </button>
+                  </div>
                 </td>
               </tr>
               <!-- Expanded extendInfo row -->
@@ -211,6 +221,22 @@
         </p>
       </div>
     </FormModal>
+
+    <!-- Leave Cluster Confirmation -->
+    <ConfirmModal
+      v-model="leaveDialog.open"
+      :title="t('confirmLeaveCluster')"
+      :message="t('confirmLeaveClusterDesc')"
+      :confirm-text="t('leaveCluster')"
+      danger
+      :loading="leaveDialog.submitting"
+      @confirm="submitLeaveCluster"
+    >
+      <p class="text-xs text-text-secondary">
+        {{ t('confirmLeaveClusterDesc') }}
+        <span class="font-mono text-text-primary">{{ leaveDialog.address }}</span>
+      </p>
+    </ConfirmModal>
   </div>
 </template>
 
@@ -226,6 +252,7 @@ import {
   Pencil,
   Zap,
   Crown,
+  LogOut,
 } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import batataApi from '@/api/batata'
@@ -233,6 +260,7 @@ import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
 import type { NodeInfo, Namespace, ClusterHealth, ClusterLeader, ClusterNodeState } from '@/types'
 import FormModal from '@/components/common/FormModal.vue'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 
 defineProps<{
   namespace: Namespace
@@ -256,6 +284,12 @@ const stateDialog = reactive({
   address: '',
   currentState: '' as string,
   newState: 'UP' as ClusterNodeState,
+  submitting: false,
+})
+
+const leaveDialog = reactive({
+  open: false,
+  address: '',
   submitting: false,
 })
 
@@ -338,6 +372,26 @@ const submitStateChange = async () => {
     toast.apiError(error)
   } finally {
     stateDialog.submitting = false
+  }
+}
+
+const openLeaveDialog = (node: NodeInfo) => {
+  leaveDialog.address = node.address
+  leaveDialog.open = true
+}
+
+const submitLeaveCluster = async () => {
+  leaveDialog.submitting = true
+  try {
+    await batataApi.leaveClusterNodes([leaveDialog.address])
+    toast.success(t('leaveClusterSuccess'))
+    leaveDialog.open = false
+    await fetchAll()
+  } catch (error) {
+    logger.error('Failed to leave cluster node:', error)
+    toast.apiError(error)
+  } finally {
+    leaveDialog.submitting = false
   }
 }
 

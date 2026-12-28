@@ -232,6 +232,9 @@ export interface ConsulAgentMember {
 export interface ConsulACLToken {
   AccessorID: string
   SecretID: string
+  Name?: string
+  Rules?: string
+  Legacy?: boolean
   Description: string
   Policies?: ConsulACLTokenPolicyLink[]
   Roles?: ConsulACLTokenRoleLink[]
@@ -296,10 +299,14 @@ export interface ConsulIntention {
   ID: string
   SourceName: string
   SourceNS?: string
+  SourcePartition?: string
+  SourcePeer?: string
   DestinationName: string
   DestinationNS?: string
+  DestinationPartition?: string
   SourceType: string
-  Action: 'allow' | 'deny'
+  Action: 'allow' | 'deny' | ''
+  IsManagedByCRD?: boolean
   Precedence: number
   Description?: string
   Meta?: Record<string, string>
@@ -375,6 +382,9 @@ export interface ConsulAgentSelf {
     Server: boolean
     Revision: string
     Version: string
+    UIConfig?: {
+      DashboardURLTemplates?: Record<string, string>
+    }
   }
   Coord?: {
     Adjustment: number
@@ -391,6 +401,11 @@ export interface ConsulAgentSelf {
 
 export type ConsulAuthMethodType = 'kubernetes' | 'jwt' | 'oidc'
 
+export interface ConsulAuthMethodNamespaceRule {
+  Selector: string
+  BindNamespace: string
+}
+
 export interface ConsulACLAuthMethod {
   Name: string
   DisplayName: string
@@ -399,6 +414,7 @@ export interface ConsulACLAuthMethod {
   TokenLocality: string
   MaxTokenTTL: string
   Config: Record<string, unknown>
+  NamespaceRules?: ConsulAuthMethodNamespaceRule[]
   CreateIndex: number
   ModifyIndex: number
 }

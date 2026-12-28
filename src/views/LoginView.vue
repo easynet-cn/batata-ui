@@ -17,7 +17,7 @@
         class="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 px-4 py-2 rounded-full bg-white/50 dark:bg-gray-900/50 hover:bg-white dark:hover:bg-gray-800 transition-all shadow-sm"
       >
         <Languages :size="16" />
-        <span>{{ language === 'zh' ? 'English' : '中文' }}</span>
+        <span>{{ language === 'zh' ? 'English' : language === 'en' ? 'Русский' : '中文' }}</span>
       </button>
     </div>
 
@@ -270,6 +270,40 @@
           </button>
         </div>
 
+        <!-- Batata OIDC SSO login (auth_system_type === 'oidc') -->
+        <div v-else-if="isOidcLogin" class="space-y-4">
+          <p class="text-sm text-gray-500 dark:text-gray-400 text-center">
+            {{ t('ssoLoginTip') }}
+          </p>
+          <button
+            type="button"
+            @click="handleBatataOidcLogin"
+            class="w-full text-white py-4 rounded-xl font-bold text-lg transition-all shadow-xl active:scale-95 transform bg-blue-600 hover:bg-blue-700 shadow-blue-500/20"
+          >
+            <KeyRound :size="18" class="inline-block mr-2" />
+            {{ t('signInWithSSO') }}
+          </button>
+          <p v-if="loginError" class="text-red-500 dark:text-red-400 text-sm text-center">
+            {{ loginError }}
+          </p>
+        </div>
+
+        <!-- Batata console disabled (guideMsg from /v3/console/server/guide) -->
+        <div v-else-if="isBatataConsoleClosed" class="space-y-3">
+          <div class="flex items-center gap-2">
+            <AlertTriangle :size="18" class="text-amber-500" />
+            <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+              {{ t('consoleClosed') }}
+            </h2>
+          </div>
+          <p class="text-sm text-gray-500 dark:text-gray-400">{{ t('consoleUiDisabledGuide') }}</p>
+          <div
+            v-if="guideMsg"
+            class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed text-left [&_a]:text-blue-600 [&_a]:underline [&_code]:bg-gray-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:font-mono [&_code]:text-xs"
+            v-html="guideMsg"
+          />
+        </div>
+
         <!-- Batata username/password login -->
         <form v-else @submit.prevent="handleSubmit" class="space-y-6">
           <div class="space-y-1">
@@ -335,7 +369,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { Moon, Sun, Languages } from '@lucide/vue'
+import { Moon, Sun, Languages, KeyRound, AlertTriangle } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useBatataStore } from '@/stores/batata'
 import { useAuthStore } from '@/stores/auth'
@@ -343,6 +377,7 @@ import { useTheme } from '@/composables/useTheme'
 import batataApi from '@/api/batata'
 import consulApi from '@/api/consul'
 import { storage } from '@/composables/useStorage'
+import { config } from '@/config'
 import { useProvider } from '@/composables/useProvider'
 import { useProviderSession } from '@/composables/useProviderSession'
 import ProviderMark from '@/components/common/ProviderMark.vue'
@@ -394,6 +429,11 @@ const isConsulSignedOut = computed(
   () => provider.value === 'consul' && authStore.isProviderSignedOut('consul'),
 )
 const isApollo = computed(() => provider.value === 'apollo')
+const authSystemType = ref('')
+const consoleUiEnabled = ref(true)
+const guideMsg = ref('')
+const isOidcLogin = computed(() => provider.value === 'batata' && authSystemType.value === 'oidc')
+const isBatataConsoleClosed = computed(() => provider.value === 'batata' && !consoleUiEnabled.value)
 
 const providerTabClass = (p: ProviderType): string => {
   if (provider.value !== p) {
@@ -422,6 +462,12 @@ onMounted(async () => {
     // server-state-driven entries in the post-login layout.
     setConsulEnabled(state.consul_enabled === 'true')
     setApolloEnabled(state.apollo_enabled === 'true')
+    authSystemType.value = state.auth_system_type || ''
+    consoleUiEnabled.value = state.console_ui_enabled !== 'false'
+    if (!consoleUiEnabled.value) {
+      const guideRes = await batataApi.getServerGuide()
+      guideMsg.value = guideRes.data?.data || ''
+    }
 
     // If the remembered provider is no longer supported by the server, fall
     // back to Batata. setProvider() updates the reactive ref, so the form
@@ -440,9 +486,9 @@ onMounted(async () => {
       return
     }
 
-    // Batata: check if admin init is needed
+    // Batata: check if admin init is needed (Nacos parity: /register)
     if (provider.value !== 'consul' && state.auth_admin_request === 'true') {
-      router.replace('/admin-init')
+      router.replace('/register')
     }
   } catch {
     // ignore - server might not be ready
@@ -535,6 +581,14 @@ async function handleOidcLogin() {
   }
 }
 
+function handleBatataOidcLogin() {
+  try {
+    window.location.href = `${config.api.baseUrl}/v1/auth/oidc/login`
+  } catch {
+    loginError.value = t('loginFailed')
+  }
+}
+
 const continueWithoutLogin = () => {
   // Re-enter Consul's anonymous mode after an explicit sign-out.
   authStore.loginAnonymously()
@@ -564,6 +618,6 @@ async function switchTo(p: ProviderType) {
 }
 
 const toggleLanguage = () => {
-  setLanguage(language.value === 'zh' ? 'en' : 'zh')
+  setLanguage(language.value === 'zh' ? 'en' : language.value === 'en' ? 'ru' : 'zh')
 }
 </script>

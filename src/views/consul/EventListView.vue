@@ -131,6 +131,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { RefreshCw, Zap, Loader2 } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import consulApi from '@/api/consul'
+import { useConsulLiveList } from '@/composables/useConsulLiveList'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
 import FormModal from '@/components/common/FormModal.vue'
@@ -218,7 +219,19 @@ async function submitFireEvent() {
 }
 
 // Lifecycle
+const liveList = useConsulLiveList({
+  indexKey: 'events',
+  queryFn: async (params, signal) => {
+    const res = await consulApi.listEvents(undefined, params, signal)
+    return res.data || []
+  },
+  onPlainFetch: loadEvents,
+  onData: (data) => {
+    events.value = data || []
+  },
+})
+
 onMounted(() => {
-  loadEvents()
+  liveList.initialize()
 })
 </script>

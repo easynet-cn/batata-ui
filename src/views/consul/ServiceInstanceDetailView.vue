@@ -322,12 +322,45 @@
           </div>
         </div>
       </div>
+
+      <!-- Exposed Paths Tab (upstream dc/services/instance/exposedpaths.hbs) -->
+      <div v-show="activeTab === 'exposedpaths'" class="card">
+        <div class="px-6 py-4 border-b border-border">
+          <h3 class="text-sm font-semibold text-text-primary">
+            {{ t('consulExposedPaths') }}
+            <span class="text-text-tertiary font-normal"> ({{ proxyExposedPaths.length }}) </span>
+          </h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ t('consulPath') }}</th>
+                <th>{{ t('consulPathProtocol') }}</th>
+                <th>{{ t('consulListenerPort') }}</th>
+                <th>{{ t('consulLocalPort') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="proxyExposedPaths.length === 0">
+                <td colspan="4" class="text-center py-6 text-text-secondary">{{ t('noData') }}</td>
+              </tr>
+              <tr v-for="(path, idx) in proxyExposedPaths" :key="idx" class="hover:bg-bg-secondary">
+                <td class="font-mono text-xs text-text-primary">{{ path.Path }}</td>
+                <td class="text-text-secondary text-xs">{{ path.Protocol || '-' }}</td>
+                <td class="text-text-secondary text-xs">{{ path.ListenerPort }}</td>
+                <td class="text-text-secondary text-xs">{{ path.LocalPathPort }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft, RefreshCw, Loader2, GitBranch } from '@lucide/vue'
 import { useI18n } from '@/i18n'
@@ -348,15 +381,24 @@ const nodeName = computed(() => (route.query.node as string) || '')
 const serviceId = computed(() => (route.query.serviceId as string) || '')
 const instanceNode = ref<ConsulServiceNode | null>(null)
 
-// Tabs
-type TabKey = 'healthchecks' | 'metadata' | 'addresses' | 'upstream'
+// Tabs (upstream dc/services/instance.hbs visibility rules)
+type TabKey = 'healthchecks' | 'metadata' | 'addresses' | 'upstream' | 'exposedpaths'
 const activeTab = ref<TabKey>('healthchecks')
-const tabs = computed(() => [
-  { key: 'healthchecks' as TabKey, label: t('healthChecks') },
-  { key: 'metadata' as TabKey, label: t('metadata') },
-  { key: 'addresses' as TabKey, label: t('addresses') },
-  { key: 'upstream' as TabKey, label: t('upstream') },
-])
+const hasProxy = computed(() => !!instanceNode.value?.Service.Proxy)
+const tabs = computed(() => {
+  const list: Array<{ key: TabKey; label: string }> = [
+    { key: 'healthchecks', label: t('healthChecks') },
+    { key: 'metadata', label: t('metadata') },
+  ]
+  if (instanceNode.value?.Service.Kind === 'mesh-gateway') {
+    list.push({ key: 'addresses', label: t('addresses') })
+  }
+  if (hasProxy.value) {
+    list.push({ key: 'upstream', label: t('upstream') })
+    list.push({ key: 'exposedpaths', label: t('consulExposedPaths') })
+  }
+  return list
+})
 
 // Computed
 const instanceChecks = computed<ConsulHealthCheck[]>(() => {
@@ -377,6 +419,16 @@ const serviceTaggedAddresses = computed(() => {
 
 const proxyUpstreams = computed(() => {
   return instanceNode.value?.Service.Proxy?.Upstreams || []
+})
+
+const proxyExposedPaths = computed(() => {
+  return instanceNode.value?.Service.Proxy?.Expose?.Paths || []
+})
+
+watch(tabs, (list) => {
+  if (!list.some((item) => item.key === activeTab.value)) {
+    activeTab.value = list[0]!.key
+  }
 })
 
 // Methods

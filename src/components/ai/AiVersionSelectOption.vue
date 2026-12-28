@@ -10,7 +10,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n, type TranslationKeys } from '@/i18n'
 import type { McpVersionStatus } from '@/types/mcp'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   version: string
@@ -37,13 +40,14 @@ const statusClass = computed(() => {
 
 const statusLabel = computed(() => {
   if (!props.status) return ''
-  const map: Record<string, string> = {
-    draft: '草稿',
-    reviewing: '审核中',
-    reviewed: '已审核',
-    online: '已上线',
-    offline: '已下线',
+  const map: Record<string, TranslationKeys> = {
+    draft: 'skillDraft',
+    reviewing: 'skillReviewing',
+    reviewed: 'versionReviewed',
+    online: 'skillOnline',
+    offline: 'skillOffline',
   }
-  return map[props.status] || props.status
+  const key = map[props.status]
+  return key ? t(key) : props.status
 })
 </script>

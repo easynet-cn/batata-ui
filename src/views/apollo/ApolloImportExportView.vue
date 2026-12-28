@@ -58,24 +58,34 @@ onMounted(() => {})
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
       <div>
-        <label class="block text-xs mb-1">{{ t('apolloAppId') }}</label
-        ><input v-model="appId" class="input" />
+        <label class="block text-xs mb-1">{{ t('apolloAppId') }}</label><input
+          v-model="appId"
+          class="input"
+        />
       </div>
       <div>
-        <label class="block text-xs mb-1">{{ t('apolloEnvs') }}</label
-        ><input v-model="env" class="input" />
+        <label class="block text-xs mb-1">{{ t('apolloEnvs') }}</label><input
+          v-model="env"
+          class="input"
+        />
       </div>
       <div>
-        <label class="block text-xs mb-1">{{ t('apolloClusterName') }}</label
-        ><input v-model="cluster" class="input" />
+        <label class="block text-xs mb-1">{{ t('apolloClusterName') }}</label><input
+          v-model="cluster"
+          class="input"
+        />
       </div>
       <div>
-        <label class="block text-xs mb-1">{{ t('apolloNamespaceName') }}</label
-        ><input v-model="namespace" class="input" />
+        <label class="block text-xs mb-1">{{ t('apolloNamespaceName') }}</label><input
+          v-model="namespace"
+          class="input"
+        />
       </div>
       <div>
-        <label class="block text-xs mb-1">{{ t('apolloFormat') }}</label
-        ><input v-model="format" class="input" />
+        <label class="block text-xs mb-1">{{ t('apolloFormat') }}</label><input
+          v-model="format"
+          class="input"
+        />
       </div>
     </div>
 

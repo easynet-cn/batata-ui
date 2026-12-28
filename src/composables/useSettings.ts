@@ -43,7 +43,7 @@ function isThemeMode(value: unknown): value is ThemeMode {
 }
 
 function isLanguage(value: unknown): value is Language {
-  return value === 'zh' || value === 'en'
+  return value === 'zh' || value === 'en' || value === 'ru'
 }
 
 function isNamespaceDisplayMode(value: unknown): value is NamespaceDisplayMode {

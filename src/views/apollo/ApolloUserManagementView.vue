@@ -158,12 +158,16 @@ onMounted(load)
           ><input v-model="form.username" class="input" />
         </div>
         <div>
-          <label class="block text-xs mb-1">{{ t('name') }}</label
-          ><input v-model="form.name" class="input" />
+          <label class="block text-xs mb-1">{{ t('name') }}</label><input
+            v-model="form.name"
+            class="input"
+          />
         </div>
         <div>
-          <label class="block text-xs mb-1">{{ t('email') }}</label
-          ><input v-model="form.email" class="input" />
+          <label class="block text-xs mb-1">{{ t('email') }}</label><input
+            v-model="form.email"
+            class="input"
+          />
         </div>
         <div>
           <label class="block text-xs mb-1">{{ t('password') }} *</label

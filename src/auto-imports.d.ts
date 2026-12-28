@@ -18,6 +18,7 @@ declare global {
   const acceptHMRUpdate: typeof import('pinia').acceptHMRUpdate
   const buildSSEUrl: typeof import('./utils/sse').buildSSEUrl
   const computed: typeof import('vue').computed
+  const consulQueryIndexes: typeof import('./utils/consul-blocking').consulQueryIndexes
   const createApp: typeof import('vue').createApp
   const createPinia: typeof import('pinia').createPinia
   const customRef: typeof import('vue').customRef
@@ -76,8 +77,10 @@ declare global {
   const parseJsonFromContent: typeof import('./utils/sse').parseJsonFromContent
   const provide: typeof import('vue').provide
   const reactive: typeof import('vue').reactive
+  const readConsulIndex: typeof import('./utils/consul-blocking').readConsulIndex
   const readonly: typeof import('vue').readonly
   const ref: typeof import('vue').ref
+  const rememberConsulIndex: typeof import('./utils/consul-blocking').rememberConsulIndex
   const resolveComponent: typeof import('vue').resolveComponent
   const setActivePinia: typeof import('pinia').setActivePinia
   const setMapStoreSuffix: typeof import('pinia').setMapStoreSuffix
@@ -147,6 +150,7 @@ declare module 'vue' {
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
     readonly buildSSEUrl: UnwrapRef<typeof import('./utils/sse')['buildSSEUrl']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
+    readonly consulQueryIndexes: UnwrapRef<typeof import('./utils/consul-blocking')['consulQueryIndexes']>
     readonly createApp: UnwrapRef<typeof import('vue')['createApp']>
     readonly createPinia: UnwrapRef<typeof import('pinia')['createPinia']>
     readonly customRef: UnwrapRef<typeof import('vue')['customRef']>
@@ -205,8 +209,10 @@ declare module 'vue' {
     readonly parseJsonFromContent: UnwrapRef<typeof import('./utils/sse')['parseJsonFromContent']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>
     readonly reactive: UnwrapRef<typeof import('vue')['reactive']>
+    readonly readConsulIndex: UnwrapRef<typeof import('./utils/consul-blocking')['readConsulIndex']>
     readonly readonly: UnwrapRef<typeof import('vue')['readonly']>
     readonly ref: UnwrapRef<typeof import('vue')['ref']>
+    readonly rememberConsulIndex: UnwrapRef<typeof import('./utils/consul-blocking')['rememberConsulIndex']>
     readonly resolveComponent: UnwrapRef<typeof import('vue')['resolveComponent']>
     readonly setActivePinia: UnwrapRef<typeof import('pinia')['setActivePinia']>
     readonly setMapStoreSuffix: UnwrapRef<typeof import('pinia')['setMapStoreSuffix']>

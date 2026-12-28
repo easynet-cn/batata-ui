@@ -1,5 +1,6 @@
 import type { McpVersionStatus } from '@/types/mcp'
 import type { PublishPipelineInfo } from '@/types'
+import { useI18n, type TranslationKeys } from '@/i18n'
 import { canForcePublish, canResubmitReview } from '../version-lifecycle'
 
 export type McpVersionAction =
@@ -52,17 +53,18 @@ export function isMcpLifecycleUnavailable(error: unknown): boolean {
 
 // ===== Status display mappings =====
 
-export const MCP_VERSION_STATUS_LABELS: Record<string, string> = {
-  draft: '草稿',
-  reviewing: '审核中',
-  reviewed: '已审核',
-  online: '已上线',
-  offline: '已下线',
+export const MCP_VERSION_STATUS_LABELS: Record<string, TranslationKeys> = {
+  draft: 'skillDraft',
+  reviewing: 'skillReviewing',
+  reviewed: 'versionReviewed',
+  online: 'skillOnline',
+  offline: 'skillOffline',
 }
 
 export function getMcpVersionStatusLabel(status?: string): string {
   if (!status) return ''
-  return MCP_VERSION_STATUS_LABELS[status] || status
+  const key = MCP_VERSION_STATUS_LABELS[status]
+  return key ? useI18n().t(key) : status
 }
 
 export function getMcpStatusBadgeClass(status?: string): string {

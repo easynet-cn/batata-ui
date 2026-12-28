@@ -162,9 +162,18 @@
                   <button
                     @click="viewPluginDetail(plugin)"
                     class="btn btn-ghost btn-sm"
-                    :title="t('view')"
+                    :title="t('pluginDetail')"
                   >
                     <Eye class="w-3.5 h-3.5" />
+                    {{ t('configure') }}
+                  </button>
+                  <button
+                    @click="togglePlugin(plugin, plugin.status === 'enabled', !plugin.localOnly)"
+                    class="btn btn-ghost btn-sm"
+                    :class="plugin.localOnly ? 'text-amber-600' : ''"
+                    :title="t('pluginLocalOnlyToggle')"
+                  >
+                    <HardDrive class="w-3.5 h-3.5" />
                   </button>
                   <button
                     v-if="plugin.status === 'disabled'"
@@ -198,111 +207,12 @@
       </div>
     </div>
 
-    <!-- Plugin Detail Modal -->
-    <ConfirmModal
+    <!-- Schema-driven Plugin Detail / Config Dialog -->
+    <PluginDetailDialog
       v-model="showDetailModal"
-      :title="t('pluginDetail')"
-      :confirm-text="t('close')"
-      @confirm="showDetailModal = false"
-    >
-      <div class="space-y-4" v-if="selectedPlugin">
-        <div class="flex items-center gap-4">
-          <div
-            class="w-16 h-16 rounded-xl flex items-center justify-center"
-            :class="getPluginIconClass(selectedPlugin.type)"
-          >
-            <component :is="getPluginIcon(selectedPlugin.type)" class="w-8 h-8" />
-          </div>
-          <div>
-            <h4 class="text-lg font-semibold text-text-primary">{{ selectedPlugin.name }}</h4>
-            <p class="text-sm text-text-secondary">
-              {{ selectedPlugin.author || 'Batata Team' }}
-            </p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs text-text-tertiary mb-1">{{ t('version') }}</label>
-            <p class="font-mono text-text-primary">{{ selectedPlugin.version }}</p>
-          </div>
-          <div>
-            <label class="block text-xs text-text-tertiary mb-1">{{ t('pluginType') }}</label>
-            <span class="badge" :class="getTypeClass(selectedPlugin.type)">
-              {{ getPluginTypeLabel(selectedPlugin.type) }}
-            </span>
-          </div>
-          <div>
-            <label class="block text-xs text-text-tertiary mb-1">{{ t('status') }}</label>
-            <span :class="getStatusClass(selectedPlugin.status)">
-              {{ t(selectedPlugin.status) }}
-            </span>
-          </div>
-          <div>
-            <label class="block text-xs text-text-tertiary mb-1">{{ t('loadOrder') }}</label>
-            <p class="text-text-primary">{{ selectedPlugin.order || 0 }}</p>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs text-text-tertiary mb-1">{{ t('description') }}</label>
-          <p class="text-text-secondary">
-            {{ selectedPlugin.description || t('noDescription') }}
-          </p>
-        </div>
-
-        <div v-if="selectedPlugin.dependencies?.length">
-          <label class="block text-xs text-text-tertiary mb-1">{{ t('dependencies') }}</label>
-          <div class="flex flex-wrap gap-1">
-            <span
-              v-for="dep in selectedPlugin.dependencies"
-              :key="dep"
-              class="badge badge-secondary"
-            >
-              {{ dep }}
-            </span>
-          </div>
-        </div>
-
-        <div v-if="selectedPlugin.config">
-          <label class="block text-xs text-text-tertiary mb-1">{{ t('pluginConfig') }}</label>
-          <pre class="bg-bg-tertiary rounded-lg p-4 overflow-x-auto text-sm font-mono">{{
-            JSON.stringify(selectedPlugin.config, null, 2)
-          }}</pre>
-        </div>
-      </div>
-    </ConfirmModal>
-
-    <!-- Configure Plugin Modal -->
-    <FormModal
-      v-model="showConfigModal"
-      :title="t('configurePlugin')"
-      :submit-text="t('save')"
-      :loading="saving"
-      @submit="savePluginConfig"
-    >
-      <div class="space-y-3" v-if="selectedPlugin">
-        <div class="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-          <Puzzle class="w-5 h-5 text-gray-500 dark:text-gray-400" />
-          <div>
-            <p class="font-medium text-text-primary">{{ selectedPlugin.name }}</p>
-            <p class="text-xs text-text-tertiary">{{ selectedPlugin.version }}</p>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-text-primary mb-1">
-            {{ t('pluginConfig') }}
-          </label>
-          <textarea
-            v-model="configJson"
-            class="input font-mono text-sm min-h-[200px]"
-            :placeholder="t('pluginConfigPlaceholder')"
-          />
-          <p class="text-xs text-text-tertiary mt-1">{{ t('pluginConfigHint') }}</p>
-        </div>
-      </div>
-    </FormModal>
+      :plugin="selectedPlugin"
+      @updated="fetchPlugins"
+    />
   </div>
 </template>
 
@@ -325,13 +235,13 @@ import {
   FileText,
   Server,
   Box,
+  HardDrive,
 } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import batataApi from '@/api/batata'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
-import ConfirmModal from '@/components/common/ConfirmModal.vue'
-import FormModal from '@/components/common/FormModal.vue'
+import PluginDetailDialog from '@/components/plugin/PluginDetailDialog.vue'
 import type { PluginInfo, PluginBackendInfo, PluginType, Namespace } from '@/types'
 
 defineProps<{
@@ -342,7 +252,6 @@ const { t } = useI18n()
 
 // State
 const loading = ref(false)
-const saving = ref(false)
 const plugins = ref<PluginInfo[]>([])
 const searchKeyword = ref('')
 const filterType = ref('')
@@ -350,9 +259,7 @@ const filterStatus = ref('')
 
 // Modals
 const showDetailModal = ref(false)
-const showConfigModal = ref(false)
 const selectedPlugin = ref<PluginInfo | null>(null)
-const configJson = ref('')
 
 // Computed
 const filteredPlugins = computed(() => {
@@ -389,7 +296,10 @@ const mapBackendPlugin = (p: PluginBackendInfo): PluginInfo => ({
   version: p.version,
   status: p.enabled ? 'enabled' : 'disabled',
   description: p.description,
-  configurable: p.pluginType === 'auth' || p.pluginType === 'config-encryption',
+  configurable: p.configurable ?? (p.pluginType === 'auth' || p.pluginType === 'config-encryption'),
+  critical: p.critical ?? p.typeCritical,
+  executionMode: p.executionMode,
+  localOnly: false,
   metadata: { pluginType: p.pluginType },
 })
 
@@ -421,12 +331,15 @@ const viewPluginDetail = (plugin: PluginInfo) => {
   showDetailModal.value = true
 }
 
-const togglePlugin = async (plugin: PluginInfo, enable: boolean) => {
+const togglePlugin = async (plugin: PluginInfo, enable: boolean, localOnly = false) => {
   const backendType = plugin.metadata?.pluginType || plugin.type
   try {
-    await batataApi.updatePluginStatus(backendType, plugin.name, enable)
+    await batataApi.updatePluginStatus(backendType, plugin.name, enable, localOnly)
     plugin.status = enable ? 'enabled' : 'disabled'
-    toast.success(enable ? t('pluginEnabled') : t('pluginDisabled'))
+    plugin.localOnly = localOnly
+    toast.success(
+      localOnly ? t('pluginLocalConfigUpdated') : enable ? t('pluginEnabled') : t('pluginDisabled'),
+    )
   } catch (error) {
     logger.error('Failed to toggle plugin:', error)
     toast.apiError(error)
@@ -435,34 +348,7 @@ const togglePlugin = async (plugin: PluginInfo, enable: boolean) => {
 
 const configurePlugin = (plugin: PluginInfo) => {
   selectedPlugin.value = plugin
-  configJson.value = plugin.config ? JSON.stringify(plugin.config, null, 2) : '{}'
-  showConfigModal.value = true
-}
-
-const savePluginConfig = async () => {
-  if (!selectedPlugin.value) return
-
-  try {
-    JSON.parse(configJson.value)
-  } catch {
-    toast.warning(t('invalidJson'))
-    return
-  }
-
-  saving.value = true
-  try {
-    const backendType = selectedPlugin.value.metadata?.pluginType || selectedPlugin.value.type
-    const parsed = JSON.parse(configJson.value)
-    await batataApi.updatePluginConfig(backendType, selectedPlugin.value.name, parsed)
-    selectedPlugin.value.config = parsed
-    showConfigModal.value = false
-    toast.success(t('configSaved'))
-  } catch (error) {
-    logger.error('Failed to save plugin config:', error)
-    toast.apiError(error)
-  } finally {
-    saving.value = false
-  }
+  showDetailModal.value = true
 }
 
 const getPluginTypeLabel = (type: string) => {

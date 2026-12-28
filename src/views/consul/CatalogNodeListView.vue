@@ -147,6 +147,8 @@ import { ref, computed, onMounted } from 'vue'
 import { Search, RefreshCw, Eye, Loader2 } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
+import { useConsulCatalogStore } from '@/stores/consul-catalog'
+import { useConsulLiveList } from '@/composables/useConsulLiveList'
 import consulApi from '@/api/consul'
 import { logger } from '@/utils/logger'
 import type { ConsulUINode } from '@/types/consul'
@@ -307,8 +309,15 @@ const handleRefresh = () => {
   fetchData()
 }
 
+const catalogStore = useConsulCatalogStore()
+const liveList = useConsulLiveList({
+  indexKey: 'ui-nodes',
+  queryFn: (params, signal) => catalogStore.fetchUINodes(undefined, params, signal),
+  onPlainFetch: fetchData,
+})
+
 // Lifecycle
 onMounted(() => {
-  fetchData()
+  liveList.initialize()
 })
 </script>

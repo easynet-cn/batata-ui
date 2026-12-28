@@ -5,6 +5,9 @@
         {{ t('mcpToolListTitle') }} ({{ localTools.length }})
       </h4>
       <div class="flex items-center gap-2">
+        <button class="btn btn-ghost btn-sm" @click="showOpenApiDialog = true">
+          <FileUp class="w-3.5 h-3.5" /> {{ t('mcpImportFromOpenAPI') }}
+        </button>
         <button class="btn btn-ghost btn-sm" @click="toggleImport()">
           <Download class="w-3.5 h-3.5" /> {{ t('mcpImportFromEndpoint') }}
         </button>
@@ -96,16 +99,19 @@
         </div>
       </div>
     </div>
+
+    <ImportOpenApiDialog v-model="showOpenApiDialog" @import="handleOpenApiImport" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Plus, Trash2, Download, Loader2 } from '@lucide/vue'
+import { Plus, Trash2, Download, Loader2, FileUp } from '@lucide/vue'
 import { mcpApi } from '@/api/mcp'
 import { logger } from '@/utils/logger'
 import { useI18n } from '@/i18n'
-import type { McpTool } from '@/types/mcp'
+import ImportOpenApiDialog from './ImportOpenApiDialog.vue'
+import type { McpSecurityScheme, McpTool, McpToolMeta } from '@/types/mcp'
 
 const { t } = useI18n()
 
@@ -115,9 +121,17 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:tools': [tools: McpTool[]]
+  'import-openapi': [
+    payload: {
+      tools: McpTool[]
+      toolsMeta: Record<string, McpToolMeta>
+      securitySchemes: McpSecurityScheme[]
+    },
+  ]
 }>()
 
 const showImport = ref(false)
+const showOpenApiDialog = ref(false)
 function toggleImport() {
   showImport.value = !showImport.value
 }
@@ -197,6 +211,20 @@ function getSchemaDisplay(index: number): string {
   // Show the raw (invalid) text if present, otherwise the formatted schema.
   if (rawSchemaTexts.value[index] !== undefined) return rawSchemaTexts.value[index]
   return formatJson(localTools.value[index].inputSchema)
+}
+
+function handleOpenApiImport(payload: {
+  tools: McpTool[]
+  toolsMeta: Record<string, McpToolMeta>
+  securitySchemes: McpSecurityScheme[]
+}) {
+  for (const tool of payload.tools) {
+    const index = localTools.value.findIndex((t) => t.name === tool.name)
+    if (index >= 0) localTools.value[index] = tool
+    else localTools.value.push(tool)
+  }
+  emitTools()
+  emit('import-openapi', payload)
 }
 
 async function handleImport() {

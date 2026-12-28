@@ -12,7 +12,8 @@ import type {
   ConsulExportedService,
   ConsulImportedService,
 } from '@/types/consul'
-import consulApi from '@/api/consul'
+import consulApi, { type BlockingParams } from '@/api/consul'
+import { rememberConsulIndex } from '@/utils/consul-blocking'
 
 export const useConsulCatalogStore = defineStore('consul-catalog', () => {
   // State
@@ -31,33 +32,35 @@ export const useConsulCatalogStore = defineStore('consul-catalog', () => {
   const importedServices = ref<ConsulImportedService[]>([])
 
   // Actions
-  async function fetchServices(dc?: string) {
+  async function fetchServices(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.getCatalogServices(dc)
+      const response = await consulApi.getCatalogServices(dc, blocking, signal)
+      rememberConsulIndex('catalog-services', response.headers)
       services.value = response.data || {}
       return services.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch services'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
-  async function fetchUIServices(dc?: string) {
+  async function fetchUIServices(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.getUIServices(dc)
+      const response = await consulApi.getUIServices(dc, blocking, signal)
+      rememberConsulIndex('ui-services', response.headers)
       uiServices.value = response.data || []
       return uiServices.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch UI services'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
@@ -76,48 +79,56 @@ export const useConsulCatalogStore = defineStore('consul-catalog', () => {
     }
   }
 
-  async function fetchNodes(dc?: string) {
+  async function fetchNodes(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.getCatalogNodes(dc)
+      const response = await consulApi.getCatalogNodes(dc, blocking, signal)
+      rememberConsulIndex('catalog-nodes', response.headers)
       nodes.value = response.data || []
       return nodes.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch nodes'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
-  async function fetchUINodes(dc?: string) {
+  async function fetchUINodes(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.getUINodes(dc)
+      const response = await consulApi.getUINodes(dc, blocking, signal)
+      rememberConsulIndex('ui-nodes', response.headers)
       uiNodes.value = response.data || []
       return uiNodes.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch UI nodes'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
-  async function fetchHealthChecks(state?: string, dc?: string) {
+  async function fetchHealthChecks(
+    state?: string,
+    dc?: string,
+    blocking?: BlockingParams,
+    signal?: AbortSignal,
+  ) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.getHealthState(state || 'any', dc)
+      const response = await consulApi.getHealthState(state || 'any', dc, blocking, signal)
+      rememberConsulIndex('health-checks', response.headers)
       healthChecks.value = response.data || []
       return healthChecks.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch health checks'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 

@@ -23,8 +23,25 @@
         <p class="text-xs text-text-secondary mt-0.5">{{ t('authMethodDetail') }}</p>
       </div>
 
-      <!-- Info Card -->
-      <div class="card p-5 space-y-4">
+      <!-- Tabs (upstream dc/acls/auth-methods/show.hbs) -->
+      <div class="flex items-center gap-1 border-b border-border">
+        <button
+          v-for="tab in tabs"
+          :key="tab.key"
+          @click="activeTab = tab.key"
+          class="px-3 py-2 text-xs font-medium border-b-2 transition-colors"
+          :class="
+            activeTab === tab.key
+              ? 'border-primary text-primary'
+              : 'border-transparent text-text-secondary hover:text-text-primary'
+          "
+        >
+          {{ t(tab.labelKey) }}
+        </button>
+      </div>
+
+      <!-- General Info -->
+      <div v-if="activeTab === 'general'" class="card p-5 space-y-4">
         <h2 class="text-sm font-bold text-text-primary">{{ t('basicInfo') }}</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -62,8 +79,48 @@
         </div>
       </div>
 
+      <!-- Namespace Rules (upstream nspace-rules.hbs) -->
+      <div v-else-if="activeTab === 'namespace-rules'" class="card">
+        <div class="px-5 py-4 border-b border-border">
+          <h2 class="text-sm font-bold text-text-primary">
+            {{ t('consulNamespaceRules') }}
+            <span class="text-text-tertiary font-normal">
+              ({{ authMethod.NamespaceRules?.length || 0 }})
+            </span>
+          </h2>
+          <p class="text-xs text-text-secondary mt-1">{{ t('consulNamespaceRulesDesc') }}</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>{{ t('selector') }}</th>
+                <th>{{ t('consulBindNamespace') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!authMethod.NamespaceRules?.length">
+                <td colspan="2" class="text-center py-6 text-text-secondary">
+                  {{ t('consulNoNamespaceRules') }}
+                </td>
+              </tr>
+              <tr
+                v-for="(rule, idx) in authMethod.NamespaceRules || []"
+                :key="idx"
+                class="hover:bg-bg-secondary"
+              >
+                <td class="font-mono text-xs text-text-primary">{{ rule.Selector }}</td>
+                <td>
+                  <span class="badge badge-info">{{ rule.BindNamespace }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Binding Rules -->
-      <div class="card">
+      <div v-else class="card">
         <div class="px-5 py-4 border-b border-border flex items-center justify-between">
           <h2 class="text-sm font-bold text-text-primary">
             {{ t('bindingRules') }}
@@ -219,6 +276,12 @@ const route = useRoute()
 const loading = ref(true)
 const authMethod = ref<ConsulACLAuthMethod | null>(null)
 const bindingRules = ref<ConsulACLBindingRule[]>([])
+const activeTab = ref<'general' | 'namespace-rules' | 'binding-rules'>('general')
+const tabs = [
+  { key: 'general', labelKey: 'consulGeneralInfo' },
+  { key: 'namespace-rules', labelKey: 'consulNamespaceRules' },
+  { key: 'binding-rules', labelKey: 'bindingRules' },
+] as const
 
 // Binding Rule CRUD state
 const showRuleModal = ref(false)

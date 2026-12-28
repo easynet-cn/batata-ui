@@ -251,6 +251,207 @@
           </div>
         </div>
 
+        <!-- Protocol Editor (Nacos console-ui-next presets) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between border-b border-border pb-2">
+            <h3 class="text-sm font-medium text-text-primary">
+              {{ t('agentProtocolEditor') }}
+            </h3>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              :disabled="!form.name || !form.version"
+              @click="loadRuntimeEndpoints"
+            >
+              <Radio class="w-3.5 h-3.5" />
+              {{ t('agentLoadRuntimeEndpoints') }}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-text-secondary mb-1">
+                {{ t('agentProtocolPreset') }}
+              </label>
+              <select v-model="protocolEditor.protocolEditorKind" class="input">
+                <option v-for="preset in PROTOCOL_PRESETS" :key="preset.kind" :value="preset.kind">
+                  {{ preset.label }}
+                </option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-text-secondary mb-1">
+                {{ t('agentEndpointSourceMode') }}
+              </label>
+              <select v-model="protocolEditor.endpointSourceMode" class="input">
+                <option value="declared-runtime">Declared → Runtime</option>
+                <option value="runtime-declared">Runtime → Declared</option>
+              </select>
+            </div>
+          </div>
+
+          <div v-if="protocolEditor.protocolEditorKind === 'ag-ui'" class="space-y-1">
+            <label class="block text-xs font-medium text-text-secondary mb-1">
+              {{ t('agentAgUiUrl') }}
+            </label>
+            <input
+              v-model="protocolEditor.agUiUrl"
+              type="text"
+              class="input"
+              placeholder="https://..."
+            />
+          </div>
+
+          <div
+            v-else-if="protocolEditor.protocolEditorKind === 'openai-chat-completions'"
+            class="grid grid-cols-1 md:grid-cols-3 gap-3"
+          >
+            <div>
+              <label class="block text-xs font-medium text-text-secondary mb-1">
+                {{ t('agentChatUrl') }}
+              </label>
+              <input
+                v-model="protocolEditor.chatUrl"
+                type="text"
+                class="input"
+                placeholder="https://.../v1/chat/completions"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-text-secondary mb-1">
+                {{ t('agentChatModel') }}
+              </label>
+              <input v-model="protocolEditor.chatModel" type="text" class="input" />
+            </div>
+            <div class="flex items-end pb-2">
+              <label class="flex items-center gap-2 text-sm text-text-primary">
+                <input v-model="protocolEditor.chatStreaming" type="checkbox" class="w-3.5 h-3.5" />
+                {{ t('agentChatStreaming') }}
+              </label>
+            </div>
+          </div>
+
+          <div v-else-if="protocolEditor.protocolEditorKind === 'a2a'" class="space-y-1">
+            <label class="block text-xs font-medium text-text-secondary mb-1">
+              {{ t('agentCardJson') }}
+            </label>
+            <textarea v-model="protocolEditor.agentCard" rows="5" class="input font-mono text-xs" />
+          </div>
+
+          <div v-else-if="protocolEditor.protocolEditorKind === 'custom'" class="space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-text-secondary mb-1">
+                  {{ t('agentCustomProtocol') }}
+                </label>
+                <input v-model="protocolEditor.customProtocol" type="text" class="input" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-text-secondary mb-1">
+                  {{ t('agentCustomProtocolVersion') }}
+                </label>
+                <input v-model="protocolEditor.customProtocolVersion" type="text" class="input" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-text-secondary mb-1">
+                  {{ t('agentDescriptorMediaType') }}
+                </label>
+                <input
+                  v-model="protocolEditor.customDescriptorMediaType"
+                  type="text"
+                  class="input"
+                />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-text-secondary mb-1">
+                {{ t('agentNativeDescriptor') }}
+              </label>
+              <textarea
+                v-model="protocolEditor.customNativeDescriptor"
+                rows="4"
+                class="input font-mono text-xs"
+              />
+            </div>
+          </div>
+
+          <div v-else class="space-y-1">
+            <label class="block text-xs font-medium text-text-secondary mb-1">
+              {{ t('agentCallInterfaces') }} (JSON)
+            </label>
+            <textarea
+              v-model="protocolEditor.callInterfacesRaw"
+              rows="5"
+              class="input font-mono text-xs"
+            />
+          </div>
+
+          <div v-if="protocolEditor.protocolEditorKind !== 'raw'" class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-medium text-text-secondary">
+                {{ t('agentDeclaredEndpoints') }}
+              </label>
+              <button type="button" class="btn btn-ghost btn-sm" @click="addDeclaredEndpoint">
+                <Plus class="w-3.5 h-3.5" />
+                {{ t('agentAddEndpoint') }}
+              </button>
+            </div>
+            <div
+              v-for="(endpoint, index) in protocolEditor.declaredEndpoints"
+              :key="index"
+              class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center"
+            >
+              <input
+                v-model="endpoint.uri"
+                class="input md:col-span-5 text-xs"
+                :placeholder="t('agentEndpointUri')"
+              />
+              <input
+                v-model="endpoint.transport"
+                class="input md:col-span-3 text-xs"
+                :placeholder="t('agentEndpointTransport')"
+              />
+              <input
+                v-model.number="endpoint.priority"
+                type="number"
+                class="input md:col-span-1 text-xs"
+                :title="t('agentEndpointPriority')"
+              />
+              <input
+                v-model.number="endpoint.weight"
+                type="number"
+                class="input md:col-span-1 text-xs"
+                :title="t('agentEndpointWeight')"
+              />
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm text-danger md:col-span-2"
+                @click="protocolEditor.declaredEndpoints.splice(index, 1)"
+              >
+                <Trash2 class="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div v-if="runtimeEndpoints.length > 0" class="space-y-1">
+            <label class="block text-xs font-medium text-text-secondary">
+              {{ t('agentRuntimeEndpoints') }}
+            </label>
+            <div
+              v-for="(endpoint, index) in runtimeEndpoints"
+              :key="index"
+              class="flex items-center gap-2 text-xs font-mono p-2 rounded bg-bg-tertiary"
+            >
+              <span class="badge badge-info text-[9px]">{{ endpoint.transport }}</span>
+              <span class="text-text-primary truncate">{{ endpoint.uri }}</span>
+            </div>
+          </div>
+          <p v-else-if="runtimeEndpointsLoaded" class="text-xs text-text-tertiary">
+            {{ t('agentNoRuntimeEndpoints') }}
+          </p>
+          <p v-if="protocolError" class="text-xs text-danger">{{ protocolError }}</p>
+        </div>
+
         <!-- Actions -->
         <div class="flex items-center justify-end gap-3 pt-3 border-t border-border">
           <button @click="goBack" class="btn btn-secondary">
@@ -269,12 +470,21 @@
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { ArrowLeft, Loader2, Plus, Trash2 } from '@lucide/vue'
+import { ArrowLeft, Loader2, Plus, Trash2, Radio } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import batataApi from '@/api/batata'
+import { agentApi } from '@/api/agent'
+import {
+  PROTOCOL_PRESETS,
+  createProtocolEditor,
+  callInterfacesToEditor,
+  serializeCallInterfaces,
+  type ProtocolEditorValue,
+} from '@/components/ai/agent/protocol-editor'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
 import type { Namespace, AgentPayload, AgentCapabilities } from '@/types'
+import type { AgentEndpoint } from '@/types/agent'
 
 const props = defineProps<{
   namespace: Namespace
@@ -341,6 +551,38 @@ const form = reactive({
   tags: '',
 })
 
+// Protocol editor + runtime endpoints (console-ui-next parity)
+const protocolEditor = reactive<ProtocolEditorValue>(createProtocolEditor('a2a'))
+const runtimeEndpoints = ref<AgentEndpoint[]>([])
+const runtimeEndpointsLoaded = ref(false)
+const protocolError = ref('')
+
+const addDeclaredEndpoint = () => {
+  protocolEditor.declaredEndpoints.push({ uri: '', transport: 'HTTP' })
+}
+
+const loadRuntimeEndpoints = async () => {
+  protocolError.value = ''
+  runtimeEndpointsLoaded.value = false
+  try {
+    const namespaceId = (route.query.namespace as string) || props.namespace?.namespace || 'public'
+    const res = await agentApi.getRuntimeEndpoints({
+      namespaceId,
+      agentName: form.name,
+      version: form.version || '1.0.0',
+      protocol:
+        protocolEditor.protocolEditorKind === 'raw' ? 'a2a' : protocolEditor.protocolEditorKind,
+    })
+    const snapshot = res.data.data?.runtimeEndpointSnapshot
+    const sets = snapshot?.callInterface?.endpointSets || []
+    runtimeEndpoints.value = sets.flatMap((set) => set.endpoints || [])
+    runtimeEndpointsLoaded.value = true
+  } catch (err) {
+    logger.error('Failed to load runtime endpoints:', err)
+    toast.apiError(err)
+  }
+}
+
 // Computed
 const isEdit = computed(() => !!route.query.name)
 
@@ -396,6 +638,21 @@ const fetchAgent = async () => {
         video: !!agent.capabilities.video,
       })
     }
+    if (form.version) {
+      try {
+        const versionRes = await agentApi.getVersion({
+          namespaceId: namespace,
+          agentName: name,
+          version: form.version,
+        })
+        const callInterfaces = versionRes.data.data?.callInterfaces
+        if (callInterfaces?.length) {
+          Object.assign(protocolEditor, callInterfacesToEditor(callInterfaces))
+        }
+      } catch (err) {
+        logger.debug('Agent version detail not available:', err)
+      }
+    }
   } catch (error) {
     logger.error('Failed to fetch agent:', error)
   } finally {
@@ -416,6 +673,10 @@ const goBack = () => {
 }
 
 const buildPayload = (): AgentPayload => ({
+  ...(protocolEditor.protocolEditorKind !== 'a2a' ||
+  protocolEditor.declaredEndpoints.some((e) => e.uri)
+    ? { callInterfaces: serializeCallInterfaces(protocolEditor) }
+    : {}),
   card: {
     name: form.name,
     displayName: form.displayName || undefined,
@@ -454,6 +715,7 @@ const handleSubmit = async () => {
     return
   }
 
+  protocolError.value = ''
   saving.value = true
   try {
     const payload = buildPayload()
@@ -469,6 +731,7 @@ const handleSubmit = async () => {
     router.push('/agents')
   } catch (error) {
     logger.error('Failed to save agent:', error)
+    protocolError.value = error instanceof Error ? error.message : ''
     toast.apiError(error)
   } finally {
     saving.value = false

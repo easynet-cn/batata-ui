@@ -11,7 +11,7 @@
           <RefreshCw class="w-3.5 h-3.5" />
           {{ t('refresh') }}
         </button>
-        <RouterLink to="/consul/acl/policy/new" class="btn btn-primary btn-sm">
+        <RouterLink v-if="canWriteACL" to="/consul/acl/policy/new" class="btn btn-primary btn-sm">
           <Plus class="w-3.5 h-3.5" />
           {{ t('createPolicy') }}
         </RouterLink>
@@ -21,7 +21,7 @@
     <!-- Search & Filter Bar -->
     <div class="card">
       <div class="p-3">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
             <div class="relative">
               <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
@@ -38,6 +38,12 @@
               <option value="">{{ t('consulFilterAll') }}</option>
               <option value="management">{{ t('globalManagement') }}</option>
               <option value="standard">{{ t('consulServiceKindService') }}</option>
+            </select>
+          </div>
+          <div>
+            <select v-model="dcFilter" class="input" :aria-label="t('consulDatacenterFilter')">
+              <option value="">{{ t('allDatacenters') }}</option>
+              <option v-for="dc in store.datacenters" :key="dc" :value="dc">{{ dc }}</option>
             </select>
           </div>
           <div>
@@ -103,12 +109,13 @@
                   <RouterLink
                     :to="`/consul/acl/policy/${policy.ID}/edit`"
                     class="btn btn-ghost btn-sm text-text-secondary"
-                    :title="t('edit')"
+                    :title="canWriteACL ? t('edit') : t('view')"
                   >
-                    <Pencil class="w-3.5 h-3.5" />
+                    <Pencil v-if="canWriteACL" class="w-3.5 h-3.5" />
+                    <Eye v-else class="w-3.5 h-3.5" />
                   </RouterLink>
                   <button
-                    v-if="!isBuiltIn(policy)"
+                    v-if="!isBuiltIn(policy) && canWriteACL"
                     @click="handleDelete(policy)"
                     class="btn btn-ghost btn-sm text-danger"
                     :title="t('delete')"
@@ -116,7 +123,7 @@
                     <Trash2 class="w-3.5 h-3.5" />
                   </button>
                   <button
-                    v-else
+                    v-else-if="isBuiltIn(policy)"
                     class="btn btn-ghost btn-sm text-text-tertiary cursor-not-allowed"
                     :title="t('cannotDeleteBuiltIn')"
                     disabled
@@ -158,9 +165,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Plus, RefreshCw, Trash2, Pencil, Loader2, Search } from '@lucide/vue'
+import { Plus, RefreshCw, Trash2, Pencil, Loader2, Search, Eye } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
+import { useConsulACLStore } from '@/stores/consul-acl'
+import { useConsulAbilities } from '@/composables/useConsulAbilities'
+import { useConsulLiveList } from '@/composables/useConsulLiveList'
 import consulApi from '@/api/consul'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
@@ -169,12 +179,14 @@ import type { ConsulACLPolicy } from '@/types/consul'
 
 const { t } = useI18n()
 const store = useConsulStore()
+const { canWriteACL } = useConsulAbilities()
 
 // State
 const showDeleteModal = ref(false)
 const policyToDelete = ref<ConsulACLPolicy | null>(null)
 const searchQuery = ref('')
 const kindFilter = ref('')
+const dcFilter = ref('')
 const sortBy = ref('name-asc')
 
 const BUILTIN_NAMES = ['global-management', 'builtin/global-read-only']
@@ -203,6 +215,13 @@ const filteredPolicies = computed(() => {
         policies = policies.filter((p) => !isBuiltIn(p))
         break
     }
+  }
+
+  // Policies without an explicit Datacenters restriction apply to every DC.
+  if (dcFilter.value) {
+    policies = policies.filter(
+      (p) => !p.Datacenters?.length || p.Datacenters.includes(dcFilter.value),
+    )
   }
 
   return policies
@@ -251,7 +270,17 @@ async function confirmDelete() {
 }
 
 // Lifecycle
+const aclStore = useConsulACLStore()
+const liveList = useConsulLiveList({
+  indexKey: 'acl-policies',
+  queryFn: (params, signal) => aclStore.fetchACLPolicies(params, signal),
+  onPlainFetch: loadPolicies,
+})
+
 onMounted(() => {
-  loadPolicies()
+  liveList.initialize()
+  if (store.datacenters.length === 0) {
+    store.fetchDatacenters().catch((err) => logger.error('Failed to fetch datacenters:', err))
+  }
 })
 </script>

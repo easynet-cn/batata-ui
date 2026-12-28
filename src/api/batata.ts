@@ -18,6 +18,7 @@ import type {
   ClusterLeader,
   ClusterNodeStateUpdate,
   ServerState,
+  VisibilityAuthorizationRequest,
   UserInfo,
   RoleInfo,
   PermissionInfo,
@@ -912,6 +913,10 @@ class BatataApi {
     })
   }
 
+  async getServerGuide() {
+    return this.instance.get<BatataResponse<string>>('/server/guide')
+  }
+
   // ============================================
   // Cluster management API
   // ============================================
@@ -937,6 +942,13 @@ class BatataApi {
 
   async refreshClusterSelf() {
     return this.instance.post<BatataResponse<boolean>>('/core/cluster/self/refresh')
+  }
+
+  /** Remove one or more nodes from the cluster (Nacos v3 /core/cluster/server/leave). */
+  async leaveClusterNodes(addresses: string[]) {
+    return this.instance.post<BatataResponse<string>>('/core/cluster/server/leave', addresses, {
+      headers: { 'Content-Type': 'application/json' },
+    })
   }
 
   // ============================================
@@ -981,6 +993,24 @@ class BatataApi {
   async deleteUser(username: string) {
     return this.getAuthInstance().delete<BatataResponse>('/user', {
       params: { username },
+    })
+  }
+
+  /** Grant read/read-write visibility on a resource to a user (Nacos v3 /v3/auth/visibility). */
+  async grantVisibility(data: VisibilityAuthorizationRequest) {
+    const form = new URLSearchParams()
+    for (const [key, value] of Object.entries(data)) {
+      if (value !== undefined && value !== null) form.append(key, value)
+    }
+    return this.getAuthInstance().post<BatataResponse<string>>('/visibility', form, {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    })
+  }
+
+  /** Revoke a previously granted visibility authorization. */
+  async revokeVisibility(data: VisibilityAuthorizationRequest) {
+    return this.getAuthInstance().delete<BatataResponse<string>>('/visibility', {
+      params: data,
     })
   }
 
@@ -1199,9 +1229,14 @@ class BatataApi {
     })
   }
 
-  async updatePluginStatus(pluginType: string, pluginName: string, enabled: boolean) {
+  async updatePluginStatus(
+    pluginType: string,
+    pluginName: string,
+    enabled: boolean,
+    localOnly = false,
+  ) {
     return this.instance.put<BatataResponse>('/plugin/status', null, {
-      params: { pluginType, pluginName, enabled },
+      params: { pluginType, pluginName, enabled, localOnly },
     })
   }
 
@@ -1209,11 +1244,13 @@ class BatataApi {
     pluginType: string,
     pluginName: string,
     pluginConfig: PluginConfigPayload,
+    localOnly = false,
   ) {
     return this.instance.put<BatataResponse>('/plugin/config', {
       pluginType,
       pluginName,
       config: pluginConfig,
+      localOnly,
     })
   }
 

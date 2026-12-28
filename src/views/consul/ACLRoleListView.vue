@@ -11,7 +11,7 @@
           <RefreshCw class="w-3.5 h-3.5" />
           {{ t('refresh') }}
         </button>
-        <RouterLink to="/consul/acl/role/new" class="btn btn-primary btn-sm">
+        <RouterLink v-if="canWriteACL" to="/consul/acl/role/new" class="btn btn-primary btn-sm">
           <Plus class="w-3.5 h-3.5" />
           {{ t('createRole') }}
         </RouterLink>
@@ -91,11 +91,13 @@
                   <RouterLink
                     :to="`/consul/acl/role/${role.ID}/edit`"
                     class="btn btn-ghost btn-sm text-text-secondary"
-                    :title="t('edit')"
+                    :title="canWriteACL ? t('edit') : t('view')"
                   >
-                    <Pencil class="w-3.5 h-3.5" />
+                    <Pencil v-if="canWriteACL" class="w-3.5 h-3.5" />
+                    <Eye v-else class="w-3.5 h-3.5" />
                   </RouterLink>
                   <button
+                    v-if="canWriteACL"
                     @click="handleDelete(role)"
                     class="btn btn-ghost btn-sm text-danger"
                     :title="t('delete')"
@@ -137,9 +139,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Plus, RefreshCw, Trash2, Pencil, Loader2, Search } from '@lucide/vue'
+import { Plus, RefreshCw, Trash2, Pencil, Loader2, Search, Eye } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
+import { useConsulACLStore } from '@/stores/consul-acl'
+import { useConsulAbilities } from '@/composables/useConsulAbilities'
+import { useConsulLiveList } from '@/composables/useConsulLiveList'
 import consulApi from '@/api/consul'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
@@ -148,6 +153,7 @@ import type { ConsulACLRole } from '@/types/consul'
 
 const { t } = useI18n()
 const store = useConsulStore()
+const { canWriteACL } = useConsulAbilities()
 
 // State
 const showDeleteModal = ref(false)
@@ -215,7 +221,14 @@ async function confirmDelete() {
 }
 
 // Lifecycle
+const aclStore = useConsulACLStore()
+const liveList = useConsulLiveList({
+  indexKey: 'acl-roles',
+  queryFn: (params, signal) => aclStore.fetchACLRoles(params, signal),
+  onPlainFetch: loadRoles,
+})
+
 onMounted(() => {
-  loadRoles()
+  liveList.initialize()
 })
 </script>

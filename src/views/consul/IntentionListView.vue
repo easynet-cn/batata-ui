@@ -11,7 +11,7 @@
           <RefreshCw class="w-3.5 h-3.5" />
           {{ t('refresh') }}
         </button>
-        <button @click="openCreateModal" class="btn btn-primary btn-sm">
+        <button v-if="canWriteIntentions" @click="openCreateModal" class="btn btn-primary btn-sm">
           <Plus class="w-3.5 h-3.5" />
           {{ t('createIntention') }}
         </button>
@@ -78,22 +78,34 @@
                 <div class="flex items-center gap-1.5">
                   <ArrowRightFromLine class="w-3.5 h-3.5 text-text-tertiary" />
                   <span class="font-medium text-text-primary">{{ intention.SourceName }}</span>
+                  <span v-if="intention.SourceNS" class="text-xs text-text-tertiary">
+                    ns:{{ intention.SourceNS }}
+                  </span>
+                  <span v-if="intention.SourcePartition" class="text-xs text-text-tertiary">
+                    part:{{ intention.SourcePartition }}
+                  </span>
                 </div>
               </td>
               <td>
                 <div class="flex items-center gap-1.5">
                   <ArrowRightToLine class="w-3.5 h-3.5 text-text-tertiary" />
                   <span class="font-medium text-text-primary">{{ intention.DestinationName }}</span>
+                  <span v-if="intention.DestinationNS" class="text-xs text-text-tertiary">
+                    ns:{{ intention.DestinationNS }}
+                  </span>
+                  <span v-if="intention.DestinationPartition" class="text-xs text-text-tertiary">
+                    part:{{ intention.DestinationPartition }}
+                  </span>
                 </div>
               </td>
               <td>
-                <span
-                  :class="
-                    intention.Action === 'allow' ? 'badge badge-success' : 'badge badge-danger'
-                  "
-                >
-                  {{ intention.Action === 'allow' ? t('allow') : t('deny') }}
+                <span v-if="intention.Action === 'allow'" class="badge badge-success">
+                  {{ t('allow') }}
                 </span>
+                <span v-else-if="intention.Action === 'deny'" class="badge badge-danger">
+                  {{ t('deny') }}
+                </span>
+                <span v-else class="badge badge-info">{{ t('consulApplicationAware') }}</span>
               </td>
               <td>
                 <span class="text-text-secondary">{{ intention.Precedence }}</span>
@@ -106,11 +118,13 @@
                   <button
                     @click="handleEdit(intention)"
                     class="btn btn-ghost btn-sm text-text-secondary"
-                    :title="t('edit')"
+                    :title="canWriteIntentions ? t('edit') : t('view')"
                   >
-                    <Pencil class="w-3.5 h-3.5" />
+                    <Pencil v-if="canWriteIntentions" class="w-3.5 h-3.5" />
+                    <Eye v-else class="w-3.5 h-3.5" />
                   </button>
                   <button
+                    v-if="canWriteIntentions"
                     @click="handleDelete(intention)"
                     class="btn btn-ghost btn-sm text-danger"
                     :title="t('delete')"
@@ -131,206 +145,299 @@
       :title="isEditing ? t('editIntention') : t('createIntention')"
       :submit-text="isEditing ? t('updateIntention') : t('create')"
       :loading="saving"
+      :submit-disabled="isManagedByCRD || !canWriteIntentions"
       @submit="submitCreate"
     >
       <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-text-primary mb-1">
-            {{ t('sourceService') }} <span class="text-danger">*</span>
-          </label>
-          <input
-            v-model="createForm.SourceName"
-            type="text"
-            class="input"
-            placeholder="web"
-            :disabled="isEditing"
-          />
+        <!-- CRD managed read-only notice (upstream Consul::Intention::Notice::CustomResource) -->
+        <div
+          v-if="isManagedByCRD"
+          class="p-3 border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 rounded-lg text-xs"
+        >
+          <p class="font-medium text-text-primary">{{ t('consulManagedByCRD') }}</p>
+          <p class="text-text-secondary mt-0.5">{{ t('consulManagedByCRDDesc') }}</p>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-text-primary mb-1">
-            {{ t('consulSourcePeer') }}
-          </label>
-          <input
-            v-model="createForm.SourcePeer"
-            type="text"
-            class="input"
-            :placeholder="t('consulSourcePeerPlaceholder')"
-            :disabled="isEditing"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-text-primary mb-1">
-            {{ t('destinationService') }} <span class="text-danger">*</span>
-          </label>
-          <input
-            v-model="createForm.DestinationName"
-            type="text"
-            class="input"
-            placeholder="api"
-            :disabled="isEditing"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-text-primary mb-1">
-            {{ t('action') }} <span class="text-danger">*</span>
-          </label>
-          <select v-model="createForm.Action" class="input">
-            <option value="allow">{{ t('allow') }}</option>
-            <option value="deny">{{ t('deny') }}</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-text-primary mb-1">
-            {{ t('description') }}
-          </label>
-          <input
-            v-model="createForm.Description"
-            type="text"
-            class="input"
-            :placeholder="t('descriptionPlaceholder')"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-text-primary mb-1">
-            {{ t('l7Permissions') }}
-          </label>
-          <div class="space-y-2 border border-border rounded-xl p-3">
-            <div
-              v-for="(perm, idx) in l7Permissions"
-              :key="idx"
-              class="p-2 border border-border rounded-lg space-y-2"
-            >
-              <div class="flex items-center justify-between">
-                <select v-model="perm.Action" class="input w-28">
-                  <option value="allow">{{ t('allow') }}</option>
-                  <option value="deny">{{ t('deny') }}</option>
-                </select>
-                <button
-                  @click="l7Permissions.splice(idx, 1)"
-                  class="btn btn-ghost btn-sm text-danger"
-                >
-                  <Trash2 class="w-3 h-3" />
-                </button>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] text-text-tertiary mb-0.5">{{
-                    t('httpPathMatch')
-                  }}</label>
-                  <select v-model="perm.HTTP.PathType" class="input text-xs">
-                    <option value="">-</option>
-                    <option value="PathExact">Exact</option>
-                    <option value="PathPrefix">Prefix</option>
-                    <option value="PathRegex">Regex</option>
+        <fieldset :disabled="isManagedByCRD || !canWriteIntentions" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-text-primary mb-1">
+              {{ t('sourceService') }} <span class="text-danger">*</span>
+            </label>
+            <input
+              v-model="createForm.SourceName"
+              type="text"
+              class="input"
+              placeholder="web"
+              list="consul-intention-services"
+              :disabled="isEditing"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-medium text-text-primary mb-1">
+                {{ t('consulSourceNamespace') }}
+              </label>
+              <input
+                v-model="createForm.SourceNS"
+                type="text"
+                class="input"
+                list="consul-intention-namespaces"
+                placeholder="default / *"
+                :disabled="isEditing"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-text-primary mb-1">
+                {{ t('consulSourcePartition') }}
+              </label>
+              <input
+                v-model="createForm.SourcePartition"
+                type="text"
+                class="input"
+                list="consul-intention-partitions"
+                placeholder="default"
+                :disabled="isEditing"
+              />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-text-primary mb-1">
+              {{ t('consulSourcePeer') }}
+            </label>
+            <input
+              v-model="createForm.SourcePeer"
+              type="text"
+              class="input"
+              :placeholder="t('consulSourcePeerPlaceholder')"
+              :disabled="isEditing"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-text-primary mb-1">
+              {{ t('destinationService') }} <span class="text-danger">*</span>
+            </label>
+            <input
+              v-model="createForm.DestinationName"
+              type="text"
+              class="input"
+              placeholder="api"
+              list="consul-intention-services"
+              :disabled="isEditing"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-medium text-text-primary mb-1">
+                {{ t('consulDestinationNamespace') }}
+              </label>
+              <input
+                v-model="createForm.DestinationNS"
+                type="text"
+                class="input"
+                list="consul-intention-namespaces"
+                placeholder="default / *"
+                :disabled="isEditing"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-text-primary mb-1">
+                {{ t('consulDestinationPartition') }}
+              </label>
+              <input
+                v-model="createForm.DestinationPartition"
+                type="text"
+                class="input"
+                list="consul-intention-partitions"
+                placeholder="default"
+                :disabled="isEditing"
+              />
+            </div>
+          </div>
+          <datalist id="consul-intention-services">
+            <option v-for="name in serviceSuggestions" :key="name" :value="name" />
+          </datalist>
+          <datalist id="consul-intention-namespaces">
+            <option v-for="name in namespaceSuggestions" :key="name" :value="name" />
+          </datalist>
+          <datalist id="consul-intention-partitions">
+            <option v-for="name in partitionSuggestions" :key="name" :value="name" />
+          </datalist>
+          <div>
+            <label class="block text-xs font-medium text-text-primary mb-1">
+              {{ t('action') }} <span class="text-danger">*</span>
+            </label>
+            <select v-model="createForm.Action" class="input" @change="handleActionChange">
+              <option value="allow">{{ t('allow') }}</option>
+              <option value="deny">{{ t('deny') }}</option>
+              <option value="">{{ t('consulApplicationAware') }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-text-primary mb-1">
+              {{ t('description') }}
+            </label>
+            <input
+              v-model="createForm.Description"
+              type="text"
+              class="input"
+              :placeholder="t('descriptionPlaceholder')"
+            />
+          </div>
+          <div v-if="createForm.Action === ''" class="text-xs text-primary">
+            {{ t('consulApplicationAware') }}
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-text-primary mb-1">
+              {{ t('l7Permissions') }}
+            </label>
+            <div class="space-y-2 border border-border rounded-xl p-3">
+              <div
+                v-for="(perm, idx) in l7Permissions"
+                :key="idx"
+                class="p-2 border border-border rounded-lg space-y-2"
+              >
+                <div class="flex items-center justify-between">
+                  <select v-model="perm.Action" class="input w-28">
+                    <option value="allow">{{ t('allow') }}</option>
+                    <option value="deny">{{ t('deny') }}</option>
                   </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] text-text-tertiary mb-0.5">{{
-                    t('httpPath')
-                  }}</label>
-                  <input
-                    v-model="perm.HTTP.PathValue"
-                    type="text"
-                    class="input text-xs"
-                    placeholder="/"
-                  />
-                </div>
-              </div>
-              <div>
-                <label class="block text-[10px] text-text-tertiary mb-0.5">{{
-                  t('httpMethods')
-                }}</label>
-                <div class="flex flex-wrap gap-1">
-                  <label
-                    v-for="method in ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS']"
-                    :key="method"
-                    class="flex items-center gap-1 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      :value="method"
-                      v-model="perm.HTTP.Methods"
-                      class="w-3 h-3 rounded"
-                    />
-                    <span class="text-[10px] text-text-primary">{{ method }}</span>
-                  </label>
-                </div>
-              </div>
-              <div>
-                <label class="block text-[10px] text-text-tertiary mb-0.5">{{
-                  t('httpHeaders')
-                }}</label>
-                <div class="space-y-1.5">
-                  <div
-                    v-for="(hdr, hIdx) in perm.HTTP.Header"
-                    :key="hIdx"
-                    class="flex items-center gap-1.5"
-                  >
-                    <input
-                      v-model="hdr.Name"
-                      type="text"
-                      class="input text-xs flex-1"
-                      :placeholder="t('headerName')"
-                    />
-                    <select v-model="hdr.MatchType" class="input text-xs w-24">
-                      <option value="Exact">{{ t('headerMatchExact') }}</option>
-                      <option value="Prefix">{{ t('headerMatchPrefix') }}</option>
-                      <option value="Suffix">{{ t('headerMatchSuffix') }}</option>
-                      <option value="Contains">{{ t('headerMatchContains') }}</option>
-                      <option value="Regex">{{ t('headerMatchRegex') }}</option>
-                      <option value="Present">{{ t('headerMatchPresent') }}</option>
-                    </select>
-                    <input
-                      v-if="hdr.MatchType !== 'Present'"
-                      v-model="hdr.Value"
-                      type="text"
-                      class="input text-xs flex-1"
-                      :placeholder="t('headerValue')"
-                    />
-                    <label class="flex items-center gap-0.5 shrink-0 cursor-pointer">
-                      <input type="checkbox" v-model="hdr.Invert" class="w-3 h-3 rounded" />
-                      <span class="text-[10px] text-text-tertiary">{{ t('headerInvert') }}</span>
-                    </label>
-                    <button
-                      @click="perm.HTTP.Header.splice(hIdx, 1)"
-                      class="btn btn-ghost btn-sm text-danger shrink-0"
-                    >
-                      <Trash2 class="w-3 h-3" />
-                    </button>
-                  </div>
                   <button
-                    @click="
-                      perm.HTTP.Header.push({
-                        Name: '',
-                        MatchType: 'Exact',
-                        Value: '',
-                        Invert: false,
-                      })
-                    "
-                    class="btn btn-ghost btn-sm text-primary"
+                    @click="l7Permissions.splice(idx, 1)"
+                    class="btn btn-ghost btn-sm text-danger"
                   >
-                    <Plus class="w-3 h-3" />
-                    {{ t('addHeader') }}
+                    <Trash2 class="w-3 h-3" />
                   </button>
                 </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] text-text-tertiary mb-0.5">{{
+                      t('httpPathMatch')
+                    }}</label>
+                    <select v-model="perm.HTTP.PathType" class="input text-xs">
+                      <option value="">-</option>
+                      <option value="PathExact">Exact</option>
+                      <option value="PathPrefix">Prefix</option>
+                      <option value="PathRegex">Regex</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] text-text-tertiary mb-0.5">{{
+                      t('httpPath')
+                    }}</label>
+                    <input
+                      v-model="perm.HTTP.PathValue"
+                      type="text"
+                      class="input text-xs"
+                      placeholder="/"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] text-text-tertiary mb-0.5">{{
+                    t('httpMethods')
+                  }}</label>
+                  <div class="flex flex-wrap gap-1">
+                    <label
+                      v-for="method in ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS']"
+                      :key="method"
+                      class="flex items-center gap-1 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        :value="method"
+                        v-model="perm.HTTP.Methods"
+                        class="w-3 h-3 rounded"
+                      />
+                      <span class="text-[10px] text-text-primary">{{ method }}</span>
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] text-text-tertiary mb-0.5">{{
+                    t('httpHeaders')
+                  }}</label>
+                  <div class="space-y-1.5">
+                    <div
+                      v-for="(hdr, hIdx) in perm.HTTP.Header"
+                      :key="hIdx"
+                      class="flex items-center gap-1.5"
+                    >
+                      <input
+                        v-model="hdr.Name"
+                        type="text"
+                        class="input text-xs flex-1"
+                        :placeholder="t('headerName')"
+                      />
+                      <select v-model="hdr.MatchType" class="input text-xs w-24">
+                        <option value="Exact">{{ t('headerMatchExact') }}</option>
+                        <option value="Prefix">{{ t('headerMatchPrefix') }}</option>
+                        <option value="Suffix">{{ t('headerMatchSuffix') }}</option>
+                        <option value="Contains">{{ t('headerMatchContains') }}</option>
+                        <option value="Regex">{{ t('headerMatchRegex') }}</option>
+                        <option value="Present">{{ t('headerMatchPresent') }}</option>
+                      </select>
+                      <input
+                        v-if="hdr.MatchType !== 'Present'"
+                        v-model="hdr.Value"
+                        type="text"
+                        class="input text-xs flex-1"
+                        :placeholder="t('headerValue')"
+                      />
+                      <label class="flex items-center gap-0.5 shrink-0 cursor-pointer">
+                        <input type="checkbox" v-model="hdr.Invert" class="w-3 h-3 rounded" />
+                        <span class="text-[10px] text-text-tertiary">{{ t('headerInvert') }}</span>
+                      </label>
+                      <button
+                        @click="perm.HTTP.Header.splice(hIdx, 1)"
+                        class="btn btn-ghost btn-sm text-danger shrink-0"
+                      >
+                        <Trash2 class="w-3 h-3" />
+                      </button>
+                    </div>
+                    <button
+                      @click="
+                        perm.HTTP.Header.push({
+                          Name: '',
+                          MatchType: 'Exact',
+                          Value: '',
+                          Invert: false,
+                        })
+                      "
+                      class="btn btn-ghost btn-sm text-primary"
+                    >
+                      <Plus class="w-3 h-3" />
+                      {{ t('addHeader') }}
+                    </button>
+                  </div>
+                </div>
               </div>
+              <button
+                @click="
+                  l7Permissions.push({
+                    Action: 'allow',
+                    HTTP: { PathType: '', PathValue: '', Methods: [], Header: [] },
+                  })
+                "
+                class="btn btn-ghost btn-sm text-primary"
+              >
+                <Plus class="w-3 h-3" />
+                {{ t('addPermission') }}
+              </button>
             </div>
-            <button
-              @click="
-                l7Permissions.push({
-                  Action: 'allow',
-                  HTTP: { PathType: '', PathValue: '', Methods: [], Header: [] },
-                })
-              "
-              class="btn btn-ghost btn-sm text-primary"
-            >
-              <Plus class="w-3 h-3" />
-              {{ t('addPermission') }}
-            </button>
           </div>
-        </div>
+        </fieldset>
       </div>
     </FormModal>
+
+    <!-- Action change warning (upstream consul-intention-action-warn-modal) -->
+    <ConfirmModal
+      v-model="showActionWarningModal"
+      :title="t('consulActionChangeWarningTitle')"
+      :confirm-text="t('consulChangeActionConfirm')"
+      danger
+      @confirm="confirmActionChange"
+    >
+      <p class="text-text-secondary">{{ t('consulActionChangeWarningDesc') }}</p>
+    </ConfirmModal>
 
     <!-- Delete Confirm Modal -->
     <ConfirmModal
@@ -358,7 +465,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import {
   Plus,
   RefreshCw,
@@ -368,9 +475,13 @@ import {
   ArrowRightFromLine,
   ArrowRightToLine,
   Search,
+  Eye,
 } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
+import { useConsulMeshStore } from '@/stores/consul-mesh'
+import { useConsulAbilities } from '@/composables/useConsulAbilities'
+import { useConsulLiveList } from '@/composables/useConsulLiveList'
 import consulApi from '@/api/consul'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
@@ -380,6 +491,7 @@ import type { ConsulIntention } from '@/types/consul'
 
 const { t } = useI18n()
 const store = useConsulStore()
+const { canWriteIntentions } = useConsulAbilities()
 
 // State
 const saving = ref(false)
@@ -390,6 +502,14 @@ const editingIntention = ref<ConsulIntention | null>(null)
 const intentionToDelete = ref<ConsulIntention | null>(null)
 const searchQuery = ref('')
 const actionFilter = ref('')
+const showActionWarningModal = ref(false)
+const pendingAction = ref<'' | 'allow' | 'deny'>('')
+const previousAction = ref<'' | 'allow' | 'deny'>('allow')
+const lastAppliedAction = ref<'' | 'allow' | 'deny'>('allow')
+const serviceSuggestions = ref<string[]>([])
+const namespaceSuggestions = ref<string[]>([])
+const partitionSuggestions = ref<string[]>([])
+const isManagedByCRD = computed(() => !!editingIntention.value?.IsManagedByCRD)
 
 const filteredIntentions = computed(() => {
   let intentions = store.intentions
@@ -410,9 +530,13 @@ const filteredIntentions = computed(() => {
 
 const createForm = reactive({
   SourceName: '',
+  SourceNS: '',
+  SourcePartition: '',
   SourcePeer: '',
   DestinationName: '',
-  Action: 'allow' as 'allow' | 'deny',
+  DestinationNS: '',
+  DestinationPartition: '',
+  Action: 'allow' as '' | 'allow' | 'deny',
   Description: '',
 })
 
@@ -434,6 +558,59 @@ interface L7Permission {
 }
 const l7Permissions = ref<L7Permission[]>([])
 
+// Upstream intention form fetches services, namespaces and partitions for suggestions.
+// Enterprise-only endpoints may fail on OSS; suggestions simply remain empty.
+async function loadSuggestions() {
+  try {
+    await store.fetchUIServices()
+    serviceSuggestions.value = store.uiServices.map((s) => s.Name)
+  } catch {
+    serviceSuggestions.value = []
+  }
+  try {
+    const ns = await consulApi.listNamespaces()
+    namespaceSuggestions.value = ['*', ...(ns.data || []).map((n) => n.Name)]
+  } catch {
+    namespaceSuggestions.value = []
+  }
+  try {
+    const partitions = await consulApi.listPartitions()
+    partitionSuggestions.value = (partitions.data || []).map((p) => p.Name)
+  } catch {
+    partitionSuggestions.value = []
+  }
+}
+
+function handleActionChange() {
+  const newAction = createForm.Action
+  previousAction.value = lastAppliedAction.value
+  // Switching to allow/deny discards L7 permissions (upstream action-warn-modal).
+  if (newAction !== '' && l7Permissions.value.length > 0) {
+    pendingAction.value = newAction
+    showActionWarningModal.value = true
+    return
+  }
+  if (newAction !== '') {
+    l7Permissions.value = []
+  }
+  lastAppliedAction.value = newAction
+}
+
+watch(showActionWarningModal, (open) => {
+  if (!open && pendingAction.value) {
+    createForm.Action = previousAction.value
+    pendingAction.value = ''
+  }
+})
+
+function confirmActionChange() {
+  createForm.Action = pendingAction.value
+  lastAppliedAction.value = createForm.Action
+  pendingAction.value = ''
+  l7Permissions.value = []
+  showActionWarningModal.value = false
+}
+
 // Actions
 async function loadIntentions() {
   try {
@@ -448,11 +625,17 @@ function openCreateModal() {
   isEditing.value = false
   editingIntention.value = null
   createForm.SourceName = ''
+  createForm.SourceNS = ''
+  createForm.SourcePartition = ''
   createForm.SourcePeer = ''
   createForm.DestinationName = ''
+  createForm.DestinationNS = ''
+  createForm.DestinationPartition = ''
   createForm.Action = 'allow'
+  lastAppliedAction.value = 'allow'
   createForm.Description = ''
   l7Permissions.value = []
+  loadSuggestions()
   showCreateModal.value = true
 }
 
@@ -463,9 +646,14 @@ async function handleEdit(intention: ConsulIntention) {
     const full = response.data
     editingIntention.value = full
     createForm.SourceName = full.SourceName
-    createForm.SourcePeer = (full as unknown as Record<string, string>).SourcePeer || ''
+    createForm.SourceNS = full.SourceNS || ''
+    createForm.SourcePartition = full.SourcePartition || ''
+    createForm.SourcePeer = full.SourcePeer || ''
     createForm.DestinationName = full.DestinationName
+    createForm.DestinationNS = full.DestinationNS || ''
+    createForm.DestinationPartition = full.DestinationPartition || ''
     createForm.Action = full.Action
+    lastAppliedAction.value = full.Action
     createForm.Description = full.Description || ''
     // Load L7 permissions if present
     const perms = (full as unknown as Record<string, unknown>).Permissions as
@@ -563,8 +751,12 @@ async function submitCreate() {
 
     const intentionData: Record<string, unknown> = {
       SourceName: createForm.SourceName,
+      SourceNS: createForm.SourceNS || undefined,
+      SourcePartition: createForm.SourcePartition || undefined,
       SourcePeer: createForm.SourcePeer || undefined,
       DestinationName: createForm.DestinationName,
+      DestinationNS: createForm.DestinationNS || undefined,
+      DestinationPartition: createForm.DestinationPartition || undefined,
       Action: createForm.Action,
       Description: createForm.Description || undefined,
     }
@@ -610,7 +802,14 @@ async function confirmDelete() {
 }
 
 // Lifecycle
+const meshStore = useConsulMeshStore()
+const liveList = useConsulLiveList({
+  indexKey: 'intentions',
+  queryFn: (params, signal) => meshStore.fetchIntentions(params, signal),
+  onPlainFetch: loadIntentions,
+})
+
 onMounted(() => {
-  loadIntentions()
+  liveList.initialize()
 })
 </script>

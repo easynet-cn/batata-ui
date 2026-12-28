@@ -138,8 +138,10 @@ onMounted(load)
           ><input v-model="form.value" class="input" />
         </div>
         <div>
-          <label class="block text-xs mb-1">{{ t('comment') }}</label
-          ><input v-model="form.comment" class="input" />
+          <label class="block text-xs mb-1">{{ t('comment') }}</label><input
+            v-model="form.comment"
+            class="input"
+          />
         </div>
         <div v-if="activeTab === 'configdb'">
           <label class="block text-xs mb-1">cluster</label

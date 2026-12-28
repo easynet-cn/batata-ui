@@ -220,6 +220,8 @@ import { ref, computed, onMounted } from 'vue'
 import { RefreshCw, Eye, Loader2, Search } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
+import { useConsulCatalogStore } from '@/stores/consul-catalog'
+import { useConsulLiveList } from '@/composables/useConsulLiveList'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
 import ConfirmModal from '@/components/common/ConfirmModal.vue'
@@ -332,8 +334,18 @@ const handleRefresh = () => {
   fetchHealthChecks()
 }
 
+const catalogStore = useConsulCatalogStore()
+const liveList = useConsulLiveList({
+  indexKey: 'health-checks',
+  queryFn: (params, signal) => catalogStore.fetchHealthChecks('any', undefined, params, signal),
+  onPlainFetch: fetchHealthChecks,
+  onData: (data) => {
+    allChecks.value = data || []
+  },
+})
+
 // Lifecycle
 onMounted(() => {
-  fetchHealthChecks()
+  liveList.initialize()
 })
 </script>

@@ -3,9 +3,17 @@
     <!-- Page Header -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">
-          {{ isEditMode ? t('editPolicy') : t('createPolicy') }}
-        </h1>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">
+            {{ isEditMode ? t('editPolicy') : t('createPolicy') }}
+          </h1>
+          <span
+            v-if="isBuiltIn"
+            class="badge bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400 text-[10px]"
+          >
+            {{ t('builtInPolicy') }}
+          </span>
+        </div>
         <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
           {{ isEditMode ? t('editPolicyDesc') : t('createPolicyDesc') }}
         </p>
@@ -131,6 +139,27 @@
         </div>
       </form>
     </div>
+
+    <!-- Applied to the following tokens (upstream policy/show.hbs) -->
+    <div
+      v-if="isEditMode && appliedTokens.length > 0"
+      class="p-6 bg-white rounded-2xl shadow-sm border border-gray-200 dark:bg-gray-900 dark:border-gray-800"
+    >
+      <h3 class="text-sm font-bold text-gray-700 dark:text-gray-300">
+        {{ t('consulAppliedToTokens') }}
+      </h3>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <RouterLink
+          v-for="token in appliedTokens"
+          :key="token.AccessorID"
+          :to="`/consul/acl/token/${token.AccessorID}/edit`"
+          class="badge badge-primary hover:opacity-80 font-mono text-xs"
+          :title="token.AccessorID"
+        >
+          {{ token.Name || `...${token.AccessorID.slice(-8)}` }}
+        </RouterLink>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -142,6 +171,7 @@ import { useI18n } from '@/i18n'
 import consulApi from '@/api/consul'
 import { logger } from '@/utils/logger'
 import CodeEditor from '@/components/common/CodeEditor.vue'
+import type { ConsulACLToken } from '@/types/consul'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -155,6 +185,9 @@ const saving = ref(false)
 const errorMsg = ref('')
 const dcScope = ref<'all' | 'scoped'>('all')
 const manualDatacenters = ref('')
+const appliedTokens = ref<ConsulACLToken[]>([])
+const BUILTIN_NAMES = ['global-management', 'builtin/global-read-only']
+const isBuiltIn = computed(() => BUILTIN_NAMES.includes(form.Name))
 
 const form = reactive({
   Name: '',
@@ -178,11 +211,24 @@ async function loadPolicyData() {
       dcScope.value = 'all'
       manualDatacenters.value = ''
     }
+    await loadAppliedTokens(policy.ID, policy.Name)
   } catch (err) {
     logger.error('Failed to load policy:', err)
     errorMsg.value = t('loadError')
   } finally {
     loadingDetail.value = false
+  }
+}
+
+async function loadAppliedTokens(id: string, name: string) {
+  try {
+    const response = await consulApi.listACLTokens()
+    appliedTokens.value = (response.data || []).filter((token) =>
+      (token.Policies || []).some((p) => p.ID === id || p.Name === name),
+    )
+  } catch (err) {
+    logger.error('Failed to load applied tokens:', err)
+    appliedTokens.value = []
   }
 }
 

@@ -46,13 +46,37 @@ export interface NavGroup {
 
 type Translate = (key: TranslationKeys) => string
 
-export function buildNacosNavGroups(t: Translate, isGlobalAdmin: boolean): NavGroup[] {
+export interface NavFeatures {
+  /** Mirrors console-ui-next sidebar.tsx function_mode / ai_enabled / copilot_enabled gating. */
+  configAvailable?: boolean
+  namingAvailable?: boolean
+  aiAvailable?: boolean
+  pluginAvailable?: boolean
+  copilotEnabled?: boolean
+}
+
+export function buildNacosNavGroups(
+  t: Translate,
+  isGlobalAdmin: boolean,
+  features: NavFeatures = {},
+): NavGroup[] {
+  const {
+    configAvailable = true,
+    namingAvailable = true,
+    aiAvailable = true,
+    pluginAvailable = true,
+    copilotEnabled = true,
+  } = features
+
   const groups: NavGroup[] = [
     {
       title: t('overview'),
       items: [{ path: '/', label: t('dashboard'), icon: LayoutDashboard }],
     },
-    {
+  ]
+
+  if (configAvailable) {
+    groups.push({
       title: t('configManagement'),
       items: [
         { path: '/configs', label: t('configList'), icon: FileCode },
@@ -60,15 +84,21 @@ export function buildNacosNavGroups(t: Translate, isGlobalAdmin: boolean): NavGr
         { path: '/config/listeners', label: t('listeningToQuery'), icon: Radio },
         { path: '/config/sync', label: t('configSync'), icon: RefreshCw },
       ],
-    },
-    {
+    })
+  }
+
+  if (namingAvailable) {
+    groups.push({
       title: t('serviceManagement'),
       items: [
         { path: '/services', label: t('serviceList'), icon: Server },
         { path: '/subscribers', label: t('subscriberList'), icon: Users },
       ],
-    },
-    {
+    })
+  }
+
+  if (aiAvailable) {
+    groups.push({
       title: t('aiRegistry'),
       items: [
         { path: '/skills', label: t('skills'), icon: Sparkles },
@@ -77,12 +107,15 @@ export function buildNacosNavGroups(t: Translate, isGlobalAdmin: boolean): NavGr
         { path: '/agentspecs', label: t('agentSpecs'), icon: Package },
         { path: '/mcp', label: t('mcpServers'), icon: Cpu },
       ],
-    },
-    {
+    })
+  }
+
+  if (pluginAvailable) {
+    groups.push({
       title: t('pluginManagement'),
       items: [{ path: '/plugins', label: t('plugins'), icon: Puzzle }],
-    },
-  ]
+    })
+  }
 
   // Authority control is admin-only
   if (isGlobalAdmin) {
@@ -96,17 +129,19 @@ export function buildNacosNavGroups(t: Translate, isGlobalAdmin: boolean): NavGr
     })
   }
 
-  groups.push({
-    title: '',
-    items: [
-      { path: '/namespaces', label: t('namespaces'), icon: Layers },
-      { path: '/cluster', label: t('cluster'), icon: Network },
-      { path: '/datacenters', label: t('multiDatacenter'), icon: Globe2 },
-      { path: '/tracing', label: t('tracing'), icon: Activity },
+  const platformItems: NavItem[] = [
+    { path: '/namespaces', label: t('namespaces'), icon: Layers },
+    { path: '/cluster', label: t('cluster'), icon: Network },
+    { path: '/datacenters', label: t('multiDatacenter'), icon: Globe2 },
+    { path: '/tracing', label: t('tracing'), icon: Activity },
+  ]
+  if (copilotEnabled) {
+    platformItems.push(
       { path: '/settings', label: t('settingCenter'), icon: Cog },
       { path: '/copilot-settings', label: t('copilotSettings'), icon: Sparkles },
-    ],
-  })
+    )
+  }
+  groups.push({ title: '', items: platformItems })
 
   return groups
 }

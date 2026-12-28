@@ -404,6 +404,17 @@
                 >
                   中文
                 </button>
+                <button
+                  @click="handlerChangeLanguage('ru')"
+                  :class="[
+                    'w-full text-left px-3 py-2 text-xs font-medium',
+                    language === 'ru'
+                      ? 'text-blue-600 dark:text-blue-400 font-bold bg-blue-50 dark:bg-blue-950/30'
+                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800',
+                  ]"
+                >
+                  Русский
+                </button>
               </div>
             </template>
           </div>
@@ -485,12 +496,17 @@
       <!-- Main Content Area -->
       <main id="main-content" class="flex-1 overflow-y-auto p-4 md:p-5 bg-gray-50 dark:bg-gray-950">
         <div v-if="!consoleUiEnabled" class="flex items-center justify-center h-full">
-          <div class="text-center space-y-3">
+          <div class="text-center space-y-3 max-w-md">
             <Settings2 class="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto" />
             <h2 class="text-lg font-semibold text-gray-500 dark:text-gray-400">
               {{ t('consoleUiDisabledTitle') }}
             </h2>
             <p class="text-sm text-gray-400 dark:text-gray-500">{{ t('consoleUiDisabledDesc') }}</p>
+            <div
+              v-if="guideMsg"
+              class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed text-left [&_a]:text-blue-600 [&_a]:underline [&_code]:bg-gray-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:font-mono [&_code]:text-xs"
+              v-html="guideMsg"
+            />
           </div>
         </div>
         <div v-else class="max-w-7xl mx-auto">
@@ -501,6 +517,9 @@
       </main>
     </div>
   </div>
+
+  <!-- Consul Token Selector (upstream Token Selector) -->
+  <TokenSwitchModal v-model="showTokenSwitchModal" @switched="handleTokenSwitched" />
 
   <!-- Change Password Modal -->
   <FormModal
@@ -602,10 +621,12 @@ import { settings, updateSettings } from '@/composables/useSettings'
 import { useProvider } from '@/composables/useProvider'
 import { useProviderSession } from '@/composables/useProviderSession'
 import { buildNacosNavGroups, buildApolloNavGroups } from './nav-config'
+import { useServerStore } from '@/stores/server'
 import { isActiveNavRoute } from './nav-matching'
 import { storage } from '@/composables/useStorage'
 import FormModal from '@/components/common/FormModal.vue'
 import ProviderMark from '@/components/common/ProviderMark.vue'
+import TokenSwitchModal from '@/components/consul/TokenSwitchModal.vue'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
 
@@ -769,6 +790,18 @@ const fetchNamespaces = async () => {
   }
 }
 
+const guideMsg = ref('')
+
+const fetchServerGuide = async () => {
+  try {
+    const response = await batataApi.getServerGuide()
+    guideMsg.value = response.data?.data || ''
+  } catch (err) {
+    logger.error('Failed to fetch server guide:', err)
+    guideMsg.value = ''
+  }
+}
+
 const fetchServerState = async () => {
   try {
     const response = await batataApi.getServerState()
@@ -802,6 +835,9 @@ const fetchServerState = async () => {
 
 onMounted(async () => {
   await fetchServerState()
+  if (!consoleUiEnabled.value) {
+    await fetchServerGuide()
+  }
   // Namespaces are a Batata/Nacos concept. Only fetch them in the batata provider;
   // fetching under consul/apollo would send a Batata API request whose independent
   // auth has no Batata token, triggering a global 401 redirect to /login.
@@ -818,10 +854,16 @@ const handlerChangeLanguage = (lang: Language) => {
   showLangMenu.value = false
 }
 
+const showTokenSwitchModal = ref(false)
+
 const handleSwitchToken = () => {
   showUserMenu.value = false
-  batataStore.logout()
-  router.push('/login')
+  showTokenSwitchModal.value = true
+}
+
+const handleTokenSwitched = () => {
+  // Reload the Consul workspace so all views use the newly selected token.
+  router.push('/consul/dashboard')
 }
 
 const handleLogout = () => {
@@ -904,7 +946,16 @@ const handleSwitchProvider = (p: ProviderType) => {
   if (p === 'batata' && authenticated) fetchNamespaces()
 }
 
-const nacosNavGroups = computed(() => buildNacosNavGroups(t, batataStore.isGlobalAdmin))
+const serverStore = useServerStore()
+const nacosNavGroups = computed(() =>
+  buildNacosNavGroups(t, batataStore.isGlobalAdmin, {
+    configAvailable: serverStore.configAvailable,
+    namingAvailable: serverStore.namingAvailable,
+    aiAvailable: serverStore.aiAvailable,
+    pluginAvailable: serverStore.pluginAvailable,
+    copilotEnabled: serverStore.copilotEnabled,
+  }),
+)
 
 const consulNavGroups = computed(() => {
   const groups = [

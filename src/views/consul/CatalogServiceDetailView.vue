@@ -13,10 +13,22 @@
           <p class="text-xs text-text-secondary mt-0.5">{{ t('backToServices') }}</p>
         </div>
       </div>
-      <button @click="handleRefresh" class="btn btn-secondary btn-sm" :disabled="loading">
-        <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
-        {{ t('refresh') }}
-      </button>
+      <div class="flex items-center gap-2">
+        <a
+          v-if="dashboardUrl"
+          :href="dashboardUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary btn-sm"
+        >
+          <ExternalLink class="w-3.5 h-3.5" />
+          {{ t('consulOpenDashboard') }}
+        </a>
+        <button @click="handleRefresh" class="btn btn-secondary btn-sm" :disabled="loading">
+          <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': loading }" />
+          {{ t('refresh') }}
+        </button>
+      </div>
     </div>
 
     <!-- Loading -->
@@ -470,7 +482,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
@@ -482,6 +494,7 @@ import {
   Tag,
   Shield,
   Eye,
+  ExternalLink,
 } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
@@ -509,18 +522,68 @@ const serviceNodes = ref<ConsulServiceNode[]>([])
 const expandedNodes = ref<Set<string>>(new Set())
 const instanceStatusFilter = ref<'all' | 'passing' | 'warning' | 'critical'>('all')
 
-// Tabs
+// Tabs (upstream dc/services/show.hbs visibility rules by service kind)
 type TabKey = 'instances' | 'health' | 'topology' | 'routing' | 'tags' | 'upstreams' | 'intentions'
 const activeTab = ref<TabKey>('instances')
-const tabs = computed(() => [
-  { key: 'instances' as TabKey, label: t('serviceInstances') },
-  { key: 'health' as TabKey, label: t('healthChecksList') },
-  { key: 'topology' as TabKey, label: t('consulTopology') },
-  { key: 'routing' as TabKey, label: t('consulRouting') },
-  { key: 'tags' as TabKey, label: t('consulServiceTags') },
-  { key: 'upstreams' as TabKey, label: t('consulUpstreamServices') },
-  { key: 'intentions' as TabKey, label: t('consulServiceIntentions') },
-])
+const serviceKind = computed(
+  () =>
+    serviceNodes.value[0]?.Service.Kind ||
+    consulStore.uiServices.find((s) => s.Name === serviceName.value)?.Kind ||
+    '',
+)
+const hasProxy = computed(() => serviceNodes.value.some((n) => !!n.Service.Proxy))
+const dashboardUrl = ref('')
+
+const tabs = computed(() => {
+  const kind = serviceKind.value
+  const list: Array<{ key: TabKey; label: string }> = [
+    { key: 'instances', label: t('serviceInstances') },
+    { key: 'health', label: t('healthChecksList') },
+  ]
+  if (!kind || kind === 'connect-proxy' || kind === 'ingress-gateway' || kind === 'api-gateway') {
+    list.push({ key: 'topology', label: t('consulTopology') })
+  }
+  if (!kind || kind === 'connect-proxy' || kind === 'terminating-gateway') {
+    list.push({ key: 'routing', label: t('consulRouting') })
+  }
+  if (kind !== 'mesh-gateway') {
+    list.push({ key: 'tags', label: t('consulServiceTags') })
+  }
+  if (!kind || kind === 'ingress-gateway' || hasProxy.value) {
+    list.push({ key: 'upstreams', label: t('consulUpstreamServices') })
+  }
+  if (kind !== 'terminating-gateway' && kind !== 'mesh-gateway') {
+    list.push({ key: 'intentions', label: t('consulServiceIntentions') })
+  }
+  return list
+})
+
+watch(tabs, (list) => {
+  if (!list.some((item) => item.key === activeTab.value)) {
+    activeTab.value = list[0]!.key
+  }
+})
+
+async function loadDashboardUrl() {
+  try {
+    const res = await consulApi.getAgentSelf()
+    const template = res.data?.Config?.UIConfig?.DashboardURLTemplates?.service
+    if (!template) return
+    const values: Record<string, string> = {
+      Datacenter: consulStore.currentDc || '',
+      'Service.Name': serviceName.value,
+      'Service.Namespace': '',
+      'Service.Partition': '',
+    }
+    dashboardUrl.value = template.replace(
+      /\{\{\s*([\w.]+)\s*\}\}/g,
+      (_, key: string) => values[key] ?? '',
+    )
+  } catch {
+    // Dashboard URL template is optional (agent:read may be unavailable).
+    dashboardUrl.value = ''
+  }
+}
 
 // Topology
 const topology = ref<ConsulServiceTopology | null>(null)
@@ -548,6 +611,7 @@ async function loadTopology() {
 }
 
 async function switchTab(tab: TabKey) {
+  if (!tabs.value.some((item) => item.key === tab)) return
   activeTab.value = tab
   if ((tab === 'topology' || tab === 'upstreams') && !topologyLoaded.value) {
     await loadTopology()
@@ -685,5 +749,6 @@ const goBack = () => {
 // Lifecycle
 onMounted(() => {
   fetchServiceDetail()
+  loadDashboardUrl()
 })
 </script>

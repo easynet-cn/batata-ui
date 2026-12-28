@@ -10,13 +10,45 @@
           {{ isEditMode ? t('editTokenDesc') : t('createTokenDesc') }}
         </p>
       </div>
-      <RouterLink
-        to="/consul/acl/tokens"
-        class="flex items-center gap-2 px-5 py-2 text-sm font-bold text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-      >
-        <ArrowLeft :size="16" />
-        {{ t('backToTokenList') }}
-      </RouterLink>
+      <div class="flex items-center gap-2">
+        <button
+          v-if="isEditMode && tokenId !== currentAccessorId"
+          type="button"
+          @click="showUseModal = true"
+          class="flex items-center gap-2 px-4 py-2 text-sm font-bold text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+        >
+          <LogIn :size="16" />
+          {{ t('consulUseToken') }}
+        </button>
+        <button
+          v-if="isEditMode"
+          type="button"
+          @click="handleDuplicate"
+          class="flex items-center gap-2 px-4 py-2 text-sm font-bold text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+        >
+          <Copy :size="16" />
+          {{ t('consulDuplicateToken') }}
+        </button>
+        <RouterLink
+          to="/consul/acl/tokens"
+          class="flex items-center gap-2 px-5 py-2 text-sm font-bold text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+        >
+          <ArrowLeft :size="16" />
+          {{ t('backToTokenList') }}
+        </RouterLink>
+      </div>
+    </div>
+
+    <!-- Legacy token upgrade hint (upstream token/is-legacy) -->
+    <div
+      v-if="isLegacyToken"
+      class="p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl flex items-start gap-2"
+    >
+      <AlertTriangle :size="18" class="text-amber-500 shrink-0 mt-0.5" />
+      <div class="text-sm text-amber-800 dark:text-amber-300">
+        <p class="font-bold">{{ t('consulLegacyTokenTitle') }}</p>
+        <p class="mt-1 text-xs">{{ t('consulLegacyTokenDesc') }}</p>
+      </div>
     </div>
 
     <!-- Editor Form -->
@@ -221,23 +253,38 @@
         </div>
       </form>
     </div>
+
+    <ConfirmModal
+      v-model="showUseModal"
+      :title="t('consulConfirmUseToken')"
+      :confirm-text="t('consulUseToken')"
+      @confirm="handleUse"
+    >
+      <p class="text-text-secondary">{{ t('consulConfirmUseTokenDesc') }}</p>
+    </ConfirmModal>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, Save, RefreshCw, Plus, Trash2 } from '@lucide/vue'
+import { ArrowLeft, Save, RefreshCw, Plus, Trash2, LogIn, Copy, AlertTriangle } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
+import { useConsulACLStore } from '@/stores/consul-acl'
+import { useConsulAbilities } from '@/composables/useConsulAbilities'
+import { toast } from '@/utils/error'
 import consulApi from '@/api/consul'
 import { logger } from '@/utils/logger'
+import ConfirmModal from '@/components/common/ConfirmModal.vue'
 import type { ConsulACLToken } from '@/types/consul'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const store = useConsulStore()
+const aclStore = useConsulACLStore()
+const abilities = useConsulAbilities()
 
 const isEditMode = computed(() => !!route.params.id)
 const tokenId = computed(() => route.params.id as string)
@@ -245,6 +292,9 @@ const tokenId = computed(() => route.params.id as string)
 const loadingDetail = ref(false)
 const saving = ref(false)
 const errorMsg = ref('')
+const showUseModal = ref(false)
+const isLegacyToken = ref(false)
+const currentAccessorId = computed(() => aclStore.currentToken?.AccessorID || '')
 
 const form = ref({
   Description: '',
@@ -275,6 +325,7 @@ async function loadTokenData() {
   try {
     const response = await consulApi.getACLToken(tokenId.value)
     const token = response.data
+    isLegacyToken.value = token.Rules != null ? token.Rules.trim() !== '' : token.Legacy === true
     form.value.Description = token.Description || ''
     form.value.Local = token.Local
     selectedPolicyIds.value = (token.Policies || []).map((p) => p.ID)
@@ -344,7 +395,34 @@ async function handleSave() {
   }
 }
 
+async function handleUse() {
+  if (!tokenId.value) return
+  try {
+    await aclStore.useToken(tokenId.value)
+    abilities.reset()
+    await abilities.fetchPermissions()
+    showUseModal.value = false
+    toast.success(t('success'))
+  } catch (err) {
+    logger.error('Failed to use token:', err)
+    toast.apiError(err)
+  }
+}
+
+async function handleDuplicate() {
+  if (!tokenId.value) return
+  try {
+    await consulApi.cloneACLToken(tokenId.value)
+    toast.success(t('success'))
+    router.push('/consul/acl/tokens')
+  } catch (err) {
+    logger.error('Failed to duplicate token:', err)
+    toast.apiError(err)
+  }
+}
+
 onMounted(async () => {
+  aclStore.fetchCurrentToken()
   await loadAvailableOptions()
   if (isEditMode.value) {
     await loadTokenData()

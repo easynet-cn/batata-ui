@@ -198,6 +198,8 @@ import { RouterLink } from 'vue-router'
 import { RefreshCw, Trash2, Loader2, Plus, Search, Eye } from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
+import { useConsulMeshStore } from '@/stores/consul-mesh'
+import { useConsulLiveList } from '@/composables/useConsulLiveList'
 import consulApi from '@/api/consul'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
@@ -302,7 +304,14 @@ async function confirmDestroy() {
 }
 
 // Lifecycle
+const meshStore = useConsulMeshStore()
+const liveList = useConsulLiveList({
+  indexKey: 'sessions',
+  queryFn: (params, signal) => meshStore.fetchSessions(undefined, params, signal),
+  onPlainFetch: loadSessions,
+})
+
 onMounted(() => {
-  loadSessions()
+  liveList.initialize()
 })
 </script>

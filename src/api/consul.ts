@@ -34,6 +34,12 @@ import type {
   ConsulNamespace,
 } from '@/types/consul'
 
+/** Optional Consul blocking query parameters (`?index=&wait=`). */
+export interface BlockingParams {
+  index?: string
+  wait?: string
+}
+
 /**
  * Axios deadline for a Consul blocking query.
  *
@@ -126,9 +132,10 @@ class ConsulApi {
   // Catalog API
   // ============================================
 
-  async getCatalogServices(dc?: string) {
+  async getCatalogServices(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     return this.instance.get<Record<string, string[]>>('/catalog/services', {
-      params: dc ? { dc } : undefined,
+      params: { ...(dc ? { dc } : {}), ...blocking },
+      signal,
     })
   }
 
@@ -138,9 +145,10 @@ class ConsulApi {
     })
   }
 
-  async getCatalogNodes(dc?: string) {
+  async getCatalogNodes(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     return this.instance.get<ConsulNode[]>('/catalog/nodes', {
-      params: dc ? { dc } : undefined,
+      params: { ...(dc ? { dc } : {}), ...blocking },
+      signal,
     })
   }
 
@@ -171,9 +179,15 @@ class ConsulApi {
     })
   }
 
-  async getHealthState(state: string, dc?: string) {
+  async getHealthState(
+    state: string,
+    dc?: string,
+    blocking?: BlockingParams,
+    signal?: AbortSignal,
+  ) {
     return this.instance.get<ConsulHealthCheck[]>(`/health/state/${state}`, {
-      params: dc ? { dc } : undefined,
+      params: { ...(dc ? { dc } : {}), ...blocking },
+      signal,
     })
   }
 
@@ -211,8 +225,8 @@ class ConsulApi {
   // ACL API
   // ============================================
 
-  async listACLTokens() {
-    return this.instance.get<ConsulACLToken[]>('/acl/tokens')
+  async listACLTokens(blocking?: BlockingParams, signal?: AbortSignal) {
+    return this.instance.get<ConsulACLToken[]>('/acl/tokens', { params: blocking, signal })
   }
 
   async getACLToken(id: string) {
@@ -243,8 +257,8 @@ class ConsulApi {
     return this.instance.delete<boolean>(`/acl/token/${id}`)
   }
 
-  async listACLPolicies() {
-    return this.instance.get<ConsulACLPolicy[]>('/acl/policies')
+  async listACLPolicies(blocking?: BlockingParams, signal?: AbortSignal) {
+    return this.instance.get<ConsulACLPolicy[]>('/acl/policies', { params: blocking, signal })
   }
 
   async getACLPolicy(id: string) {
@@ -263,8 +277,8 @@ class ConsulApi {
     return this.instance.delete<boolean>(`/acl/policy/${id}`)
   }
 
-  async listACLRoles() {
-    return this.instance.get<ConsulACLRole[]>('/acl/roles')
+  async listACLRoles(blocking?: BlockingParams, signal?: AbortSignal) {
+    return this.instance.get<ConsulACLRole[]>('/acl/roles', { params: blocking, signal })
   }
 
   async getACLRole(id: string) {
@@ -287,8 +301,8 @@ class ConsulApi {
   // Connect / Intentions API
   // ============================================
 
-  async listIntentions() {
-    return this.instance.get<ConsulIntention[]>('/connect/intentions')
+  async listIntentions(blocking?: BlockingParams, signal?: AbortSignal) {
+    return this.instance.get<ConsulIntention[]>('/connect/intentions', { params: blocking, signal })
   }
 
   async getIntention(id: string) {
@@ -331,9 +345,10 @@ class ConsulApi {
   // Session API
   // ============================================
 
-  async listSessions(dc?: string) {
+  async listSessions(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     return this.instance.get<ConsulSession[]>('/session/list', {
-      params: dc ? { dc } : undefined,
+      params: { ...(dc ? { dc } : {}), ...blocking },
+      signal,
     })
   }
 
@@ -436,15 +451,17 @@ class ConsulApi {
   // Internal UI API
   // ============================================
 
-  async getUIServices(dc?: string) {
+  async getUIServices(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     return this.instance.get<ConsulUIServiceSummary[]>('/internal/ui/services', {
-      params: dc ? { dc } : undefined,
+      params: { ...(dc ? { dc } : {}), ...blocking },
+      signal,
     })
   }
 
-  async getUINodes(dc?: string) {
+  async getUINodes(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     return this.instance.get<ConsulUINode[]>('/internal/ui/nodes', {
-      params: dc ? { dc } : undefined,
+      params: { ...(dc ? { dc } : {}), ...blocking },
+      signal,
     })
   }
 
@@ -523,9 +540,10 @@ class ConsulApi {
     })
   }
 
-  async listEvents(name?: string) {
+  async listEvents(name?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     return this.instance.get<ConsulUserEvent[]>('/event/list', {
-      params: name ? { name } : undefined,
+      params: { ...(name ? { name } : {}), ...blocking },
+      signal,
     })
   }
 

@@ -10,7 +10,8 @@ import type {
   ConsulRaftConfiguration,
   ConsulOperatorUsage,
 } from '@/types/consul'
-import consulApi from '@/api/consul'
+import consulApi, { type BlockingParams } from '@/api/consul'
+import { rememberConsulIndex } from '@/utils/consul-blocking'
 
 export const useConsulMeshStore = defineStore('consul-mesh', () => {
   // State
@@ -25,18 +26,19 @@ export const useConsulMeshStore = defineStore('consul-mesh', () => {
   const operatorUsage = ref<ConsulOperatorUsage | null>(null)
 
   // Actions
-  async function fetchIntentions() {
+  async function fetchIntentions(blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.listIntentions()
+      const response = await consulApi.listIntentions(blocking, signal)
+      rememberConsulIndex('intentions', response.headers)
       intentions.value = response.data || []
       return intentions.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch intentions'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
@@ -55,18 +57,19 @@ export const useConsulMeshStore = defineStore('consul-mesh', () => {
     }
   }
 
-  async function fetchSessions(dc?: string) {
+  async function fetchSessions(dc?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.listSessions(dc)
+      const response = await consulApi.listSessions(dc, blocking, signal)
+      rememberConsulIndex('sessions', response.headers)
       sessions.value = response.data || []
       return sessions.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch sessions'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
@@ -85,18 +88,19 @@ export const useConsulMeshStore = defineStore('consul-mesh', () => {
     }
   }
 
-  async function fetchEvents(name?: string) {
+  async function fetchEvents(name?: string, blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.listEvents(name)
+      const response = await consulApi.listEvents(name, blocking, signal)
+      rememberConsulIndex('events', response.headers)
       events.value = response.data || []
       return events.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch events'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 

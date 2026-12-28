@@ -17,7 +17,7 @@
         class="flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700 px-4 py-2 rounded-full bg-white/50 dark:bg-gray-900/50 hover:bg-white dark:hover:bg-gray-800 transition-all shadow-sm"
       >
         <Languages :size="16" />
-        <span>{{ language === 'zh' ? 'English' : '中文' }}</span>
+        <span>{{ language === 'zh' ? 'English' : language === 'en' ? 'Русский' : '中文' }}</span>
       </button>
     </div>
 
@@ -179,6 +179,6 @@ const handleSubmit = async () => {
 }
 
 const toggleLanguage = () => {
-  setLanguage(language.value === 'zh' ? 'en' : 'zh')
+  setLanguage(language.value === 'zh' ? 'en' : language.value === 'en' ? 'ru' : 'zh')
 }
 </script>

@@ -158,11 +158,23 @@ export interface ServerState {
   consul_port?: string
   consul_acl_enabled?: string
   auth_enabled?: string
+  auth_system_type?: string
   auth_admin_request?: string
   console_ui_enabled?: string
   login_page_enabled?: string
+  ai_enabled?: string
+  copilot_enabled?: string
   datasource_platform?: string
   [key: string]: string | null | undefined
+}
+
+/** Payload of POST/DELETE /v3/auth/visibility (Nacos console-ui-next parity). */
+export interface VisibilityAuthorizationRequest {
+  namespaceId?: string
+  resourceType: string
+  resourceName: string
+  username: string
+  action: 'r' | 'w'
 }
 
 // ============================================
@@ -439,23 +451,57 @@ export interface PluginInfo {
   author?: string
   order?: number
   configurable?: boolean
+  critical?: boolean
+  executionMode?: string
+  localOnly?: boolean
   config?: Record<string, unknown>
   dependencies?: string[]
   metadata?: Record<string, string>
 }
 
-// Raw shape returned by /v3/console/plugin/list
+// Raw shape returned by /v3/console/plugin/list (Nacos v3 parity)
 export interface PluginBackendInfo {
+  pluginId?: string
   pluginType: string
   pluginName: string
   enabled: boolean
   version: string
   description: string
+  critical?: boolean
+  configurable?: boolean
+  typeCritical?: boolean
+  executionMode?: 'EXCLUSIVE' | 'CHAIN' | 'ROUTED' | 'BROADCAST' | string
+  exclusive?: boolean
+  availableNodeCount?: number
+  totalNodeCount?: number
+}
+
+export interface PluginConfigItemDefinition {
+  key: string
+  name: string
+  description?: string
+  defaultValue?: string
+  type: 'STRING' | 'NUMBER' | 'BOOLEAN' | 'ENUM'
+  required: boolean
+  enumValues?: string[]
+  aliases?: string[]
+  sensitive: boolean
+  effectMode: 'RUNTIME' | 'RESTART'
+}
+
+export interface PluginConfigValueMeta {
+  key: string
+  source: 'DEFAULT' | 'STATIC' | 'RUNTIME_PERSISTED' | 'LOCAL_ONLY'
+  overridden: boolean
 }
 
 // Raw shape returned by /v3/console/plugin
 export interface PluginBackendDetail extends PluginBackendInfo {
   config: Record<string, unknown>
+  configDefinitions?: PluginConfigItemDefinition[]
+  configValueMetas?: Record<string, PluginConfigValueMeta>
+  /** Present in upstream Nacos detail responses; absent in batata backend. */
+  localOnly?: boolean
 }
 
 // ============================================
@@ -466,6 +512,8 @@ export interface PluginBackendDetail extends PluginBackendInfo {
 export interface AgentPayload {
   card: AgentCard
   namespace?: string
+  /** Nacos callInterfaces JSON (accepted by lifecycle draft APIs). */
+  callInterfaces?: string
 }
 
 export interface PluginConfigPayload {

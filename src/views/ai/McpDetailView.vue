@@ -159,6 +159,7 @@
       :namespace-id="namespaceId"
       resource-type="mcp"
       :resource-name="mcpName"
+      @success="loadVersionDetail"
     />
   </div>
 </template>

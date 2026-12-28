@@ -7,7 +7,9 @@ import type {
   ConsulACLAuthMethod,
   ConsulACLBindingRule,
 } from '@/types/consul'
-import consulApi from '@/api/consul'
+import consulApi, { type BlockingParams } from '@/api/consul'
+import { storage } from '@/composables/useStorage'
+import { rememberConsulIndex } from '@/utils/consul-blocking'
 
 export const useConsulACLStore = defineStore('consul-acl', () => {
   // State
@@ -19,50 +21,55 @@ export const useConsulACLStore = defineStore('consul-acl', () => {
   const authMethods = ref<ConsulACLAuthMethod[]>([])
   const bindingRules = ref<ConsulACLBindingRule[]>([])
   const aclEnabled = ref(true)
+  const currentToken = ref<ConsulACLToken | null>(null)
+  const currentTokenError = ref('')
 
   // Actions
-  async function fetchACLTokens() {
+  async function fetchACLTokens(blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.listACLTokens()
+      const response = await consulApi.listACLTokens(blocking, signal)
+      rememberConsulIndex('acl-tokens', response.headers)
       aclTokens.value = response.data || []
       return aclTokens.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch ACL tokens'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
-  async function fetchACLPolicies() {
+  async function fetchACLPolicies(blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.listACLPolicies()
+      const response = await consulApi.listACLPolicies(blocking, signal)
+      rememberConsulIndex('acl-policies', response.headers)
       aclPolicies.value = response.data || []
       return aclPolicies.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch ACL policies'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
-  async function fetchACLRoles() {
+  async function fetchACLRoles(blocking?: BlockingParams, signal?: AbortSignal) {
     try {
-      loading.value = true
+      if (!blocking) loading.value = true
       error.value = null
-      const response = await consulApi.listACLRoles()
+      const response = await consulApi.listACLRoles(blocking, signal)
+      rememberConsulIndex('acl-roles', response.headers)
       aclRoles.value = response.data || []
       return aclRoles.value
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : 'Failed to fetch ACL roles'
       throw err
     } finally {
-      loading.value = false
+      if (!blocking) loading.value = false
     }
   }
 
@@ -123,6 +130,42 @@ export const useConsulACLStore = defineStore('consul-acl', () => {
     }
   }
 
+  /** Resolve the token currently stored for Consul (`settings://consul:token`). */
+  async function fetchCurrentToken() {
+    const secretId = storage.get('consul-token') as string | undefined
+    if (!secretId) {
+      currentToken.value = null
+      currentTokenError.value = ''
+      return null
+    }
+    try {
+      const response = await consulApi.getACLTokenSelf(secretId)
+      currentToken.value = { ...response.data, SecretID: response.data.SecretID || secretId }
+      currentTokenError.value = ''
+    } catch (err: unknown) {
+      currentToken.value = null
+      currentTokenError.value = err instanceof Error ? err.message : String(err)
+    }
+    return currentToken.value
+  }
+
+  /** Switch the active Consul token to another ACL token's accessor ID. */
+  async function useToken(accessorID: string) {
+    const response = await consulApi.getACLToken(accessorID)
+    const secretId = response.data?.SecretID
+    if (!secretId) throw new Error('Token secret ID is not available')
+    storage.set('consul-token', secretId)
+    await fetchCurrentToken()
+    return currentToken.value
+  }
+
+  /** Stop using the active Consul token (anonymous access). */
+  function logoutToken() {
+    storage.remove('consul-token')
+    currentToken.value = null
+    currentTokenError.value = ''
+  }
+
   function $reset() {
     aclTokens.value = []
     aclPolicies.value = []
@@ -130,6 +173,8 @@ export const useConsulACLStore = defineStore('consul-acl', () => {
     authMethods.value = []
     bindingRules.value = []
     aclEnabled.value = true
+    currentToken.value = null
+    currentTokenError.value = ''
     error.value = null
   }
 
@@ -142,12 +187,17 @@ export const useConsulACLStore = defineStore('consul-acl', () => {
     authMethods,
     bindingRules,
     aclEnabled,
+    currentToken,
+    currentTokenError,
     fetchACLTokens,
     fetchACLPolicies,
     fetchACLRoles,
     fetchAuthMethods,
     fetchBindingRules,
     probeACLCapabilities,
+    fetchCurrentToken,
+    useToken,
+    logoutToken,
     $reset,
   }
 })

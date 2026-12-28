@@ -10,6 +10,65 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Left Column - Settings List -->
       <div class="lg:col-span-2 space-y-3">
+        <!-- Consul Access Token (upstream settings.hbs) -->
+        <div v-if="isConsul" class="card">
+          <div class="p-4 border-b border-border">
+            <h3 class="text-sm font-medium text-text-primary flex items-center gap-2">
+              <KeyRound class="w-5 h-5 text-fuchsia-500" />
+              {{ t('consulYourAccessToken') }}
+            </h3>
+          </div>
+          <div class="p-4 space-y-3">
+            <p class="text-xs text-text-secondary">{{ t('consulLocalStorageDesc') }}</p>
+            <div v-if="tokenError" class="text-xs text-status-error">
+              {{ t('consulTokenLoadError') }}: {{ tokenError }}
+            </div>
+            <div v-else-if="!currentToken" class="text-xs text-text-secondary">
+              {{ t('consulNoToken') }}
+            </div>
+            <template v-else>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-xs text-text-secondary shrink-0">{{ t('accessorId') }}</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <code class="font-mono text-xs text-text-primary truncate max-w-md">{{
+                    currentToken.AccessorID || '-'
+                  }}</code>
+                  <button
+                    class="btn btn-ghost btn-sm p-1"
+                    :title="t('copy')"
+                    @click="copyToClipboard(currentToken.AccessorID)"
+                  >
+                    <Copy class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-xs text-text-secondary shrink-0">{{ t('secretId') }}</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <code class="font-mono text-xs text-text-primary truncate max-w-md">{{
+                    showSecret ? secretValue : '••••••••••••••••'
+                  }}</code>
+                  <button
+                    class="btn btn-ghost btn-sm p-1"
+                    :title="showSecret ? t('consulHideSecretId') : t('consulShowSecretId')"
+                    @click="showSecret = !showSecret"
+                  >
+                    <Eye v-if="showSecret" class="w-3.5 h-3.5" />
+                    <EyeOff v-else class="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    class="btn btn-ghost btn-sm p-1"
+                    :title="t('copySecretId')"
+                    @click="copyToClipboard(secretValue)"
+                  >
+                    <ClipboardCopy class="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
         <!-- Appearance -->
         <div class="card">
           <div class="p-4 border-b border-border">
@@ -286,8 +345,15 @@ import {
   Info,
   ExternalLink,
   Loader2,
+  KeyRound,
+  Copy,
+  ClipboardCopy,
+  Eye,
+  EyeOff,
 } from '@lucide/vue'
 import { useI18n } from '@/i18n'
+import { useProvider } from '@/composables/useProvider'
+import { useConsulACLStore } from '@/stores/consul-acl'
 import {
   settings,
   updateSettings,
@@ -304,6 +370,7 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+const { isConsul } = useProvider()
 
 // Settings are shared with the layout, editor, i18n, notifications and polling
 // layers through a single reactive source. Each control writes through
@@ -330,6 +397,24 @@ const blockingQueriesEnabled = settingField('blockingQueriesEnabled')
 // State
 const saving = ref(false)
 const loadingServer = ref(false)
+
+// Consul current token (upstream `settings://consul:token`)
+const aclStore = useConsulACLStore()
+const currentToken = computed(() => aclStore.currentToken)
+const tokenError = computed(() => aclStore.currentTokenError)
+const showSecret = ref(false)
+const secretValue = computed(() => currentToken.value?.SecretID || '')
+
+const copyToClipboard = async (value: string) => {
+  if (!value) return
+  try {
+    await navigator.clipboard.writeText(value)
+    toast.success(t('copiedToClipboard'))
+  } catch (err) {
+    logger.error('Failed to copy:', err)
+    toast.error(t('copyFailed'))
+  }
+}
 
 const serverInfo = reactive({
   version: '',
@@ -377,5 +462,6 @@ const fetchServerInfo = async () => {
 // Lifecycle
 onMounted(() => {
   fetchServerInfo()
+  if (isConsul.value) aclStore.fetchCurrentToken()
 })
 </script>

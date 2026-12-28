@@ -11,10 +11,22 @@
           <RefreshCw class="w-3.5 h-3.5" />
           {{ t('refresh') }}
         </button>
-        <RouterLink to="/consul/acl/token/new" class="btn btn-primary btn-sm">
+        <RouterLink v-if="canWriteACL" to="/consul/acl/token/new" class="btn btn-primary btn-sm">
           <Plus class="w-3.5 h-3.5" />
           {{ t('createToken') }}
         </RouterLink>
+      </div>
+    </div>
+
+    <!-- Legacy token upgrade hint (upstream token/is-legacy) -->
+    <div
+      v-if="hasLegacyTokens"
+      class="card p-3 border-l-4 border-l-amber-500 flex items-start gap-2 text-xs text-text-secondary"
+    >
+      <AlertTriangle class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+      <div>
+        <p class="font-medium text-text-primary">{{ t('consulLegacyTokenTitle') }}</p>
+        <p class="mt-0.5">{{ t('consulLegacyTokenDesc') }}</p>
       </div>
     </div>
 
@@ -79,9 +91,25 @@
             </tr>
             <tr v-for="token in sortedTokens" :key="token.AccessorID" class="hover:bg-bg-secondary">
               <td>
-                <span class="font-mono text-xs" :title="token.AccessorID">
-                  ...{{ token.AccessorID.slice(-8) }}
-                </span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-xs" :title="token.AccessorID">
+                    ...{{ token.AccessorID.slice(-8) }}
+                  </span>
+                  <span
+                    v-if="token.AccessorID === currentAccessorId"
+                    class="badge badge-success text-[10px]"
+                    :title="t('consulYourToken')"
+                  >
+                    {{ t('consulYourToken') }}
+                  </span>
+                  <span
+                    v-if="isLegacyToken(token)"
+                    class="badge badge-warning text-[10px]"
+                    :title="t('consulLegacyRules')"
+                  >
+                    {{ t('consulLegacyRules') }}
+                  </span>
+                </div>
               </td>
               <td>
                 <span
@@ -135,18 +163,37 @@
                   <RouterLink
                     :to="`/consul/acl/token/${token.AccessorID}/edit`"
                     class="btn btn-ghost btn-sm text-text-secondary"
-                    :title="t('edit')"
+                    :title="canWriteACL ? t('edit') : t('view')"
                   >
-                    <Pencil class="w-3.5 h-3.5" />
+                    <Pencil v-if="canWriteACL" class="w-3.5 h-3.5" />
+                    <Eye v-else class="w-3.5 h-3.5" />
                   </RouterLink>
                   <button
+                    v-if="token.AccessorID !== currentAccessorId"
+                    @click="openConfirm('use', token)"
+                    class="btn btn-ghost btn-sm text-text-secondary"
+                    :title="t('consulUseToken')"
+                  >
+                    <LogIn class="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    v-else
+                    @click="openConfirm('logout', token)"
+                    class="btn btn-ghost btn-sm text-text-secondary"
+                    :title="t('consulLogoutToken')"
+                  >
+                    <LogOut class="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    v-if="canWriteACL"
                     @click="handleClone(token)"
                     class="btn btn-ghost btn-sm text-text-secondary"
-                    :title="t('cloneToken')"
+                    :title="t('consulDuplicateToken')"
                   >
                     <Copy class="w-3.5 h-3.5" />
                   </button>
                   <button
+                    v-if="canWriteACL"
                     @click="handleDelete(token)"
                     class="btn btn-ghost btn-sm text-danger"
                     :title="t('delete')"
@@ -166,17 +213,19 @@
       </div>
     </div>
 
-    <!-- Delete Confirm Modal -->
+    <!-- Use / Logout / Delete Confirm Modal -->
     <ConfirmModal
       v-model="showDeleteModal"
-      :title="t('confirmDelete')"
-      :confirm-text="t('delete')"
-      danger
+      :title="confirmTitle"
+      :confirm-text="confirmActionLabel"
+      :danger="confirmType === 'delete'"
       @confirm="confirmDelete"
     >
       <div>
-        <p class="text-text-secondary">{{ t('confirmDeleteToken') }}</p>
-        <p class="text-xs text-text-tertiary mt-2">{{ t('deleteTokenWarning') }}</p>
+        <p class="text-text-secondary">{{ confirmMessage }}</p>
+        <p v-if="confirmType === 'delete'" class="text-xs text-text-tertiary mt-2">
+          {{ t('deleteTokenWarning') }}
+        </p>
       </div>
     </ConfirmModal>
   </div>
@@ -185,9 +234,25 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { Plus, RefreshCw, Trash2, Pencil, Loader2, Copy, Search, ClipboardCopy } from '@lucide/vue'
+import {
+  Plus,
+  RefreshCw,
+  Trash2,
+  Pencil,
+  Loader2,
+  Copy,
+  Search,
+  ClipboardCopy,
+  LogIn,
+  LogOut,
+  AlertTriangle,
+  Eye,
+} from '@lucide/vue'
 import { useI18n } from '@/i18n'
 import { useConsulStore } from '@/stores/consul'
+import { useConsulACLStore } from '@/stores/consul-acl'
+import { useConsulAbilities } from '@/composables/useConsulAbilities'
+import { useConsulLiveList } from '@/composables/useConsulLiveList'
 import consulApi from '@/api/consul'
 import { toast } from '@/utils/error'
 import { logger } from '@/utils/logger'
@@ -196,19 +261,65 @@ import type { ConsulACLToken } from '@/types/consul'
 
 const { t } = useI18n()
 const store = useConsulStore()
+const aclStore = useConsulACLStore()
+const abilities = useConsulAbilities()
+const { canWriteACL } = abilities
 
 // State
 const showDeleteModal = ref(false)
 const tokenToDelete = ref<ConsulACLToken | null>(null)
+const confirmType = ref<'delete' | 'use' | 'logout'>('delete')
 const searchQuery = ref('')
 const scopeFilter = ref('')
 const sortBy = ref('newest')
+
+const currentAccessorId = computed(() => aclStore.currentToken?.AccessorID || '')
+const hasLegacyTokens = computed(() => aclStore.aclTokens.some(isLegacyToken))
+
+const confirmTitle = computed(() => {
+  switch (confirmType.value) {
+    case 'use':
+      return t('consulConfirmUseToken')
+    case 'logout':
+      return t('consulConfirmLogoutToken')
+    default:
+      return t('confirmDelete')
+  }
+})
+
+const confirmActionLabel = computed(() => {
+  switch (confirmType.value) {
+    case 'use':
+      return t('consulUseToken')
+    case 'logout':
+      return t('consulLogoutToken')
+    default:
+      return t('delete')
+  }
+})
+
+const confirmMessage = computed(() => {
+  switch (confirmType.value) {
+    case 'use':
+      return t('consulConfirmUseTokenDesc')
+    case 'logout':
+      return t('consulConfirmLogoutTokenDesc')
+    default:
+      return t('confirmDeleteToken')
+  }
+})
 
 // Helpers
 const MANAGEMENT_POLICY_NAME = 'global-management'
 
 function isGlobalManagement(token: ConsulACLToken): boolean {
   return (token.Policies || []).some((p) => p.Name === MANAGEMENT_POLICY_NAME)
+}
+
+/** Upstream `token/is-legacy`: non-empty Rules takes priority over Legacy flag. */
+function isLegacyToken(token: ConsulACLToken): boolean {
+  if (token.Rules != null) return token.Rules.trim() !== ''
+  return token.Legacy === true
 }
 
 function formatTime(time: string): string {
@@ -299,25 +410,53 @@ async function handleClone(token: ConsulACLToken) {
 }
 
 function handleDelete(token: ConsulACLToken) {
+  confirmType.value = 'delete'
+  tokenToDelete.value = token
+  showDeleteModal.value = true
+}
+
+function openConfirm(type: 'use' | 'logout', token: ConsulACLToken) {
+  confirmType.value = type
   tokenToDelete.value = token
   showDeleteModal.value = true
 }
 
 async function confirmDelete() {
   if (!tokenToDelete.value) return
+  const token = tokenToDelete.value
   try {
-    await consulApi.deleteACLToken(tokenToDelete.value.AccessorID)
+    if (confirmType.value === 'use') {
+      await aclStore.useToken(token.AccessorID)
+      abilities.reset()
+      await abilities.fetchPermissions()
+      toast.success(t('success'))
+    } else if (confirmType.value === 'logout') {
+      aclStore.logoutToken()
+      abilities.reset()
+      await abilities.fetchPermissions()
+      toast.success(t('success'))
+    } else {
+      await consulApi.deleteACLToken(token.AccessorID)
+      toast.success(t('success'))
+    }
     showDeleteModal.value = false
-    toast.success(t('success'))
+    tokenToDelete.value = null
     await loadTokens()
   } catch (error) {
-    logger.error('Failed to delete ACL token:', error)
+    logger.error('Failed to apply ACL token action:', error)
     toast.apiError(error)
   }
 }
 
+const liveList = useConsulLiveList({
+  indexKey: 'acl-tokens',
+  queryFn: (params, signal) => aclStore.fetchACLTokens(params, signal),
+  onPlainFetch: loadTokens,
+})
+
 // Lifecycle
 onMounted(() => {
-  loadTokens()
+  aclStore.fetchCurrentToken()
+  liveList.initialize()
 })
 </script>

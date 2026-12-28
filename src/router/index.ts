@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useServerStore } from '@/stores/server'
 import BatataLayout from '@/layout/BatataLayout.vue'
 import { storage } from '@/composables/useStorage'
 import type { ProviderType } from '@/types'
@@ -648,6 +649,8 @@ const router = createRouter({
     {
       path: '/admin-init',
       name: 'admin-init',
+      // Nacos console-ui-next exposes this admin password init flow at /register.
+      alias: '/register',
       component: () => import('../views/AdminInitView.vue'),
       meta: { requiresAuth: false },
     },
@@ -673,8 +676,23 @@ const router = createRouter({
   ],
 })
 
+// Route prefixes gated by function_mode / ai_enabled (console-ui-next parity)
+const AI_ROUTE_PREFIXES = [
+  '/skills',
+  '/skill/',
+  '/prompts',
+  '/prompt/',
+  '/agents',
+  '/agent/',
+  '/agentspecs',
+  '/agentspec/',
+  '/mcp',
+]
+const CONFIG_ROUTE_PREFIXES = ['/configs', '/config/']
+const NAMING_ROUTE_PREFIXES = ['/services', '/service/', '/subscribers']
+
 // Auth guard
-router.beforeEach((to, _from, next) => {
+router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore()
 
   // Auto-switch provider based on path for direct links
@@ -726,6 +744,37 @@ router.beforeEach((to, _from, next) => {
   if (to.meta.requiresAdmin && !authStore.isGlobalAdmin) {
     next('/')
     return
+  }
+
+  // Server state gates menu and route availability (console-ui-next AiGuard / function_mode).
+  const serverStore = useServerStore()
+  await serverStore.fetchServerState()
+  if (normalizedProvider === 'batata') {
+    if (to.path === '/' && serverStore.singleMode) {
+      next(serverStore.getDefaultRoute())
+      return
+    }
+    if (
+      !serverStore.aiAvailable &&
+      AI_ROUTE_PREFIXES.some((prefix) => to.path.startsWith(prefix))
+    ) {
+      next(serverStore.getDefaultRoute())
+      return
+    }
+    if (
+      !serverStore.configAvailable &&
+      CONFIG_ROUTE_PREFIXES.some((prefix) => to.path.startsWith(prefix))
+    ) {
+      next(serverStore.getDefaultRoute())
+      return
+    }
+    if (
+      !serverStore.namingAvailable &&
+      NAMING_ROUTE_PREFIXES.some((prefix) => to.path.startsWith(prefix))
+    ) {
+      next(serverStore.getDefaultRoute())
+      return
+    }
   }
 
   next()
