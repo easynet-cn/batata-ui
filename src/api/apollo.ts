@@ -773,13 +773,89 @@ class ApolloApi {
 
   importConfigs(dto: {
     appId: string
+    env?: string
     clusterName: string
     namespaceName: string
     format?: string
-    conflictAction?: string
+    conflictAction?: 'IGNORE' | 'OVERWRITE'
     configs: string
   }): Promise<void> {
-    return this.instance.post('/configs/import', dto).then(() => undefined)
+    // The server's ConfigImportDTO expects structured items and only creates
+    // missing keys (IGNORE). Parse either the JSON returned by exportConfigs
+    // or properties-style key=value lines, then apply OVERWRITE client-side.
+    const items = this.parseImportItems(dto.configs)
+    if (items.length === 0) return Promise.resolve()
+
+    const postCreates = (creates: typeof items) =>
+      this.instance
+        .post('/configs/import', {
+          appId: dto.appId,
+          clusterName: dto.clusterName,
+          namespaceName: dto.namespaceName,
+          items: creates,
+        })
+        .then(() => undefined)
+
+    if (dto.conflictAction !== 'OVERWRITE') {
+      return postCreates(items)
+    }
+
+    const env = dto.env || 'DEV'
+    return this.listItems(env, dto.appId, dto.clusterName, dto.namespaceName, 0, 1000)
+      .then(async (page) => {
+        const existing = new Set(page.content.map((item) => item.key))
+        const updates = items.filter((item) => existing.has(item.key))
+        const creates = items.filter((item) => !existing.has(item.key))
+        for (const item of updates) {
+          await this.updateItem(env, dto.appId, dto.clusterName, dto.namespaceName, item.key, {
+            key: item.key,
+            value: item.value,
+            ...(item.comment ? { comment: item.comment } : {}),
+            ...(item.type !== undefined ? { type: item.type } : {}),
+          })
+        }
+        if (creates.length > 0) await postCreates(creates)
+      })
+      .then(() => undefined)
+  }
+
+  private parseImportItems(
+    configs: string,
+  ): Array<{ key: string; value: string; comment?: string; type?: number }> {
+    const text = configs.trim()
+    if (!text) return []
+
+    if (text.startsWith('{') || text.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(text)
+        const raw = Array.isArray(parsed) ? parsed : parsed?.items
+        if (Array.isArray(raw)) {
+          return raw
+            .filter((item) => item && typeof item.key === 'string' && item.key.trim())
+            .map((item) => ({
+              key: String(item.key).trim(),
+              value: item.value == null ? '' : String(item.value),
+              ...(item.comment ? { comment: String(item.comment) } : {}),
+              ...(typeof item.type === 'number' ? { type: item.type } : {}),
+            }))
+        }
+      } catch {
+        // Fall through to properties parsing for malformed JSON blobs.
+      }
+    }
+
+    return text
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith('#'))
+      .map((line) => {
+        const separator = line.indexOf('=')
+        return {
+          key: (separator < 0 ? line : line.slice(0, separator)).trim(),
+          value: separator < 0 ? '' : line.slice(separator + 1).trim(),
+        }
+      })
+      .filter((item) => item.key)
   }
 
   // ---------------- Config sync ----------------

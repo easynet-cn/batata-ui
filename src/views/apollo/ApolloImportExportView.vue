@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from '@/i18n'
 import { Download, Upload, FileCode } from '@lucide/vue'
 import apolloApi from '@/api/apollo'
@@ -10,7 +10,6 @@ const appId = ref('')
 const env = ref('DEV')
 const cluster = ref('default')
 const namespace = ref('application')
-const format = ref('properties')
 
 const exportText = ref('')
 const importing = ref(false)
@@ -35,9 +34,9 @@ async function doImport() {
   try {
     await apolloApi.importConfigs({
       appId: appId.value,
+      env: env.value,
       clusterName: cluster.value,
       namespaceName: namespace.value,
-      format: format.value,
       conflictAction: conflictAction.value,
       configs: importText.value,
     })
@@ -45,8 +44,6 @@ async function doImport() {
     importing.value = false
   }
 }
-
-onMounted(() => {})
 </script>
 
 <template>
@@ -78,12 +75,6 @@ onMounted(() => {})
       <div>
         <label class="block text-xs mb-1">{{ t('apolloNamespaceName') }}</label><input
           v-model="namespace"
-          class="input"
-        />
-      </div>
-      <div>
-        <label class="block text-xs mb-1">{{ t('apolloFormat') }}</label><input
-          v-model="format"
           class="input"
         />
       </div>

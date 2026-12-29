@@ -707,7 +707,6 @@ const handlePublishPrompt = async (version: string) => {
     await batataApi.publishPrompt({
       promptKey: promptKey.value,
       version,
-      template: versionDetail.value?.template || '',
       namespaceId: namespace.value,
     })
     toast.success(t('promptPublish'))

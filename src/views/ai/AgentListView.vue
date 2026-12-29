@@ -142,7 +142,20 @@ const {
   handleSearch,
   handlePageChange,
 } = useListView<AgentInfo>({
-  fetchFn: (params) => batataApi.getAgentList({ ...params }),
+  fetchFn: async (params) => {
+    const res = await batataApi.getAgentList({ ...params })
+    // The list endpoint returns agentName/namespaceId while detail/edit routes
+    // expect name/namespace on AgentInfo.
+    const pageItems = (res.data.data.pageItems || []).map((item) => {
+      const raw = item as unknown as { agentName?: string; namespaceId?: string }
+      return {
+        ...item,
+        name: raw.agentName || item.name,
+        namespace: raw.namespaceId || item.namespace,
+      }
+    })
+    return { ...res, data: { ...res.data, data: { ...res.data.data, pageItems } } }
+  },
   deleteFn: (ns, name) => batataApi.deleteAgent(ns, name),
   getItemName: (item) => item.name,
   searchParamKey: 'name',

@@ -219,17 +219,23 @@ const handlePublish = async () => {
       description: '',
     }))
 
-    const data: PromptPublishData = {
+    await batataApi.createPromptDraft({
       promptKey: form.promptKey,
-      version: form.version,
       template: form.template,
+      targetVersion: form.version,
       commitMsg: form.commitMsg || undefined,
       description: form.description || undefined,
       bizTags: form.bizTags || undefined,
       variables: variables.length > 0 ? JSON.stringify(variables) : undefined,
       namespaceId: namespace.value,
+    })
+    await batataApi.submitPrompt(form.promptKey, namespace.value)
+    const data: PromptPublishData = {
+      promptKey: form.promptKey,
+      version: form.version,
+      template: form.template,
+      namespaceId: namespace.value,
     }
-
     await batataApi.publishPrompt(data)
     toast.success(t('publish'))
     router.push(`/prompt/detail?promptKey=${encodeURIComponent(form.promptKey)}`)

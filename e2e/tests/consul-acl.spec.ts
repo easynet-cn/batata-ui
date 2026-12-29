@@ -5,6 +5,7 @@ import {
   deleteAclPolicy,
   createAclRole,
   deleteAclRole,
+  listAclRoles,
   createAclToken,
   deleteAclToken,
   findAclToken,
@@ -225,5 +226,48 @@ test.describe('consul ACL management', () => {
     await aclTokenListPage.deleteToken(description)
     await aclTokenListPage.search(description)
     await expect(aclTokenListPage.row(description)).toHaveCount(0)
+  })
+
+  test('create and update an ACL role through the editor UI', async ({
+    page,
+    aclRoleListPage,
+    consulApi,
+    cleanup,
+  }) => {
+    const roleName = uniqueName('e2e-role-ui')
+    const policyId = await createAclPolicy(consulApi, {
+      Name: uniqueName('e2e-pol-ui'),
+      Rules: '',
+    })
+    expect(policyId).toBeTruthy()
+    cleanup.push(() => deleteAclPolicy(consulApi, policyId!).then(() => undefined))
+
+    await switchToConsul(page)
+    await aclRoleListPage.goto()
+    await aclRoleListPage.createButton.click()
+    await expect(page).toHaveURL(/\/consul\/acl\/role\/new/)
+    await expect(page.getByRole('heading', { name: 'Create Role', exact: true })).toBeVisible()
+
+    await page.getByPlaceholder('my-role').fill(roleName)
+    await page.getByPlaceholder('Enter description').fill('E2E UI role')
+    await page.locator('input[type="checkbox"]').first().check()
+    await page.getByRole('button', { name: 'Create Role', exact: true }).click()
+    await expect(page).toHaveURL(/\/consul\/acl\/roles/, { timeout: 10_000 })
+    await aclRoleListPage.search(roleName)
+    await expect(aclRoleListPage.row(roleName)).toHaveCount(1)
+
+    const roles = await listAclRoles(consulApi)
+    const role = roles.find((r) => r.Name === roleName)
+    expect(role?.ID).toBeTruthy()
+    cleanup.push(() => deleteAclRole(consulApi, role!.ID).then(() => undefined))
+
+    await page.goto(`/consul/acl/role/${role!.ID}/edit`)
+    await expect(page.getByRole('heading', { name: 'Edit Role', exact: true })).toBeVisible()
+    await expect(page.getByPlaceholder('my-role')).toHaveValue(roleName)
+    await page.getByPlaceholder('Enter description').fill('E2E UI role updated')
+    await page.getByRole('button', { name: 'Update Role', exact: true }).click()
+    await expect(page).toHaveURL(/\/consul\/acl\/roles/, { timeout: 10_000 })
+    await aclRoleListPage.search(roleName)
+    await expect(aclRoleListPage.row(roleName)).toContainText('E2E UI role updated')
   })
 })

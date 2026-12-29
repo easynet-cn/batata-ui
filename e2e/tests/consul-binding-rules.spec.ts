@@ -93,6 +93,9 @@ test.describe('consul ACL binding rules', () => {
     await page.goto(`/consul/acl/auth-method/${AUTH_METHOD_NAME}`)
     await expect(page.getByRole('heading', { name: AUTH_METHOD_NAME })).toBeVisible()
 
+    // The auth-method detail page opens on the General info tab; switch to Binding Rules.
+    await page.getByRole('button', { name: 'Binding Rules', exact: true }).click()
+
     // Create: PUT /acl/binding-rule
     await page.getByRole('button', { name: 'Create Binding Rule' }).click()
     const createDialog = page.getByRole('dialog')

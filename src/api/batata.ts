@@ -1480,10 +1480,10 @@ class BatataApi {
     namespaceId?: string
     agentSpecName: string
     basedOnVersion?: string
+    targetVersion?: string
+    agentSpecCard?: string
   }) {
-    return this.instance.post<BatataResponse<string>>('/ai/agentspecs/draft', null, {
-      params: data,
-    })
+    return this.instance.post<BatataResponse<string>>('/ai/agentspecs/draft', data)
   }
 
   async updateAgentSpecDraft(data: {
@@ -1622,17 +1622,14 @@ class BatataApi {
     )
   }
 
-  async publishPrompt(data: PromptPublishData) {
+  async publishPrompt(data: Pick<PromptPublishData, 'promptKey' | 'version' | 'namespaceId'>) {
+    // The console server publishes an already reviewed version; creating the
+    // draft and submitting it for review are separate lifecycle steps.
     const formData = new URLSearchParams()
     formData.append('promptKey', data.promptKey)
     formData.append('version', data.version)
-    formData.append('template', data.template)
-    if (data.commitMsg) formData.append('commitMsg', data.commitMsg)
-    if (data.description) formData.append('description', data.description)
-    if (data.bizTags) formData.append('bizTags', data.bizTags)
-    if (data.variables) formData.append('variables', data.variables)
     if (data.namespaceId) formData.append('namespaceId', data.namespaceId)
-    return this.instance.post<BatataResponse<boolean>>('/ai/prompt', formData, {
+    return this.instance.post<BatataResponse<boolean>>('/ai/prompt/publish', formData, {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     })
   }
@@ -1687,6 +1684,7 @@ class BatataApi {
   async createPromptDraft(data: {
     promptKey: string
     template: string
+    targetVersion?: string
     commitMsg?: string
     description?: string
     bizTags?: string
@@ -1696,6 +1694,7 @@ class BatataApi {
     const formData = new URLSearchParams()
     formData.append('promptKey', data.promptKey)
     formData.append('template', data.template)
+    if (data.targetVersion) formData.append('targetVersion', data.targetVersion)
     if (data.commitMsg) formData.append('commitMsg', data.commitMsg)
     if (data.description) formData.append('description', data.description)
     if (data.bizTags) formData.append('bizTags', data.bizTags)
@@ -1731,23 +1730,44 @@ class BatataApi {
   }
 
   async submitPrompt(promptKey: string, namespaceId?: string) {
-    return this.instance.post<BatataResponse<boolean>>('/ai/prompt/submit', null, {
-      params: { promptKey, namespaceId },
+    const formData = new URLSearchParams()
+    formData.append('promptKey', promptKey)
+    if (namespaceId) formData.append('namespaceId', namespaceId)
+    return this.instance.post<BatataResponse<boolean>>('/ai/prompt/submit', formData, {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     })
   }
 
   async forcePublishPrompt(data: { promptKey: string; version?: string; namespaceId?: string }) {
-    return this.instance.post<BatataResponse<boolean>>('/ai/prompt/force-publish', null, {
-      params: data,
-    })
+    return this.instance.post<BatataResponse<boolean>>(
+      '/ai/prompt/force-publish',
+      this.toPromptForm(data),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+    )
   }
 
   async onlinePrompt(params: { promptKey: string; version?: string; namespaceId?: string }) {
-    return this.instance.post<BatataResponse<boolean>>('/ai/prompt/online', null, { params })
+    return this.instance.post<BatataResponse<boolean>>(
+      '/ai/prompt/online',
+      this.toPromptForm(params),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+    )
   }
 
   async offlinePrompt(params: { promptKey: string; version?: string; namespaceId?: string }) {
-    return this.instance.post<BatataResponse<boolean>>('/ai/prompt/offline', null, { params })
+    return this.instance.post<BatataResponse<boolean>>(
+      '/ai/prompt/offline',
+      this.toPromptForm(params),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+    )
+  }
+
+  private toPromptForm(data: Record<string, string | undefined>): URLSearchParams {
+    const formData = new URLSearchParams()
+    Object.entries(data).forEach(([key, value]) => {
+      if (value) formData.append(key, value)
+    })
+    return formData
   }
 
   async updatePromptDescription(data: {
@@ -1765,9 +1785,11 @@ class BatataApi {
   }
 
   async updatePromptBizTags(data: { promptKey: string; bizTags: string; namespaceId?: string }) {
-    return this.instance.put<BatataResponse<boolean>>('/ai/prompt/biz-tags', null, {
-      params: data,
-    })
+    return this.instance.put<BatataResponse<boolean>>(
+      '/ai/prompt/biz-tags',
+      this.toPromptForm(data),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+    )
   }
 
   async updatePromptLabels(data: {
@@ -1775,11 +1797,13 @@ class BatataApi {
     labels: Record<string, string>
     namespaceId?: string
   }) {
-    return this.instance.put<BatataResponse<boolean>>(
-      '/ai/prompt/labels',
-      { labels: data.labels },
-      { params: { promptKey: data.promptKey, namespaceId: data.namespaceId } },
-    )
+    const formData = new URLSearchParams()
+    formData.append('promptKey', data.promptKey)
+    formData.append('labels', JSON.stringify(data.labels))
+    if (data.namespaceId) formData.append('namespaceId', data.namespaceId)
+    return this.instance.put<BatataResponse<boolean>>('/ai/prompt/labels', formData, {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    })
   }
 
   // ============================================

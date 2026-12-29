@@ -274,7 +274,7 @@ const handleManualCreate = async () => {
       skillName: form.skillName.trim(),
       skillCard: JSON.stringify(skillCard),
     })
-    router.push(`/skills/detail?skillName=${encodeURIComponent(form.skillName.trim())}`)
+    router.push(`/skill/detail?skillName=${encodeURIComponent(form.skillName.trim())}`)
   } catch (error) {
     logger.error('Failed to create skill:', error)
     toast.apiError(error)
@@ -356,7 +356,7 @@ const handleApplyGenerated = async () => {
       skillName: generatedSkill.value.name,
       skillCard: JSON.stringify(generatedSkill.value),
     })
-    router.push(`/skills/detail?skillName=${encodeURIComponent(generatedSkill.value.name)}`)
+    router.push(`/skill/detail?skillName=${encodeURIComponent(generatedSkill.value.name)}`)
   } catch (error) {
     logger.error('Failed to create skill from generated:', error)
     toast.apiError(error)

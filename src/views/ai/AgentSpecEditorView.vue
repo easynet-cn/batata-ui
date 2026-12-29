@@ -94,9 +94,15 @@ const handleSubmit = async () => {
 
   saving.value = true
   try {
+    // The server requires either basedOnVersion or an initial agentSpecCard.
     await batataApi.createAgentSpecDraft({
       namespaceId: namespace.value,
       agentSpecName: form.name.trim(),
+      agentSpecCard: JSON.stringify({
+        namespaceId: namespace.value,
+        name: form.name.trim(),
+        description: form.description.trim() || undefined,
+      }),
     })
     router.push(`/agentspec/detail?agentSpecName=${encodeURIComponent(form.name.trim())}`)
   } catch (error) {
